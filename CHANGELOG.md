@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.5.1]
+
 - `spectra trace` accepts repeatable `--src <dir>` and an optional
   `.spectra/trace.config.json` (`schemaVersion`, `sourceRoots`, `exclude`) so
   monorepos and workspaces are scanned (ADR-0024). The default root list is
