@@ -1,123 +1,218 @@
 name: Release
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/release.yml
+      - package.json
+      - CHANGELOG.md
   push:
-    tags:
-      - "v*.*.*"
+    tags: ["v*.*.*"]
   workflow_dispatch:
     inputs:
-      tag:
-        description: Existing release tag to check or stage
+      version:
+        description: Version without v (for example, 0.5.1)
         required: true
         type: string
+      mode:
+        description: Validate, stage for approval, or confirm npm publication
+        type: choice
+        options: [validate, stage, finalize]
+        default: validate
 
+permissions: {}
 concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
+  group: release-${{ github.event_name == 'workflow_dispatch' && format('refs/tags/v{0}', inputs.version) || github.ref }}
   cancel-in-progress: false
 
-permissions:
-  contents: write
-  id-token: write
-
 jobs:
-  release:
-    name: Create GitHub Release and stage on npm
+  validate:
+    if: github.event_name != 'push' || github.event.deleted == false
     runs-on: ubuntu-latest
-
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.identity.outputs.sha }}
+      version: ${{ steps.identity.outputs.version }}
+      tag: ${{ steps.identity.outputs.tag }}
+      integrity: ${{ steps.pack.outputs.integrity }}
+      dist_tag: ${{ steps.identity.outputs.dist_tag }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Validate release input
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main ]]
+            [[ "$REQUESTED" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]
+          fi
+      - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+          ref: ${{ inputs.mode == 'finalize' && format('refs/tags/v{0}', inputs.version) || github.sha }}
           fetch-depth: 0
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
+          persist-credentials: false
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
-
-      - name: Run Spectra validator (must pass before release)
-        run: python .github/scripts/spectra_validator.py
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: "24"
-          registry-url: "https://registry.npmjs.org"
-
-      - name: Extract version from tag
-        id: version
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - name: Freeze release identity and notes
+        id: identity
         env:
-          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          REQUESTED: ${{ inputs.version }}
         run: |
-          version=$(node -p "require('./package.json').version")
-          if [[ "$RELEASE_TAG" != "v$version" ]]; then
-            echo "::error::Release tag must match package.json (v$version)."
-            exit 1
+          sha=$(git rev-parse HEAD)
+          version=$(node -p 'require("./package.json").version')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]
+          [[ "$(node -p 'require("./package.json").name')" == @guimiran/spectra ]]
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            git merge-base --is-ancestor "$sha" refs/remotes/origin/main
           fi
-          echo "VERSION=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
-
-      - name: Extract release notes from CHANGELOG
-        id: notes
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then [[ "$GITHUB_REF" == "refs/tags/v$version" ]]; fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then [[ "$version" == "$REQUESTED" ]]; fi
+          channel=latest
+          if [[ "$version" == *-* ]]; then channel=next; fi
+          printf 'sha=%s\nversion=%s\ntag=v%s\ndist_tag=%s\n' "$sha" "$version" "$version" "$channel" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/release"
+          awk -v title="## [$version]" '
+            /^## / { active = ($0 == title) }
+            active && $0 != title { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/release/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/release/notes.md"
+      - name: Verify repository
         run: |
-          VERSION="${{ steps.version.outputs.VERSION }}"
-          # Try to find section in CHANGELOG.md
-          if [ -f CHANGELOG.md ]; then
-            NOTES=$(awk "/^## \[?${VERSION#v}\]?/{found=1; next} found && /^## /{exit} found{print}" CHANGELOG.md)
-          fi
-          if [ -z "$NOTES" ]; then
-            NOTES="Release $VERSION — see commit history for details."
-          fi
-          # Write to file to handle multi-line
-          echo "$NOTES" > release-notes.txt
-
-      - name: Create GitHub Release
-        if: github.event_name == 'push'
-        uses: softprops/action-gh-release@v2
+          python .github/scripts/spectra_validator.py
+          npm run verify
+      - name: Pack and smoke-test the exact tarball
+        id: pack
+        run: |
+          npm install --global npm@11.21.3 --ignore-scripts
+          chmod +x bin/spectra.js
+          npm pack --json --pack-destination "$RUNNER_TEMP" > "$RUNNER_TEMP/pack.json"
+          archive=$(node -p 'require(process.env.RUNNER_TEMP + "/pack.json")[0].filename')
+          integrity=$(node -p 'require(process.env.RUNNER_TEMP + "/pack.json")[0].integrity')
+          mv "$RUNNER_TEMP/$archive" "$RUNNER_TEMP/release/spectra.tgz"
+          npm install --offline --no-audit --no-fund --ignore-scripts --prefix "$RUNNER_TEMP/smoke" "$RUNNER_TEMP/release/spectra.tgz"
+          mkdir "$RUNNER_TEMP/project"
+          cd "$RUNNER_TEMP/project"
+          cli="$RUNNER_TEMP/smoke/node_modules/.bin/spectra"
+          "$cli" --help
+          "$cli" init
+          mkdir -p packages/example/src
+          "$cli" trace --src packages/example/src
+          printf 'integrity=%s\n' "$integrity" >> "$GITHUB_OUTPUT"
+          printf 'Validated commit: `%s`\n\nTarball integrity: `%s`\n' "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" "$integrity" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ steps.version.outputs.VERSION }}
-          name: "Spectra ${{ steps.version.outputs.VERSION }}"
-          body_path: release-notes.txt
-          draft: false
-          prerelease: ${{ contains(steps.version.outputs.VERSION, '-') }}
+          name: spectra-release
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
 
-      - name: Stage unpublished version on npm
+  prepare-tag:
+    if: github.event_name == 'push' || (github.ref == 'refs/heads/main' && inputs.mode == 'stage')
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate.outputs.sha }}
+          fetch-depth: 0
+      - name: Create or confirm immutable tag
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_SHA: ${{ needs.validate.outputs.sha }}
+          TAG: ${{ needs.validate.outputs.tag }}
         run: |
-          version=$(node -p "require('./package.json').version")
-          package="@guimiran/spectra@$version"
-          status=$(curl --silent --show-error --retry 2 --max-time 20 \
-            --output /dev/null --write-out '%{http_code}' \
-            "https://registry.npmjs.org/@guimiran%2Fspectra/$version")
+          git fetch --tags origin
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            [[ "$(git rev-parse "refs/tags/$TAG^{commit}")" == "$RELEASE_SHA" ]]
+          else
+            git push origin "$RELEASE_SHA:refs/tags/$TAG"
+          fi
 
+  stage:
+    needs: [validate, prepare-tag]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24.22.3"
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: spectra-release
+      - name: Stage the verified package through npm OIDC
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+          DIST_TAG: ${{ needs.validate.outputs.dist_tag }}
+          INTEGRITY: ${{ needs.validate.outputs.integrity }}
+        run: |
+          actual="sha512-$(openssl dgst -sha512 -binary spectra.tgz | openssl base64 -A)"
+          [[ "$actual" == "$INTEGRITY" ]]
+          status=$(curl -sS --retry 2 --max-time 20 -o npm.json -w '%{http_code}' "https://registry.npmjs.org/@guimiran%2Fspectra/$VERSION")
           case "$status" in
             200)
-              echo "$package is already published."
+              [[ "$(jq -r '.dist.integrity' npm.json)" == "$INTEGRITY" ]]
+              echo "Already published. Run finalize to confirm the GitHub release." >> "$GITHUB_STEP_SUMMARY"
               exit 0
               ;;
             404) ;;
-            *)
-              echo "::error::npm registry returned HTTP $status while checking $package."
-              exit 1
-              ;;
+            *) exit 1 ;;
           esac
-
-          if [[ -z "$NODE_AUTH_TOKEN" ]]; then
-            echo "::error::NPM_TOKEN is required to stage $package."
+          if [[ "$DIST_TAG" == latest ]]; then
+            curl -fsS --retry 2 --max-time 20 'https://registry.npmjs.org/@guimiran%2Fspectra/latest' > latest.json
+            node -e '
+              const parse = v => {
+                if (!/^\d+\.\d+\.\d+$/.test(v)) throw Error("Unexpected stable version");
+                return v.split(".").map(BigInt);
+              };
+              const requested = parse(process.env.VERSION);
+              const latest = parse(require("./latest.json").version);
+              const i = requested.findIndex((v, i) => v !== latest[i]);
+              if (i < 0 || requested[i] < latest[i]) throw Error("Refusing to move latest backwards");
+            '
+          fi
+          npm install --global npm@11.21.3 --ignore-scripts
+          if ! npm stage publish ./spectra.tgz --access public --tag "$DIST_TAG"; then
+            echo "::error::Staging failed. Check OIDC configuration and existing staged versions; do not reject or replace a staged package without reviewing its integrity."
             exit 1
           fi
+          echo "Staged $VERSION. Approve in npm with 2FA, then run finalize." >> "$GITHUB_STEP_SUMMARY"
 
-          tag=latest
-          if [[ "$version" == *-* ]]; then
-            tag=next
+  finalize:
+    if: github.ref == 'refs/heads/main' && inputs.mode == 'finalize'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: spectra-release
+      - name: Confirm npm integrity before creating the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.validate.outputs.tag }}
+          VERSION: ${{ needs.validate.outputs.version }}
+          INTEGRITY: ${{ needs.validate.outputs.integrity }}
+        run: |
+          curl -fsS --retry 2 --max-time 20 "https://registry.npmjs.org/@guimiran%2Fspectra/$VERSION" > npm.json
+          [[ "$(jq -r '.dist.integrity' npm.json)" == "$INTEGRITY" ]]
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            flags=()
+            if [[ "$VERSION" == *-* ]]; then flags+=(--prerelease); fi
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Spectra $TAG" --notes-file notes.md "${flags[@]}"
           fi
-
-          npm install --global npm@11.21.3
-          chmod +x bin/spectra.js
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            npm stage publish --access public --tag "$tag" --provenance
-          else
-            npm stage publish --access public --tag "$tag"
-          fi
-          echo "::notice::Review and approve $package in npm Staged Packages."
+          echo "Published @guimiran/spectra@$VERSION and confirmed the GitHub Release." >> "$GITHUB_STEP_SUMMARY"

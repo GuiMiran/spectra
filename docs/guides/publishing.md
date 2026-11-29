@@ -1,84 +1,45 @@
-# Como Publicar Spectra
+# Publish @guimiran/spectra
 
-## Preparación
+The [Release workflow](../../.github/workflows/release.yml) separates
+validation, npm staging, and confirmation of a public release.
 
-1. Asegúrate de tener cuenta en npm:
-```bash
-npm login
-```
+## One-time npm setup
 
-2. Verifica el nombre está disponible:
-```bash
-npm search @spectra/core
-```
+In the npm package settings, configure a GitHub Actions trusted publisher for
+`GuiMiran/spectra`, workflow filename `release.yml`, with **stage-only**
+permission and no environment name. The workflow uses OIDC; it does not use
+`NPM_TOKEN`. A package maintainer with 2FA approves staged versions in npm.
+See [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/).
 
-## Publicar Primera Versión
+## Release a version
 
-```bash
-# Build (si tuvieras código TypeScript)
-npm run build
+1. Merge the reviewed PR that sets the version in `package.json` and adds a
+   matching `## [x.y.z]` section to `CHANGELOG.md`. Do not reuse a published
+   version or promote an older version to the current channel.
+2. In GitHub, open **Actions → Release → Run workflow**, choose `main`,
+   enter the version without the leading `v`, and select **validate**.
+   This verifies the repository and installs the exact packed tarball in an
+   empty directory for a CLI smoke test. It does not write tags or stage npm.
+3. Repeat with **stage**. The run validates the selected commit, creates or
+   checks its immutable `v` tag, then stages the verified tarball. Versions
+   with a prerelease suffix use `next`; stable versions use `latest`.
+4. In npm **Staged Packages**, verify the version and review the staged
+   tarball against the GitHub run before approval. Approval with 2FA is the
+   operation that makes the version public.
+5. Run **finalize** from `main` with the same version. It reads the tagged
+   commit and checks npm integrity against a fresh build of the tarball
+   before creating the GitHub Release with the tagged changelog.
 
-# Test
-npm test
+An explicit tag push can also stage, provided the tag points to reviewed
+history on `main` and its version matches `package.json`. Tags created by
+the workflow do not need to trigger a second workflow.
 
-# Publish
-npm publish --access public
-```
+## Recover a partial release
 
-## Actualizar Versión
-
-```bash
-# Version patch (0.1.0 -> 0.1.1)
-npm version patch
-
-# Version minor (0.1.1 -> 0.2.0)
-npm version minor
-
-# Version major (0.2.0 -> 1.0.0)
-npm version major
-
-# Publicar
-npm publish
-```
-
-## Verificar
-
-```bash
-# Ver info del paquete
-npm info @spectra/core
-
-# Instalar desde npm
-npm install -g @spectra/core
-
-# Probar CLI
-spectra --help
-```
-
-## Tags
-
-```bash
-# Publicar como beta
-npm publish --tag beta
-
-# Publicar como next
-npm publish --tag next
-
-# Promover a latest
-npm dist-tag add @spectra/core@0.1.0 latest
-```
-
-## Despublicar (solo primeras 72 horas)
-
-```bash
-npm unpublish @spectra/core@0.1.0
-```
-
-## Checklist Pre-Publicación
-
-- [ ] package.json tiene version correcta
-- [ ] README.md está actualizado
-- [ ] LICENSE está incluido
-- [ ] bin/spectra.js tiene permisos ejecutables
-- [ ] .npmignore excluye archivos innecesarios
-- [ ] Probado localmente: `npm link && spectra init`
-- [ ] CHANGELOG.md documentado (si existe)
+- Tag exists and staging failed: rerun the failed jobs of the original run
+  to retain its exact commit. A tag pointing at another SHA is a hard stop.
+- A staged version exists: inspect it in npm. CI cannot inspect or replace
+  staged submissions using its stage-only OIDC identity. Do not blindly
+  reject or approve a duplicate.
+- npm is public but GitHub has no release: run **finalize**. If integrity
+  mismatches, investigate the artifact rather than overriding the check.
