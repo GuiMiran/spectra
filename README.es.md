@@ -158,6 +158,8 @@ Cuando cambia una regla de negocio, cambias la spec. El agente propaga el cambio
 
 ## Evidencia registrada y planificación de solo lectura
 
+Por defecto `spectra trace` escanea `src`, `lib`, `app`, `components`, `pages`, `api` y `services`. En monorepos usa `--src packages/core/src` (repetible) o `.spectra/trace.config.json` con `{ "schemaVersion": 1, "sourceRoots": ["packages"], "exclude": ["node_modules", "dist"] }` ([ADR-0024](docs/architecture/decisions/0024-trace-source-roots.md)).
+
 SPECTRA-TRACE registra enlaces declarados. Los resultados independientes de
 pruebas se pueden registrar por separado y comprobar con un gate que falla
 cerrado:

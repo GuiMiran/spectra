@@ -435,16 +435,40 @@ function cmdTrace() {
   p();
 
   // ── Scan source files for @spectra comments ──────────────────────────────
-  const srcDirs = ['src', 'lib', 'app', 'components', 'pages', 'api', 'services'];
+  const { resolveSourceRoots } = require('../lib/trace/source-roots');
+  let sourceRoots;
+  try {
+    sourceRoots = resolveSourceRoots({ projectRoot: process.cwd(), spectraDir, cliRoots: cliOptionValues('--src') });
+  } catch (error) {
+    p(c(RD, `  ❌  ${error.message}`));
+    p();
+    process.exit(1);
+  }
+  if (sourceRoots.origin !== 'default') {
+    p(`  ${c(DM, 'Source roots')} ${sourceRoots.roots.join(', ')} ${c(DM, `(${sourceRoots.origin === 'cli' ? '--src' : '.spectra/trace.config.json'})`)}`);
+    if (sourceRoots.exclude.length) p(`  ${c(DM, 'Excluded dirs')} ${sourceRoots.exclude.join(', ')}`);
+    sourceRoots.missing.forEach(root => p(c(YL, `  ⚠  Source root not found: ${root}`)));
+    p();
+  }
+  const excludedDirs = new Set(sourceRoots.exclude);
+  const scannedFiles = new Set();
   const traced  = {}; // spec_id → [files]
   const orphans = []; // { file, id, type }
 
   function scanDir(dir) {
     if (!fs.existsSync(dir)) return;
+    if (fs.statSync(dir).isFile()) { scanFile(dir); return; }
     fs.readdirSync(dir, { withFileTypes: true }).forEach(item => {
       const full = path.join(dir, item.name);
-      if (item.isDirectory()) { scanDir(full); return; }
-      if (!/\.(js|ts|jsx|tsx|py|rb|go|java|cs|php)$/.test(item.name)) return;
+      if (item.isDirectory()) { if (!excludedDirs.has(item.name)) scanDir(full); return; }
+      scanFile(full);
+    });
+  }
+  function scanFile(full) {
+      if (!/\.(js|ts|jsx|tsx|py|rb|go|java|cs|php)$/.test(path.basename(full))) return;
+      const real = fs.realpathSync(full);
+      if (scannedFiles.has(real)) return; // overlapping roots never double-count a file
+      scannedFiles.add(real);
       const content = fs.readFileSync(full, 'utf8');
       (content.match(/@spectra\s+([\w:-]+)/g) || []).forEach(ref => {
         const id      = ref.replace('@spectra', '').trim().toUpperCase();
@@ -456,9 +480,8 @@ function cmdTrace() {
           orphans.push({ file: relPath, id, type: inferArtifactType(relPath) });
         }
       });
-    });
   }
-  srcDirs.forEach(scanDir);
+  sourceRoots.roots.forEach(root => scanDir(path.join(process.cwd(), root)));
 
   const artifactLinked = traceableIds.filter(id => traced[id]);
   const acceptanceLinked = traceableIds.filter(id => acMap[id]?.length);
@@ -1216,6 +1239,7 @@ function cmdHelp() {
   p(`  │  ${bd(GR, 'spectra init')}        ${c(DM, 'Scaffold .spectra/ with 13 layers')}           │`);
   p(`  │  ${bd(GR, 'spectra status')}      ${c(DM, 'Show which layers are filled vs pending')}     │`);
   p(`  │  ${bd(GR, 'spectra trace')}       ${c(DM, 'Scan specs + code → generate 12-trace.md')}   │`);
+  p(`  │  ${bd(GR, 'trace --src <dir>')}   ${c(DM, 'Scan custom source roots (repeatable)')}      │`);
   p(`  │  ${bd(GR, 'spectra validate')}    ${c(DM, 'Validate spec quality and cross-refs')}        │`);
   p(`  │  ${bd(GR, 'spectra verify')}      ${c(DM, 'Check recorded acceptance evidence')}          │`);
   p(`  │  ${bd(GR, 'spectra ingest-allure')} ${c(DM, 'Import Allure results and gaps')}           │`);

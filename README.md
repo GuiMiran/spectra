@@ -150,6 +150,8 @@ Every layer has an exact format. Every element has a unique ID. Everything is cr
 - **Spec → evidence** (forward): reports whether a requirement has both a declared artifact link and an acceptance-criterion link
 - **Code → Spec** (reverse): reports `@spectra` tags that do not resolve to a specification ID
 
+By default `spectra trace` scans `src`, `lib`, `app`, `components`, `pages`, `api` and `services`. For monorepos pass `--src packages/core/src --src packages/web/src`, or commit `.spectra/trace.config.json` with `{ "schemaVersion": 1, "sourceRoots": ["packages"], "exclude": ["node_modules", "dist"] }` ([ADR-0024](docs/architecture/decisions/0024-trace-source-roots.md)).
+
 These are static traceability checks. An `@spectra` tag is a declaration, not proof that behaviour is correct; independent tests are still required.
 
 ---
