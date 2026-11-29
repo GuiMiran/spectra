@@ -1,6 +1,7 @@
 # Architecture
 
 Architecture documents define durable implementation boundaries and decisions.
+See [ADR-0025](decisions/0025-staged-npm-releases.md) for staged npm publishing and immutable Git tags.
 See [ADR-0024](decisions/0024-trace-source-roots.md) for configurable, project-confined source roots in `spectra trace`.
 See [ADR-0023](decisions/0023-project-adoption.md) for versioned greenfield and
 brownfield adoption, consumer agent routing and separate diagnostic ownership.
