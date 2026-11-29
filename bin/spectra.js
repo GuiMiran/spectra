@@ -435,7 +435,8 @@ function cmdTrace() {
   p();
 
   // ── Scan source files for @spectra comments ──────────────────────────────
-  const { resolveSourceRoots } = require('../lib/trace/source-roots');
+  const { resolveSourceRoots, resolveTraceFile } = require('../lib/trace/source-roots');
+  const realProject = fs.realpathSync(process.cwd());
   let sourceRoots;
   try {
     sourceRoots = resolveSourceRoots({ projectRoot: process.cwd(), spectraDir, cliRoots: cliOptionValues('--src') });
@@ -466,10 +467,11 @@ function cmdTrace() {
   }
   function scanFile(full) {
       if (!/\.(js|ts|jsx|tsx|py|rb|go|java|cs|php)$/.test(path.basename(full))) return;
-      const real = fs.realpathSync(full);
+      const real = resolveTraceFile(realProject, full);
+      if (!real) return;
       if (scannedFiles.has(real)) return; // overlapping roots never double-count a file
       scannedFiles.add(real);
-      const content = fs.readFileSync(full, 'utf8');
+      const content = fs.readFileSync(real, 'utf8');
       (content.match(/@spectra\s+([\w:-]+)/g) || []).forEach(ref => {
         const id      = ref.replace('@spectra', '').trim().toUpperCase();
         const relPath = path.relative(process.cwd(), full);
@@ -481,7 +483,12 @@ function cmdTrace() {
         }
       });
   }
-  sourceRoots.roots.forEach(root => scanDir(path.join(process.cwd(), root)));
+  try {
+    sourceRoots.roots.forEach(root => scanDir(path.join(process.cwd(), root)));
+  } catch (error) {
+    p(c(RD, `  ❌  ${error.message}`));
+    process.exit(1);
+  }
 
   const artifactLinked = traceableIds.filter(id => traced[id]);
   const acceptanceLinked = traceableIds.filter(id => acMap[id]?.length);

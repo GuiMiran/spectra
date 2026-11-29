@@ -4,8 +4,8 @@
 
 - `spectra trace` accepts repeatable `--src <dir>` and an optional
   `.spectra/trace.config.json` (`schemaVersion`, `sourceRoots`, `exclude`) so
-  monorepos and workspaces are scanned (ADR-0024). Default roots and output are
-  unchanged without them; roots outside the project fail closed.
+  monorepos and workspaces are scanned (ADR-0024). The default root list is
+  unchanged; roots and source files resolving outside the project fail closed.
 - Add an explicit authorship and provenance note without changing licensing or
   attributing third-party contributions to the project maintainer.
 - Clarify the SPECTRA name as SPECifications + TRAceability, with executed

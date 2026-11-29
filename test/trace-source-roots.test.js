@@ -7,7 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
-const { DEFAULT_SOURCE_ROOTS, SourceRootsError, resolveSourceRoots } = require('../lib/trace/source-roots');
+const { DEFAULT_SOURCE_ROOTS, SourceRootsError, resolveSourceRoots, resolveTraceFile } = require('../lib/trace/source-roots');
 
 const CLI = path.join(__dirname, '..', 'bin', 'spectra.js');
 
@@ -60,6 +60,24 @@ test('repeated --src scans the given roots and links declarations found there', 
   assert.match(r.out, /Source roots packages\/core\/src, packages\/web\/src \(--src\)/);
   assert.match(r.traceMd, /packages\/core\/src\/login\.ts/);
   assert.doesNotMatch(r.traceMd, /dist\/login\.js|US-999/);
+});
+
+test('mixed layouts retain root-level links when both source roots are explicit', t => {
+  const root = project(t, { 'src/login.ts': MONOREPO['packages/core/src/login.ts'],
+    'packages/web/src/logout.ts': MONOREPO['packages/web/src/logout.ts'] });
+  const r = trace(root, ['--src', 'src', '--src', 'packages/web/src']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.linked, 2);
+  assert.match(r.traceMd, /src\/login\.ts/);
+  assert.match(r.traceMd, /packages\/web\/src\/logout\.ts/);
+});
+
+test('trace resolves only regular files within the selected project boundary', t => {
+  const parent = project(t, { 'scope/src/valid.ts': '', 'other.ts': '' });
+  const root = fs.realpathSync(path.join(parent, 'scope'));
+  assert.equal(resolveTraceFile(root, path.join(root, 'src', 'valid.ts')), path.join(root, 'src', 'valid.ts'));
+  assert.equal(resolveTraceFile(root, path.join(root, 'src')), null);
+  assert.throws(() => resolveTraceFile(root, path.join(parent, 'other.ts')), SourceRootsError);
 });
 
 test('.spectra/trace.config.json declares roots and excluded directory names', t => {

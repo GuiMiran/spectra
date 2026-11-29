@@ -17,9 +17,13 @@ G-001), where 56 declared IDs under `packages/*/src` were invisible.
 - Add an optional `.spectra/trace.config.json`:
   `{ "schemaVersion": 1, "sourceRoots": ["packages/core/src"], "exclude": ["node_modules", "dist"] }`.
 - Precedence: `--src` > config `sourceRoots` > built-in defaults. Without flag
-  and config the scanned roots and output are unchanged.
+  and config the root list stays the same. Custom roots replace, not extend,
+  the defaults; mixed layouts must explicitly list both sets.
 - Roots must be relative and stay inside the project, including after symlink
   resolution; violations and malformed config fail with exit code 1.
+- Only regular files resolving inside the project are read. These safety
+  checks also apply to the default roots, so layouts relying on external
+  symlinks are not backward-compatible.
 - `exclude` holds directory names skipped anywhere below the roots.
 - Overlapping roots never count a file twice. Configured roots that do not
   exist are reported as warnings.
