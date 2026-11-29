@@ -86,6 +86,7 @@ jobs:
       - name: Verify repository
         run: |
           python .github/scripts/spectra_validator.py
+          mv spectra-report.md "$RUNNER_TEMP/release/validator-report.md"
           npm run verify
       - name: Pack and smoke-test the exact tarball
         id: pack
