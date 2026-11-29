@@ -78,6 +78,9 @@ spectra trace
 
 Validation checks layer presence, identifiers and cross-references. Trace
 records declared source/acceptance links; inspect untagged code separately.
+If code lives outside the default roots (monorepos, `packages/*/src`), declare
+them with `spectra trace --src <dir>` or `.spectra/trace.config.json`
+([ADR-0024](../architecture/decisions/0024-trace-source-roots.md)).
 Run relevant authorized independent checks, record their inputs, source
 revision, environment and actual result, and use `spectra verify` only with
 valid recorded acceptance evidence. A trace link is not a passing test.

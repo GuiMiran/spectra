@@ -100,14 +100,17 @@
     },
     {
       "id": "TRACE-001",
-      "requirement": "The CLI emits a bidirectional SPECTRA trace and distinguishes declarations from behavioural evidence.",
+      "requirement": "The CLI emits a bidirectional SPECTRA trace over default or configured source roots confined to the project, and distinguishes declarations from behavioural evidence.",
       "owner": "bin/",
       "artifacts": [
         "bin/spectra.js",
-        "layers/12-trace.md"
+        "lib/trace/source-roots.js",
+        "layers/12-trace.md",
+        "docs/architecture/decisions/0024-trace-source-roots.md"
       ],
       "evidence": [
         "test/evolution.unit.test.js",
+        "test/trace-source-roots.test.js",
         "docs/architecture/controlled-evolution.md"
       ],
       "verify": [
