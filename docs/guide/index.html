@@ -1,0 +1,1304 @@
+<title>SPECTRA Docs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout concept: docs de GitHub Pages con barra lateral; la firma visual es la barra espectral de 13 bandas, una por capa SPECTRA (00 a 12). */
+:root{
+  --bg:#0b0f1f; --bg2:#101631; --card:#141b38; --line:#232c55;
+  --fg:#e9ecff; --muted:#a0a9d6; --accent:#ffb347; --accent-ink:#1a1200;
+  --code:#080c19; --sat:78%; --lit:64%; --ok:#7be3a8; --warn:#ffb347;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f7f8fd; --bg2:#eceffa; --card:#ffffff; --line:#d3d9f0;
+    --fg:#11173a; --muted:#474f82; --accent:#a8470a; --accent-ink:#ffffff;
+    --code:#eceffa; --lit:44%; --ok:#16763f; --warn:#a8470a; color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f7f8fd; --bg2:#eceffa; --card:#ffffff; --line:#d3d9f0;
+  --fg:#11173a; --muted:#474f82; --accent:#a8470a; --accent-ink:#ffffff;
+  --code:#eceffa; --lit:44%; --ok:#16763f; --warn:#a8470a; color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.65 var(--body);-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg2);z-index:30}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.1;margin:0}
+h1{font-size:clamp(2.1rem,5vw,3.2rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.55rem;font-weight:800;margin-top:2.6rem;letter-spacing:-.01em}
+h3{font-size:1.15rem;font-weight:600;margin-top:1.8rem}
+p{margin:.9rem 0;max-width:68ch}
+ul,ol{max-width:68ch;padding-left:1.3rem}
+li{margin:.35rem 0}
+code{font:500 .88em var(--mono);background:var(--code);border:1px solid var(--line);border-radius:5px;padding:.1em .35em}
+pre{position:relative;margin:1.1rem 0;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:1rem 1rem;overflow-x:auto;max-width:100%}
+pre code{background:none;border:0;padding:0;font-size:.86rem;line-height:1.6;white-space:pre}
+.copy{position:absolute;top:.5rem;right:.5rem;font:500 .72rem var(--mono);color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.25rem .55rem;cursor:pointer}
+.copy:hover{color:var(--fg)}
+pre{padding-right:4.6rem}
+.tw{overflow-x:auto;margin:1.1rem 0;max-width:100%}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:.92rem}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .74rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg2);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;max-width:1180px;margin:0 auto;padding-block:.6rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{font:800 1.15rem var(--display);letter-spacing:.14em;color:var(--fg);text-decoration:none;display:flex;align-items:center;gap:.7rem}
+.brand i{display:flex;height:14px;width:64px;border-radius:3px;overflow:hidden}
+.brand i b{flex:1;background:hsl(calc(262 - var(--i) * 20) var(--sat) var(--lit))}
+.grow{flex:1}
+.btn{font:500 .85rem var(--body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.4rem .75rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.menu{display:none}
+html[lang="en"] [data-lang="es"],html[lang="es"] [data-lang="en"]{display:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:600 .8rem var(--mono);color:var(--muted);background:var(--card);border:0;padding:.4rem .65rem;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:56px;max-width:1180px;margin:0 auto;padding-block:2rem 4rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.nav{position:sticky;top:calc(64px + env(safe-area-inset-top,0px));align-self:start;max-height:calc(100vh - 90px);overflow:auto;padding-right:.5rem;font-size:.92rem}
+.nav h4{font:600 .7rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:1.3rem 0 .4rem}
+.nav h4:first-child{margin-top:0}
+.nav a{display:block;padding:.32rem .7rem;border-left:2px solid var(--line);color:var(--muted);text-decoration:none}
+.nav a:hover{color:var(--fg)}
+.nav a[aria-current="page"]{color:var(--fg);border-left-color:var(--accent);font-weight:600}
+main{min-width:0}
+.view[hidden]{display:none}
+.eyebrow{font:500 .75rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 .8rem}
+.lead{font-size:1.15rem;color:var(--muted);max-width:60ch}
+.hero{padding-bottom:1rem}
+.hero h1{font-size:clamp(3rem,11vw,6.6rem);letter-spacing:-.035em;line-height:.95}
+.spectrum{display:flex;gap:3px;margin:1.8rem 0 .6rem;height:84px}
+.spectrum a{flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:.45rem;border-radius:4px;text-decoration:none;color:#0b0f1f;font:600 .72rem var(--mono);background:hsl(calc(262 - var(--i) * 20) var(--sat) var(--lit));transition:transform .15s}
+.spectrum a:hover{transform:translateY(-6px)}
+.spectrum-cap{display:flex;justify-content:space-between;font:500 .72rem var(--mono);color:var(--muted);max-width:100%}
+.cta{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.6rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:1.4rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.2rem;min-width:0}
+.card h3{margin-top:0;font-size:1.05rem}
+.card p{margin:.5rem 0 0;font-size:.93rem;color:var(--muted)}
+a.card{text-decoration:none;color:inherit;display:block}
+a.card:hover{border-color:var(--accent)}
+.note{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;padding:.8rem 1rem;margin:1.2rem 0;max-width:68ch;font-size:.95rem}
+.note.ok{border-left-color:var(--ok)}
+.note p{margin:.3rem 0}
+.tag{font:500 .7rem var(--mono);border:1px solid var(--line);border-radius:999px;padding:.1rem .55rem;color:var(--muted);white-space:nowrap}
+.tag.exp{color:var(--warn);border-color:var(--warn)}
+.explorer{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;margin:1.4rem 0 1rem}
+.explorer button{border:0;border-radius:6px;padding:.7rem 0;font:600 .8rem var(--mono);color:#0b0f1f;cursor:pointer;background:hsl(calc(262 - var(--i) * 20) var(--sat) var(--lit));opacity:.55}
+.explorer button[aria-pressed="true"]{opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 4px hsl(calc(262 - var(--i) * 20) var(--sat) var(--lit))}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.3rem 1.4rem}
+.detail h3{margin:0;font-size:1.4rem}
+.detail dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:.5rem 1rem;margin:1rem 0 0}
+.detail dt{font:600 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:.2rem}
+.detail dd{margin:0;min-width:0}
+.detail pre{margin:0}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin-top:3rem;padding-top:1.2rem;border-top:1px solid var(--line);flex-wrap:wrap}
+.pager a{display:block;text-decoration:none;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:.7rem 1rem;min-width:0}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;font:500 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.foot{margin-top:3rem;font-size:.82rem;color:var(--muted);max-width:68ch}
+@media (max-width:600px){.gh{display:none}.topbar-in{gap:.5rem .6rem}}
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0}
+  .menu{display:inline-flex}
+  .nav{display:none;position:static;max-height:none;margin-bottom:1.5rem;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem}
+  .nav.open{display:block}
+  .spectrum{height:64px}
+  .spectrum a{font-size:.6rem}
+  .detail dl{grid-template-columns:minmax(0,1fr)}
+  .explorer button{font-size:.66rem;padding:.6rem 0}
+}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.spectrum a{transition:none}}
+</style>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#inicio" aria-label="SPECTRA, home"><i id="mini"></i>SPECTRA</a>
+    <span class="grow"></span>
+    <a class="btn gh" href="https://github.com/GuiMiran/spectra">GitHub</a>
+    <div class="seg" id="seg" role="group" aria-label="Language / Idioma"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="es" aria-pressed="false">ES</button></div>
+    <button class="btn" id="theme" type="button">Theme: auto</button>
+    <button class="btn menu" id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<div class="shell">
+<nav class="nav" id="nav" aria-label="Documentation"></nav>
+<main id="main">
+
+<!-- INICIO -->
+<section class="view" id="v-inicio">
+<div data-lang="es">
+  <div class="hero">
+    <p class="eyebrow">Spec-Driven Development para la era agéntica · v0.5.0</p>
+    <h1>SPECTRA</h1>
+    <p class="lead">El framework de especificación pensado para que lo consuma una IA. Defines el dominio una vez, con reglas, invariantes y contratos, y el agente construye con ese contexto en cada sesión.</p>
+    <div class="spectrum hero-bar" role="navigation"></div>
+    <div class="spectrum-cap"><span>Capas estáticas: definen el dominio (00 a 11)</span><span>Capa viva: 12</span></div>
+    <div class="cta">
+      <a class="btn primary" href="#instalacion">Instalar SPECTRA</a>
+      <a class="btn" href="#inicio-rapido">Inicio rápido</a>
+      <a class="btn" href="#capas">Explorar las 13 capas</a>
+    </div>
+<pre><code>npm install -g @guimiran/spectra
+spectra init</code></pre>
+  </div>
+
+  <h2>Qué resuelve</h2>
+  <p>Le das una tarea a un agente y le explicas lo que quieres. Construye algo, pero adivina las reglas de negocio, ignora la normativa e inventa las excepciones. Diez mensajes después lo estás corrigiendo a cada paso. No es un problema de capacidad de la IA. Es un problema de contexto: el agente no sabe lo que sabes tú.</p>
+  <p>SPECTRA es un marco para escribir esa fuente de verdad del dominio en 13 capas, con identificadores únicos y referencias cruzadas, de modo que las lagunas sean revisables.</p>
+
+  <div class="grid">
+    <a class="card" href="#que-es"><h3>Primero el dominio</h3><p>Reglas, invariantes, normativa y decisiones antes de escribir una línea de código.</p></a>
+    <a class="card" href="#trazabilidad"><h3>Trazabilidad bidireccional</h3><p>SPECTRA-TRACE enlaza especificación y código en los dos sentidos y deja a la vista las brechas.</p></a>
+    <a class="card" href="#agentes"><h3>Pensado para agentes</h3><p>Nada implícito. Funciona con Claude, ChatGPT, Gemini, Codex y Copilot.</p></a>
+    <a class="card" href="#spec-kit"><h3>Convive con Spec Kit y OpenSpec</h3><p>SPECTRA define el dominio. Ellos construyen la funcionalidad encima.</p></a>
+  </div>
+
+  <h2>Explora la documentación</h2>
+  <div class="grid">
+    <a class="card" href="#inicio-rapido"><h3>Inicio rápido</h3><p>De cero a un <code>.spectra/</code> validado.</p></a>
+    <a class="card" href="#cli"><h3>Comandos del CLI</h3><p>init, status, validate, trace, verify y el resto.</p></a>
+    <a class="card" href="#adopcion"><h3>Adoptar en un proyecto</h3><p>Greenfield y brownfield.</p></a>
+    <a class="card" href="#ecosistema"><h3>Ecosistema GUIDO</h3><p>GUIDO Scale, el stack y los pilotos reales.</p></a>
+  </div>
+</div>
+<div data-lang="en">
+  <div class="hero">
+    <p class="eyebrow">Spec-Driven Development for the agentic era · v0.5.0</p>
+    <h1>SPECTRA</h1>
+    <p class="lead">The specification framework built for an AI to consume. You define the domain once, with rules, invariants and contracts, and the agent builds with that context in every session.</p>
+    <div class="spectrum hero-bar" role="navigation"></div>
+    <div class="spectrum-cap"><span>Static layers: they define the domain (00 to 11)</span><span>Living layer: 12</span></div>
+    <div class="cta">
+      <a class="btn primary" href="#instalacion">Install SPECTRA</a>
+      <a class="btn" href="#inicio-rapido">Quick start</a>
+      <a class="btn" href="#capas">Explore the 13 layers</a>
+    </div>
+<pre><code>npm install -g @guimiran/spectra
+spectra init</code></pre>
+  </div>
+
+  <h2>What it solves</h2>
+  <p>You give an agent a task and explain what you want. It builds something, but it guesses the business rules, ignores regulations and invents exceptions. Ten messages later you are correcting it at every step. This is not a problem of AI capability. It is a context problem: the agent does not know what you know.</p>
+  <p>SPECTRA is a framework for writing that source of truth about the domain in 13 layers, with unique identifiers and cross-references, so that gaps can be reviewed.</p>
+
+  <div class="grid">
+    <a class="card" href="#que-es"><h3>Domain first</h3><p>Rules, invariants, regulations and decisions before a single line of code.</p></a>
+    <a class="card" href="#trazabilidad"><h3>Bidirectional traceability</h3><p>SPECTRA-TRACE links specification and code in both directions and exposes the gaps.</p></a>
+    <a class="card" href="#agentes"><h3>Built for agents</h3><p>Nothing implicit. Works with Claude, ChatGPT, Gemini, Codex and Copilot.</p></a>
+    <a class="card" href="#spec-kit"><h3>Coexists with Spec Kit and OpenSpec</h3><p>SPECTRA defines the domain. They build the feature on top of it.</p></a>
+  </div>
+
+  <h2>Explore the documentation</h2>
+  <div class="grid">
+    <a class="card" href="#inicio-rapido"><h3>Quick start</h3><p>From zero to a validated <code>.spectra/</code>.</p></a>
+    <a class="card" href="#cli"><h3>CLI commands</h3><p>init, status, validate, trace, verify and the rest.</p></a>
+    <a class="card" href="#adopcion"><h3>Adopting in a project</h3><p>Greenfield and brownfield.</p></a>
+    <a class="card" href="#ecosistema"><h3>GUIDO ecosystem</h3><p>GUIDO Scale, the stack and the real pilots.</p></a>
+  </div>
+
+</div>
+</section>
+
+<!-- INSTALACIÓN -->
+<section class="view" id="v-instalacion" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Empezar</p>
+  <h1>Instalación</h1>
+  <p class="lead">El CLI de SPECTRA se distribuye por npm y por pip. Elige un único método por entorno, porque los dos instalan el comando <code>spectra</code>.</p>
+
+  <h2>Con npm (recomendado)</h2>
+  <pre><code>npm install -g @guimiran/spectra
+spectra init</code></pre>
+
+  <h2>Con pip</h2>
+  <pre><code>python -m pip install spectra-sdd==0.5.0
+spectra init</code></pre>
+  <p>El README indica este comando para cuando la rueda 0.5.0 esté publicada en PyPI. Las páginas de PyPI que consulté el 1 de diciembre de 2026 todavía mostraban la 0.4.0 como última versión. Tras instalar, confirma la versión con <code>spectra --version</code>.</p>
+  <p>La rueda de Python incluye el mismo CLI y no descarga paquetes de npm en tiempo de ejecución.</p>
+
+  <h2>Desde Git</h2>
+  <pre><code>git clone https://github.com/GuiMiran/spectra.git
+cd your-project
+node ../spectra/bin/spectra.js init</code></pre>
+  <p>Para probar la versión del repositorio con pip, ejecuta <code>python -m pip install .</code> desde su raíz.</p>
+
+  <h2>Requisitos</h2>
+  <ul>
+    <li>Node.js 18 o superior en el PATH.</li>
+    <li>Python 3.9 o superior, solo si instalas por pip.</li>
+  </ul>
+  <p>Detalles de distribución en la <a href="https://github.com/GuiMiran/spectra/blob/main/docs/guides/distribution-0.5.0.md">guía de distribución 0.5.0</a>.</p>
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Getting started</p>
+  <h1>Installation</h1>
+  <p class="lead">The SPECTRA CLI ships on npm and on pip. Pick a single method per environment, because both install the <code>spectra</code> command.</p>
+
+  <h2>With npm (recommended)</h2>
+  <pre><code>npm install -g @guimiran/spectra
+spectra init</code></pre>
+
+  <h2>With pip</h2>
+  <pre><code>python -m pip install spectra-sdd==0.5.0
+spectra init</code></pre>
+  <p>The README gives this command for when the 0.5.0 wheel is published on PyPI. The PyPI pages I checked on 1 December 2026 still showed 0.4.0 as the latest version. After installing, confirm the version with <code>spectra --version</code>.</p>
+  <p>The Python wheel includes the same CLI and does not download npm packages at runtime.</p>
+
+  <h2>From Git</h2>
+  <pre><code>git clone https://github.com/GuiMiran/spectra.git
+cd your-project
+node ../spectra/bin/spectra.js init</code></pre>
+  <p>To try the repository version with pip, run <code>python -m pip install .</code> from its root.</p>
+
+  <h2>Requirements</h2>
+  <ul>
+    <li>Node.js 18 or later on the PATH.</li>
+    <li>Python 3.9 or later, only if you install with pip.</li>
+  </ul>
+  <p>Distribution details in the <a href="https://github.com/GuiMiran/spectra/blob/main/docs/guides/distribution-0.5.0.md">0.5.0 distribution guide</a>.</p>
+
+</div>
+</section>
+
+<!-- INICIO RÁPIDO -->
+<section class="view" id="v-inicio-rapido" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Empezar</p>
+  <h1>Inicio rápido</h1>
+  <p class="lead">Del repositorio vacío a unas especificaciones que un agente puede leer y que el CLI puede validar.</p>
+
+  <h2>1. Crea la estructura</h2>
+<pre><code>cd my-project
+spectra init</code></pre>
+  <p>Crea la carpeta <code>.spectra/</code> con las 13 capas. Los agentes la leen directamente desde el repositorio:</p>
+<pre><code>my-project/
+├── .spectra/           ← el agente lee esto
+│   ├── 00-vision.md
+│   ├── 01-glossary.md
+│   └── ...
+└── src/</code></pre>
+
+  <h2>2. Rellena las especificaciones</h2>
+  <p>Abre <code>SPECTRA-PROMPT.md</code> en el repositorio de SPECTRA y completa sus variables: nombre del proyecto, sector, normativa, usuarios, módulos, reglas conocidas y restricciones regulatorias. Envía el prompt relleno a un LLM (Claude, GPT-4, Gemini). Genera las 13 capas como conocimiento de negocio legible por máquina, no como código.</p>
+  <p>Guarda el resultado en <code>.spectra/</code>, junto al código. Esas especificaciones son la fuente de verdad.</p>
+
+  <h2>3. Mira el estado y valida</h2>
+<pre><code>spectra status     # capas rellenas y pendientes
+spectra validate   # presencia, identificadores únicos y referencias cruzadas</code></pre>
+  <p>En una estructura recién creada es normal ver avisos por contenido de relleno. Desaparecen cuando sustituyes los marcadores por especificación real.</p>
+
+  <h2>4. Construye con las especificaciones como contexto</h2>
+  <p>Haz visibles las especificaciones al agente (<a href="#agentes">guía</a>) y pídele que respete <code>04-invariants.md</code> y <code>03-business-rules.md</code>. Cuando cambie una regla de negocio, actualiza primero la especificación, identifica los elementos enlazados y verifica el cambio de código de forma independiente.</p>
+
+  <h2>5. Genera la trazabilidad</h2>
+<pre><code>spectra trace      # escanea especificaciones y código, genera 12-trace.md</code></pre>
+  <p>Para que el escaneo reconozca tu código, marca los fragmentos con etiquetas <code>@spectra</code> que apunten a un identificador de especificación. Más en <a href="#trazabilidad">Trazabilidad y evidencia</a>.</p>
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Getting started</p>
+  <h1>Quick start</h1>
+  <p class="lead">From an empty repository to specifications an agent can read and the CLI can validate.</p>
+
+  <h2>1. Create the structure</h2>
+<pre><code>cd my-project
+spectra init</code></pre>
+  <p>It creates the <code>.spectra/</code> folder with the 13 layers. Agents read it straight from the repository:</p>
+<pre><code>my-project/
+├── .spectra/           ← the agent reads this
+│   ├── 00-vision.md
+│   ├── 01-glossary.md
+│   └── ...
+└── src/</code></pre>
+
+  <h2>2. Fill in the specifications</h2>
+  <p>Open <code>SPECTRA-PROMPT.md</code> in the SPECTRA repository and complete its variables: project name, sector, regulations, users, modules, known rules and regulatory constraints. Send the filled prompt to an LLM (Claude, GPT-4, Gemini). It generates the 13 layers as machine-readable business knowledge, not as code.</p>
+  <p>Save the result in <code>.spectra/</code>, next to the code. Those specifications are the source of truth.</p>
+
+  <h2>3. Check status and validate</h2>
+<pre><code>spectra status     # filled and pending layers
+spectra validate   # presence, unique identifiers and cross-references</code></pre>
+  <p>On a freshly created structure, warnings about placeholder content are normal. They go away when you replace the markers with real specification.</p>
+
+  <h2>4. Build with the specifications as context</h2>
+  <p>Make the specifications visible to the agent (<a href="#agentes">guide</a>) and ask it to respect <code>04-invariants.md</code> and <code>03-business-rules.md</code>. When a business rule changes, update the specification first, identify the linked elements and verify the code change independently.</p>
+
+  <h2>5. Generate traceability</h2>
+<pre><code>spectra trace      # scans specs and code, generates 12-trace.md</code></pre>
+  <p>For the scan to recognize your code, mark fragments with <code>@spectra</code> tags that point to a specification identifier. More in <a href="#trazabilidad">Traceability and evidence</a>.</p>
+
+</div>
+</section>
+
+<!-- QUÉ ES -->
+<section class="view" id="v-que-es" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Conceptos</p>
+  <h1>Qué es SPECTRA</h1>
+  <p class="lead">SPEC más TRA: especificaciones y trazabilidad. Las especificaciones dicen cómo debe comportarse el dominio. La trazabilidad enlaza esas afirmaciones con decisiones, implementación y comprobaciones de aceptación.</p>
+
+  <div class="note"><p>Los enlaces solos no son una prueba. Para afirmar que un comportamiento está verificado hace falta evidencia ejecutada y acotada. Es la idea central de la <a href="#trazabilidad">trazabilidad con evidencia</a>.</p></div>
+
+  <h2>Las 7 letras son 7 principios</h2>
+  <p>Si algo viola uno de ellos, no es SPECTRA.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Letra</th><th>Principio</th><th>Significado</th></tr></thead>
+    <tbody>
+      <tr><td><b>S</b></td><td>Source</td><td>Las especificaciones son la fuente y el código es el derivado. Si pierdes el código no pierdes nada esencial. Si pierdes las especificaciones lo pierdes todo.</td></tr>
+      <tr><td><b>P</b></td><td>Product</td><td>Dominio de negocio, no arquitectura técnica. Sin nombres de tablas, endpoints ni componentes.</td></tr>
+      <tr><td><b>E</b></td><td>Exhaustive</td><td>Cada regla, caso límite y excepción. Una especificación incompleta es peor que ninguna.</td></tr>
+      <tr><td><b>C</b></td><td>Contractual</td><td>Precondiciones, postcondiciones e invariantes booleanas. Contratos, no narrativa.</td></tr>
+      <tr><td><b>T</b></td><td>Truth</td><td>Una única fuente de verdad, sin contradicciones. Los identificadores únicos hacen todo trazable.</td></tr>
+      <tr><td><b>R</b></td><td>Reconstructable</td><td>El sistema completo debe poder reconstruirse solo desde las especificaciones, con un agente en contexto vacío.</td></tr>
+      <tr><td><b>A</b></td><td>Agentic</td><td>Diseñada para que la consuma una IA. Nada implícito, todo explícito.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>La prueba de reconstrucción</h2>
+  <p>Entrega las especificaciones a un agente sin código previo ni historial de conversación. Si puede reconstruir el sistema, las especificaciones están completas. El README trata esto como hipótesis a contrastar: la forma de medirlo es dar la misma especificación congelada a agentes independientes y medir la equivalencia de comportamiento con pruebas que controle el evaluador.</p>
+
+  <h2>Qué no es</h2>
+  <ul>
+    <li>No es un linter de código.</li>
+    <li>No es un generador de código. Da a los agentes el contexto para generarlo bien.</li>
+    <li>No es documentación técnica. La arquitectura y la infraestructura van en otro sitio.</li>
+    <li>No es BDD ni TDD. Los criterios de aceptación describen comportamiento de negocio.</li>
+    <li>No es un proceso de desarrollo. Funciona con Agile, Shape Up o cascada.</li>
+  </ul>
+
+  <h2>Dónde encaja</h2>
+<pre><code>SPECTRA (dominio)  →  OpenSpec / GitHub Spec Kit (construcción)  →  Tu código</code></pre>
+  <p>Léelo también en el <a href="https://github.com/GuiMiran/spectra/blob/main/MANIFESTO.md">manifiesto</a>.</p>
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Concepts</p>
+  <h1>What is SPECTRA</h1>
+  <p class="lead">SPEC plus TRA: specifications and traceability. The specifications say how the domain must behave. Traceability links those statements to decisions, implementation and acceptance checks.</p>
+
+  <div class="note"><p>Links alone are not proof. To claim that a behavior is verified you need executed, scoped evidence. That is the core idea of <a href="#trazabilidad">traceability with evidence</a>.</p></div>
+
+  <h2>The 7 letters are 7 principles</h2>
+  <p>If something violates one of them, it is not SPECTRA.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Letter</th><th>Principle</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><b>S</b></td><td>Source</td><td>Specifications are the source and code is derived. If you lose the code you lose nothing essential. If you lose the specifications you lose everything.</td></tr>
+      <tr><td><b>P</b></td><td>Product</td><td>Business domain, not technical architecture. No table names, endpoints or components.</td></tr>
+      <tr><td><b>E</b></td><td>Exhaustive</td><td>Every rule, edge case and exception. An incomplete specification is worse than none.</td></tr>
+      <tr><td><b>C</b></td><td>Contractual</td><td>Preconditions, postconditions and boolean invariants. Contracts, not narrative.</td></tr>
+      <tr><td><b>T</b></td><td>Truth</td><td>A single source of truth, no contradictions. Unique identifiers make everything traceable.</td></tr>
+      <tr><td><b>R</b></td><td>Reconstructable</td><td>The whole system must be rebuildable from the specifications alone, by an agent with an empty context.</td></tr>
+      <tr><td><b>A</b></td><td>Agentic</td><td>Designed to be consumed by an AI. Nothing implicit, everything explicit.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>The reconstruction test</h2>
+  <p>Hand the specifications to an agent with no prior code and no conversation history. If it can rebuild the system, the specifications are complete. The README treats this as a hypothesis to test: the way to measure it is to give the same frozen specification to independent agents and measure behavioral equivalence with tests the evaluator controls.</p>
+
+  <h2>What it is not</h2>
+  <ul>
+    <li>It is not a code linter.</li>
+    <li>It is not a code generator. It gives agents the context to generate code well.</li>
+    <li>It is not technical documentation. Architecture and infrastructure go elsewhere.</li>
+    <li>It is not BDD or TDD. Acceptance criteria describe business behavior.</li>
+    <li>It is not a development process. It works with Agile, Shape Up or waterfall.</li>
+  </ul>
+
+  <h2>Where it fits</h2>
+<pre><code>SPECTRA (domain)  →  OpenSpec / GitHub Spec Kit (build)  →  Your code</code></pre>
+  <p>Also read the <a href="https://github.com/GuiMiran/spectra/blob/main/MANIFESTO.md">manifesto</a>.</p>
+
+</div>
+</section>
+
+<!-- CAPAS -->
+<section class="view" id="v-capas" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Conceptos</p>
+  <h1>Las 13 capas</h1>
+  <p class="lead">Doce capas estáticas definen el dominio. La capa 12 es viva: la actualiza el agente en cada iteración. Cada capa tiene un formato exacto y cada elemento un identificador único.</p>
+  <div class="explorer" role="group"></div>
+  <div class="detail" aria-live="polite"></div>
+
+  <h2>Referencias cruzadas</h2>
+  <p>Todo elemento que depende de otro debe citar su identificador.</p>
+<pre><code>SK-007 applies: BR-015, BR-016 / verifies: INV-003, INV-004</code></pre>
+
+  <h2>Autocomprobación antes de entregar</h2>
+  <ul>
+    <li>Cada elemento tiene un identificador único con el formato correcto.</li>
+    <li>Ningún elemento describe el cómo, solo el qué.</li>
+    <li>Cada invariante es booleana, sin ambigüedad.</li>
+    <li>Cada regla de negocio cita su fuente normativa.</li>
+    <li>Cada skill referencia las BR que aplica y cada agente las SK que usa.</li>
+    <li>Cada criterio de aceptación enlaza con US, BR o INV.</li>
+    <li>El glosario cubre todos los términos de dominio usados en las capas.</li>
+  </ul>
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Concepts</p>
+  <h1>The 13 layers</h1>
+  <p class="lead">Twelve static layers define the domain. Layer 12 is living: the agent updates it on every iteration. Each layer has an exact format and each element a unique identifier.</p>
+  <div class="explorer" role="group" aria-label="Choose a layer"></div>
+  <div class="detail" aria-live="polite"></div>
+
+  <h2>Cross-references</h2>
+  <p>Every element that depends on another must cite its identifier.</p>
+<pre><code>SK-007 applies: BR-015, BR-016 / verifies: INV-003, INV-004</code></pre>
+
+  <h2>Self-check before delivering</h2>
+  <ul>
+    <li>Every element has a unique identifier in the correct format.</li>
+    <li>No element describes the how, only the what.</li>
+    <li>Every invariant is boolean, with no ambiguity.</li>
+    <li>Every business rule cites its regulatory source.</li>
+    <li>Every skill references the BRs it applies and every agent the SKs it uses.</li>
+    <li>Every acceptance criterion links to a US, BR or INV.</li>
+    <li>The glossary covers every domain term used in the layers.</li>
+  </ul>
+
+</div>
+</section>
+
+<!-- AGENTES -->
+<section class="view" id="v-agentes" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Guías</p>
+  <h1>Hacer visible SPECTRA a los agentes</h1>
+  <p class="lead">Un agente sigue las especificaciones si las encuentra y sabe en qué orden leerlas.</p>
+
+  <h2>Como contexto directo</h2>
+  <p>Incluye <code>.spectra/</code> en el proyecto. Los agentes con acceso al repositorio la leen directamente.</p>
+
+  <h2>En VS Code y Copilot</h2>
+  <p>Añade este bloque a <code>.instructions.md</code> en tu proyecto:</p>
+<pre><code>## Spectra Framework
+
+This project uses Spectra for domain specification:
+- Read specs from .spectra/ before making changes
+- Respect invariants in 04-invariants.md
+- Apply business rules from 03-business-rules.md
+- Update 12-trace.md at the end of each iteration</code></pre>
+
+  <h2>Con AGENTS.md</h2>
+  <p>El repositorio de SPECTRA usa un <code>AGENTS.md</code> como punto de entrada para personas y agentes: asigna cada tarea al código, contrato, prueba y comando de verificación que la gobierna. Para tus proyectos hay una <a href="https://github.com/GuiMiran/spectra/blob/main/templates/adoption/AGENTS.template.md">plantilla opcional de AGENTS.md</a> que dirige a constructores y auditores hacia especificaciones, código, pruebas y evidencia.</p>
+
+  <h2>Como skill</h2>
+  <p>SPECTRA publica un <code>SKILL.md</code> compatible con Claude, ChatGPT, GPT-4o, Codex y Gemini. Se activa cuando pides generar especificaciones, defines el comportamiento de algo, trabajas en modo SDD o mencionas SPECTRA-TRACE y la detección de brechas.</p>
+
+  <h2>Protocolo de operación del agente</h2>
+  <h3>Antes de construir</h3>
+  <ol>
+    <li>Lee la capa 00 para entender el alcance.</li>
+    <li>Lee la capa 01 y adopta el vocabulario canónico.</li>
+    <li>Lee la capa 04 e interioriza las invariantes como restricciones duras.</li>
+    <li>Lee la capa 03 para conocer todas las reglas de negocio.</li>
+  </ol>
+  <h3>En cada iteración</h3>
+  <ol>
+    <li>Identifica la US-XXX que implementas.</li>
+    <li>Localiza las BR-XXX enlazadas y las INV-XXX aplicables.</li>
+    <li>Localiza las SK-XXX y AG-XXX implicadas.</li>
+    <li>Revisa las POL-XXX si hay lógica condicional.</li>
+    <li>Verifica las AC-XXX antes de dar la tarea por terminada.</li>
+  </ol>
+  <h3>Reglas básicas</h3>
+  <ul>
+    <li>Especificaciones antes que código, siempre.</li>
+    <li>El glosario es ley: ningún sinónimo informal.</li>
+    <li>Una invariante violada significa parar y avisar.</li>
+    <li>SPECTRA-TRACE se actualiza en cada iteración.</li>
+    <li>Ante la duda, especifica en lugar de suponer.</li>
+    <li>La reconstruibilidad es la prueba de que algo está completo.</li>
+  </ul>
+
+  <h2>Por MCP</h2>
+  <div class="note"><p>Un servidor MCP de SPECTRA es una integración futura. El repositorio no publica hoy ningún paquete MCP soportado, así que no añadas configuración MCP hasta que haya implementación e instrucciones de instalación.</p></div>
+  <p>Guía completa: <a href="https://github.com/GuiMiran/spectra/blob/main/docs/guides/agent-visibility.md">agent-visibility</a>.</p>
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Guides</p>
+  <h1>Making SPECTRA visible to agents</h1>
+  <p class="lead">An agent follows the specifications if it finds them and knows in what order to read them.</p>
+
+  <h2>As direct context</h2>
+  <p>Include <code>.spectra/</code> in the project. Agents with repository access read it directly.</p>
+
+  <h2>In VS Code and Copilot</h2>
+  <p>Add this block to <code>.instructions.md</code> in your project:</p>
+<pre><code>## Spectra Framework
+
+This project uses Spectra for domain specification:
+- Read specs from .spectra/ before making changes
+- Respect invariants in 04-invariants.md
+- Apply business rules from 03-business-rules.md
+- Update 12-trace.md at the end of each iteration</code></pre>
+
+  <h2>With AGENTS.md</h2>
+  <p>The SPECTRA repository uses an <code>AGENTS.md</code> as the entry point for people and agents: it maps each task to the code, contract, test and verification command that govern it. For your projects there is an <a href="https://github.com/GuiMiran/spectra/blob/main/templates/adoption/AGENTS.template.md">optional AGENTS.md template</a> that directs builders and auditors to specifications, code, tests and evidence.</p>
+
+  <h2>As a skill</h2>
+  <p>SPECTRA publishes a <code>SKILL.md</code> compatible with Claude, ChatGPT, GPT-4o, Codex and Gemini. It activates when you ask to generate specifications, define the behavior of something, work in SDD mode, or mention SPECTRA-TRACE and gap detection.</p>
+
+  <h2>Agent operating protocol</h2>
+  <h3>Before building</h3>
+  <ol>
+    <li>Read layer 00 to understand the scope.</li>
+    <li>Read layer 01 and adopt the canonical vocabulary.</li>
+    <li>Read layer 04 and internalize the invariants as hard constraints.</li>
+    <li>Read layer 03 to know all the business rules.</li>
+  </ol>
+  <h3>On every iteration</h3>
+  <ol>
+    <li>Identify the US-XXX you are implementing.</li>
+    <li>Locate the linked BR-XXX and the applicable INV-XXX.</li>
+    <li>Locate the SK-XXX and AG-XXX involved.</li>
+    <li>Check the POL-XXX if there is conditional logic.</li>
+    <li>Verify the AC-XXX before considering the task done.</li>
+  </ol>
+  <h3>Basic rules</h3>
+  <ul>
+    <li>Specifications before code, always.</li>
+    <li>The glossary is law: no informal synonyms.</li>
+    <li>A violated invariant means stop and report.</li>
+    <li>SPECTRA-TRACE is updated on every iteration.</li>
+    <li>When in doubt, specify instead of assuming.</li>
+    <li>Reconstructability is the proof that something is complete.</li>
+  </ul>
+
+  <h2>Through MCP</h2>
+  <div class="note"><p>A SPECTRA MCP server is a future integration. The repository does not currently publish any supported MCP package, so do not add MCP configuration until there is an implementation and installation instructions.</p></div>
+  <p>Full guide: <a href="https://github.com/GuiMiran/spectra/blob/main/docs/guides/agent-visibility.md">agent-visibility</a>.</p>
+
+</div>
+</section>
+
+<!-- SPEC KIT -->
+<section class="view" id="v-spec-kit" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Guías</p>
+  <h1>Con Spec Kit y OpenSpec</h1>
+  <p class="lead">SPECTRA complementa a estas herramientas. Trabajan en capas distintas y SPECTRA va primero.</p>
+<pre><code>SPECTRA (dominio)  →  OpenSpec / GitHub Spec Kit (construcción)  →  Tu código</code></pre>
+  <ol>
+    <li><b>Primero</b>, usa SPECTRA para definir el dominio: reglas de negocio, invariantes y normativa.</li>
+    <li><b>Después</b>, usa OpenSpec o Spec Kit para implementar funcionalidades con ese dominio como contexto.</li>
+    <li><b>Resultado</b>: los agentes reciben restricciones de dominio explícitas y su salida puede evaluarse contra ellas.</li>
+  </ol>
+
+  <h2>Comparativa según el README de SPECTRA</h2>
+  <p>Esta tabla es la que publica el proyecto sobre sí mismo. Contrástala con la documentación de cada herramienta antes de citarla.</p>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>Docs tradicionales</th><th>OpenSpec</th><th>GitHub Spec Kit</th><th>SPECTRA</th></tr></thead>
+    <tbody>
+      <tr><td>Audiencia</td><td>Personas</td><td>Agentes de código</td><td>Agentes de código</td><td>Agentes de dominio</td></tr>
+      <tr><td>Describe</td><td>Cómo funciona</td><td>Cómo evoluciona el código</td><td>Cómo construir funcionalidades</td><td>Qué ES el sistema</td></tr>
+      <tr><td>Normativa legal</td><td>Rara vez</td><td>No</td><td>No</td><td>Obligatoria</td></tr>
+      <tr><td>Invariantes booleanas</td><td>No</td><td>No</td><td>No</td><td>Sí</td></tr>
+      <tr><td>Prueba de reconstrucción explícita</td><td>No</td><td>No</td><td>No</td><td>Sí</td></tr>
+      <tr><td>Trazabilidad bidireccional</td><td>No</td><td>No</td><td>No</td><td>SPECTRA-TRACE</td></tr>
+      <tr><td>Capa</td><td>Sobre el código</td><td>Sobre el código</td><td>Sobre el código</td><td>Antes del código</td></tr>
+    </tbody>
+  </table></div>
+  <p>Más detalle en la <a href="https://github.com/GuiMiran/spectra/blob/main/docs/reference/openspec-comparison.md">comparativa con OpenSpec</a> y en la <a href="https://github.com/GuiMiran/spectra/blob/main/docs/reference/framework-comparison.md">comparativa de frameworks</a>.</p>
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Guides</p>
+  <h1>With Spec Kit and OpenSpec</h1>
+  <p class="lead">SPECTRA complements these tools. They work at different layers and SPECTRA goes first.</p>
+<pre><code>SPECTRA (domain)  →  OpenSpec / GitHub Spec Kit (build)  →  Your code</code></pre>
+  <ol>
+    <li><b>First</b>, use SPECTRA to define the domain: business rules, invariants and regulations.</li>
+    <li><b>Then</b>, use OpenSpec or Spec Kit to implement features with that domain as context.</li>
+    <li><b>Result</b>: agents receive explicit domain constraints and their output can be evaluated against them.</li>
+  </ol>
+
+  <h2>Comparison according to the SPECTRA README</h2>
+  <p>This table is the one the project publishes about itself. Check it against each tool's own documentation before citing it.</p>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>Traditional docs</th><th>OpenSpec</th><th>GitHub Spec Kit</th><th>SPECTRA</th></tr></thead>
+    <tbody>
+      <tr><td>Audience</td><td>People</td><td>Coding agents</td><td>Coding agents</td><td>Domain agents</td></tr>
+      <tr><td>Describes</td><td>How it works</td><td>How the code evolves</td><td>How to build features</td><td>What the system IS</td></tr>
+      <tr><td>Legal regulations</td><td>Rarely</td><td>No</td><td>No</td><td>Mandatory</td></tr>
+      <tr><td>Boolean invariants</td><td>No</td><td>No</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Explicit reconstruction test</td><td>No</td><td>No</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Bidirectional traceability</td><td>No</td><td>No</td><td>No</td><td>SPECTRA-TRACE</td></tr>
+      <tr><td>Layer</td><td>On top of code</td><td>On top of code</td><td>On top of code</td><td>Before code</td></tr>
+    </tbody>
+  </table></div>
+  <p>More detail in the <a href="https://github.com/GuiMiran/spectra/blob/main/docs/reference/openspec-comparison.md">OpenSpec comparison</a> and the <a href="https://github.com/GuiMiran/spectra/blob/main/docs/reference/framework-comparison.md">framework comparison</a>.</p>
+
+</div>
+</section>
+
+<!-- ADOPCIÓN -->
+<section class="view" id="v-adopcion" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Guías</p>
+  <h1>Adoptar en un proyecto</h1>
+  <p class="lead">Hay un protocolo de adopción versionado. Son procedimientos y plantillas documentados. No existe un comando de migración automática.</p>
+  <div class="grid">
+    <div class="card"><h3>Greenfield</h3><p>Empieza desde la intención: el dominio se especifica antes de que exista código. <a href="https://github.com/GuiMiran/spectra/blob/main/docs/guides/adoption-greenfield.md">Guía greenfield</a>.</p></div>
+    <div class="card"><h3>Brownfield</h3><p>Congela la línea base existente, extrae las reglas observadas y mantiene explícitos los cambios deseados y las incógnitas. <a href="https://github.com/GuiMiran/spectra/blob/main/docs/guides/adoption-brownfield.md">Guía brownfield</a>.</p></div>
+  </div>
+  <p>Visión general en el <a href="https://github.com/GuiMiran/spectra/blob/main/docs/guides/adoption-protocol.md">protocolo de adopción</a>. La adopción, los diagnósticos GUIDO acotados y las calificaciones organizativas son procesos separados.</p>
+
+  <h2>Un caso brownfield real</h2>
+  <p>El repositorio <a href="https://github.com/GuiMiran/family-ledger">family-ledger</a> ya tenía parsers, persistencia interna y contratos técnicos, pero no capas SPECTRA. La adopción añadió las 13 capas, una línea base de commit, trazabilidad y un informe con brechas verificables.</p>
+  <ul>
+    <li>Conserva los contratos originales y la lógica en Python.</li>
+    <li>Los únicos cambios en código existente son comentarios <code>@spectra</code>.</li>
+    <li>Las 34 pruebas existentes siguieron pasando.</li>
+    <li>Con SPECTRA 0.5.0 fijado a un commit, <code>validate</code> pasa y <code>trace</code> se genera.</li>
+  </ul>
+  <p>El procedimiento quedó documentado dentro de ese repositorio. No usa un comando "brownfield" de SPECTRA, porque no existe.</p>
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Guides</p>
+  <h1>Adopting in a project</h1>
+  <p class="lead">There is a versioned adoption protocol. These are documented procedures and templates. There is no automatic migration command.</p>
+  <div class="grid">
+    <div class="card"><h3>Greenfield</h3><p>Start from intent: the domain is specified before any code exists. <a href="https://github.com/GuiMiran/spectra/blob/main/docs/guides/adoption-greenfield.md">Greenfield guide</a>.</p></div>
+    <div class="card"><h3>Brownfield</h3><p>Freeze the existing baseline, extract the observed rules and keep desired changes and unknowns explicit. <a href="https://github.com/GuiMiran/spectra/blob/main/docs/guides/adoption-brownfield.md">Brownfield guide</a>.</p></div>
+  </div>
+  <p>Overview in the <a href="https://github.com/GuiMiran/spectra/blob/main/docs/guides/adoption-protocol.md">adoption protocol</a>. Adoption, scoped GUIDO diagnostics and organizational ratings are separate processes.</p>
+
+  <h2>A real brownfield case</h2>
+  <p>The <a href="https://github.com/GuiMiran/family-ledger">family-ledger</a> repository already had parsers, internal persistence and technical contracts, but no SPECTRA layers. The adoption added the 13 layers, a commit baseline, traceability and a report with verifiable gaps.</p>
+  <ul>
+    <li>It keeps the original contracts and the Python logic.</li>
+    <li>The only changes to existing code are <code>@spectra</code> comments.</li>
+    <li>The 34 existing tests kept passing.</li>
+    <li>With SPECTRA 0.5.0 pinned to a commit, <code>validate</code> passes and <code>trace</code> is generated.</li>
+  </ul>
+  <p>The procedure is documented inside that repository. It does not use a SPECTRA "brownfield" command, because none exists.</p>
+
+</div>
+</section>
+
+<!-- TRAZABILIDAD -->
+<section class="view" id="v-trazabilidad" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Guías</p>
+  <h1>Trazabilidad y evidencia</h1>
+  <p class="lead">SPECTRA-TRACE es la capa 12: una matriz bidireccional que el agente actualiza al final de cada iteración.</p>
+
+  <h2>Los dos sentidos</h2>
+  <div class="grid">
+    <div class="card"><h3>Especificación → evidencia</h3><p>Informa si un requisito tiene a la vez un enlace declarado a un artefacto y un enlace a un criterio de aceptación. Detecta brechas funcionales.</p></div>
+    <div class="card"><h3>Código → especificación</h3><p>Informa de las etiquetas <code>@spectra</code> que no resuelven a ningún identificador de especificación. Detecta brechas técnicas.</p></div>
+  </div>
+  <div class="note"><p>Son comprobaciones estáticas. Una etiqueta <code>@spectra</code> es una declaración, no prueba de que el comportamiento sea correcto. Siguen haciendo falta pruebas independientes.</p></div>
+
+  <h2>Dónde escanea <code>spectra trace</code></h2>
+  <p>Por defecto recorre <code>src</code>, <code>lib</code>, <code>app</code>, <code>components</code>, <code>pages</code>, <code>api</code> y <code>services</code>. En monorepos, indica las raíces con <code>--src</code>:</p>
+<pre><code>spectra trace --src packages/core/src --src packages/web/src</code></pre>
+  <p>O guarda en el repositorio un <code>.spectra/trace.config.json</code> (<a href="https://github.com/GuiMiran/spectra/blob/main/docs/architecture/decisions/0024-trace-source-roots.md">ADR-0024</a>):</p>
+<pre><code>{ "schemaVersion": 1, "sourceRoots": ["packages"], "exclude": ["node_modules", "dist"] }</code></pre>
+
+  <h2>Formato de la capa 12 en el protocolo del skill</h2>
+  <p>Así describe el skill la matriz que mantiene el agente en cada iteración. El detalle de lo que calcula el CLI está en el README y en el ADR enlazado arriba.</p>
+<pre><code>ITERATION: [n] | DATE: [date] | AGENT: [agent name]
+
+FORWARD MATRIX (Spec → Code)
+  [US-001]  → [module/component]    : COVERED ✓ | PARTIAL ⚠ | MISSING ✗
+  [BR-003]  → [function/service]    : COVERED ✓ | PARTIAL ⚠ | MISSING ✗
+  [INV-002] → [validation]          : COVERED ✓ | PARTIAL ⚠ | MISSING ✗
+
+REVERSE MATRIX (Code → Spec)
+  [module/function] → [BR-XXX or US-XXX] : TRACED ✓ | ORPHAN ✗
+
+FUNCTIONAL GAPS (forward MISSING): [count]
+TECHNICAL GAPS  (reverse ORPHAN):  [count]
+COVERAGE SCORE:                    [0-100%]</code></pre>
+  <p>Si la cobertura baja del 80 %, el agente avisa antes de continuar.</p>
+
+  <h2>Evidencia registrada</h2>
+  <p>Los resultados de pruebas independientes se registran aparte y se comprueban como puerta de aceptación que falla en cerrado:</p>
+<pre><code>spectra verify
+spectra verify --require AC-001,AC-002</code></pre>
+  <p>La evidencia vive en <code>.spectra/evidence.json</code>. Guía: <a href="https://github.com/GuiMiran/spectra/blob/main/docs/guides/evidence-and-read-only-planning.md">evidencia y planificación de solo lectura</a> y <a href="https://github.com/GuiMiran/spectra/blob/main/docs/architecture/decisions/0002-evidence-and-read-only-planning.md">ADR-0002</a>.</p>
+
+  <h2>Resultados TRX de .NET</h2>
+  <p>Con <code>spectra ingest-trx</code> puedes importar resultados TRX nativos usando un inventario esperado de confianza, un identificador de ejecución explícito y el commit completo. Allure es opcional.</p>
+  <ul>
+    <li>Los resultados ausentes, omitidos o inesperados no pueden producir PASS.</li>
+    <li>Las pruebas sin mapear siguen siendo brechas visibles.</li>
+  </ul>
+  <p>Opciones y formato en la <a href="https://github.com/GuiMiran/spectra/blob/main/docs/guides/trx-ingestion.md">guía de ingesta TRX</a>.</p>
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Guides</p>
+  <h1>Traceability and evidence</h1>
+  <p class="lead">SPECTRA-TRACE is layer 12: a bidirectional matrix the agent updates at the end of every iteration.</p>
+
+  <h2>The two directions</h2>
+  <div class="grid">
+    <div class="card"><h3>Specification → evidence</h3><p>Reports whether a requirement has both a declared link to an artifact and a link to an acceptance criterion. Detects functional gaps.</p></div>
+    <div class="card"><h3>Code → specification</h3><p>Reports the <code>@spectra</code> tags that do not resolve to any specification identifier. Detects technical gaps.</p></div>
+  </div>
+  <div class="note"><p>These are static checks. An <code>@spectra</code> tag is a declaration, not proof that the behavior is correct. Independent tests are still needed.</p></div>
+
+  <h2>Where <code>spectra trace</code> scans</h2>
+  <p>By default it walks <code>src</code>, <code>lib</code>, <code>app</code>, <code>components</code>, <code>pages</code>, <code>api</code> and <code>services</code>. In monorepos, set the roots with <code>--src</code>:</p>
+<pre><code>spectra trace --src packages/core/src --src packages/web/src</code></pre>
+  <p>Or keep a <code>.spectra/trace.config.json</code> in the repository (<a href="https://github.com/GuiMiran/spectra/blob/main/docs/architecture/decisions/0024-trace-source-roots.md">ADR-0024</a>):</p>
+<pre><code>{ "schemaVersion": 1, "sourceRoots": ["packages"], "exclude": ["node_modules", "dist"] }</code></pre>
+
+  <h2>Layer 12 format in the skill protocol</h2>
+  <p>This is how the skill describes the matrix the agent maintains on each iteration. What the CLI computes is detailed in the README and in the ADR linked above.</p>
+<pre><code>ITERATION: [n] | DATE: [date] | AGENT: [agent name]
+
+FORWARD MATRIX (Spec → Code)
+  [US-001]  → [module/component]    : COVERED ✓ | PARTIAL ⚠ | MISSING ✗
+  [BR-003]  → [function/service]    : COVERED ✓ | PARTIAL ⚠ | MISSING ✗
+  [INV-002] → [validation]          : COVERED ✓ | PARTIAL ⚠ | MISSING ✗
+
+REVERSE MATRIX (Code → Spec)
+  [module/function] → [BR-XXX or US-XXX] : TRACED ✓ | ORPHAN ✗
+
+FUNCTIONAL GAPS (forward MISSING): [count]
+TECHNICAL GAPS  (reverse ORPHAN):  [count]
+COVERAGE SCORE:                    [0-100%]</code></pre>
+  <p>If coverage drops below 80 %, the agent warns before continuing.</p>
+
+  <h2>Recorded evidence</h2>
+  <p>Results from independent tests are recorded separately and checked as a fail-closed acceptance gate:</p>
+<pre><code>spectra verify
+spectra verify --require AC-001,AC-002</code></pre>
+  <p>Evidence lives in <code>.spectra/evidence.json</code>. Guide: <a href="https://github.com/GuiMiran/spectra/blob/main/docs/guides/evidence-and-read-only-planning.md">evidence and read-only planning</a> and <a href="https://github.com/GuiMiran/spectra/blob/main/docs/architecture/decisions/0002-evidence-and-read-only-planning.md">ADR-0002</a>.</p>
+
+  <h2>.NET TRX results</h2>
+  <p>With <code>spectra ingest-trx</code> you can import native TRX results using a trusted expected inventory, an explicit run identifier and the full commit. Allure is optional.</p>
+  <ul>
+    <li>Missing, skipped or unexpected results cannot produce PASS.</li>
+    <li>Unmapped tests remain visible gaps.</li>
+  </ul>
+  <p>Options and format in the <a href="https://github.com/GuiMiran/spectra/blob/main/docs/guides/trx-ingestion.md">TRX ingestion guide</a>.</p>
+
+</div>
+</section>
+
+<!-- EVOLUCIÓN -->
+<section class="view" id="v-evolucion" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Guías</p>
+  <h1>Evolución controlada <span class="tag exp">MVP</span></h1>
+  <p class="lead">SPECTRA puede convertir las brechas medidas de trazabilidad, mapa de cobertura, Allure y TRX en una organización versionada de agentes especialistas.</p>
+
+<pre><code>spectra evolve --init-config
+spectra trace
+spectra evolve --objective "Close critical evidence gaps" --iterations 3
+spectra evolution-status</code></pre>
+
+  <h2>El bucle</h2>
+<pre><code>Objective → Meta-Intelligence → Architect → Agent Factory → Orchestrator
+→ structured sandbox → Evaluator → Root-Cause Analysis → Evolution Engine → Registry</code></pre>
+  <p>Cada candidato se evalúa contra la línea base activa. Solo se promueve si mejora las métricas configuradas y supera todas las puertas de seguridad.</p>
+
+  <h2>Qué no puede hacer</h2>
+  <ul>
+    <li>El MVP solo evoluciona definiciones declarativas de agentes.</li>
+    <li>No puede cambiar código fuente, límites, credenciales, reglas de evaluación ni controles.</li>
+    <li>MCP, creación de PR y reejecución son etapas de extensión desactivadas hasta que haya adaptadores y límites de aprobación revisados.</li>
+  </ul>
+  <p>Más en <a href="https://github.com/GuiMiran/spectra/blob/main/docs/architecture/controlled-evolution.md">Controlled Evolution</a> y en el <a href="https://github.com/GuiMiran/spectra/blob/main/docs/architecture/decisions/0001-controlled-evolution-superagents.md">ADR-0001</a>.</p>
+
+  <h2>Evolución del prompt de la Madre <span class="tag exp">opt-in</span></h2>
+  <p>Un ejecutor opcional compara versiones de las instrucciones de la Madre con una línea base activa, sobre casos conocidos y reservados que controla el evaluador. Un anfitrión de confianza aporta el adaptador de modelo, el gobierno y la política. Los candidatos que pasan se convierten en propuestas por defecto. Una política existente puede permitir la promoción en la siguiente ejecución.</p>
+<pre><code>spectra prompt-status --json</code></pre>
+  <p>Muestra la versión activa y la cadena de auditoría. Ver <a href="https://github.com/GuiMiran/spectra/blob/main/docs/architecture/prompt-evolution.md">Mother prompt evolution</a>.</p>
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Guides</p>
+  <h1>Controlled evolution <span class="tag exp">MVP</span></h1>
+  <p class="lead">SPECTRA can turn measured gaps from traceability, the coverage map, Allure and TRX into a versioned organization of specialist agents.</p>
+
+<pre><code>spectra evolve --init-config
+spectra trace
+spectra evolve --objective "Close critical evidence gaps" --iterations 3
+spectra evolution-status</code></pre>
+
+  <h2>The loop</h2>
+<pre><code>Objective → Meta-Intelligence → Architect → Agent Factory → Orchestrator
+→ structured sandbox → Evaluator → Root-Cause Analysis → Evolution Engine → Registry</code></pre>
+  <p>Each candidate is evaluated against the active baseline. It is promoted only if it improves the configured metrics and passes all safety gates.</p>
+
+  <h2>What it cannot do</h2>
+  <ul>
+    <li>The MVP only evolves declarative agent definitions.</li>
+    <li>It cannot change source code, boundaries, credentials, evaluation rules or controls.</li>
+    <li>MCP, PR creation and re-execution are extension stages that stay disabled until reviewed adapters and approval limits exist.</li>
+  </ul>
+  <p>More in <a href="https://github.com/GuiMiran/spectra/blob/main/docs/architecture/controlled-evolution.md">Controlled Evolution</a> and <a href="https://github.com/GuiMiran/spectra/blob/main/docs/architecture/decisions/0001-controlled-evolution-superagents.md">ADR-0001</a>.</p>
+
+  <h2>Mother prompt evolution <span class="tag exp">opt-in</span></h2>
+  <p>An optional runner compares versions of the Mother's instructions against an active baseline, on known and held-out cases that the evaluator controls. A trusted host supplies the model adapter, governance and policy. Candidates that pass become proposals by default. An existing policy can allow promotion on the next run.</p>
+<pre><code>spectra prompt-status --json</code></pre>
+  <p>Shows the active version and the audit chain. See <a href="https://github.com/GuiMiran/spectra/blob/main/docs/architecture/prompt-evolution.md">Mother prompt evolution</a>.</p>
+
+</div>
+</section>
+
+<!-- CLI -->
+<section class="view" id="v-cli" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Referencia</p>
+  <h1>Comandos del CLI</h1>
+  <p class="lead">Los comandos principales para crear, validar y trazar. Los marcados como experimentales pueden cambiar.</p>
+
+  <div class="tw"><table>
+    <thead><tr><th>Comando</th><th>Qué hace</th></tr></thead>
+    <tbody>
+      <tr><td><code>spectra init</code></td><td>Crea <code>.spectra/</code> con las 13 capas.</td></tr>
+      <tr><td><code>spectra status</code></td><td>Muestra qué capas están rellenas y cuáles pendientes.</td></tr>
+      <tr><td><code>spectra validate</code></td><td>Comprueba presencia de capas, unicidad de identificadores y referencias cruzadas.</td></tr>
+      <tr><td><code>spectra trace</code></td><td>Escanea especificaciones y código y genera <code>12-trace.md</code>. Acepta <code>--src</code>.</td></tr>
+      <tr><td><code>spectra verify</code></td><td>Valida la evidencia registrada. Con <code>--require AC-001,AC-002</code> exige esos criterios de aceptación.</td></tr>
+      <tr><td><code>spectra ingest-trx</code></td><td>Importa resultados TRX de .NET con inventario esperado, identificador de ejecución y commit completo.</td></tr>
+      <tr><td><code>spectra agent plan</code> <span class="tag exp">experimental</span></td><td>Valida una tarea y un contexto de una lista permitida y genera un plan de solo lectura.</td></tr>
+      <tr><td><code>spectra evolve</code> <span class="tag exp">MVP</span></td><td>Bucle de evolución controlada. <code>--init-config</code>, <code>--objective</code>, <code>--iterations</code>.</td></tr>
+      <tr><td><code>spectra evolution-status</code></td><td>Estado de la evolución de agentes.</td></tr>
+      <tr><td><code>spectra prompt-status --json</code></td><td>Versión activa del prompt de la Madre y su cadena de auditoría.</td></tr>
+      <tr><td><code>spectra --version</code></td><td>Muestra la versión instalada.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>spectra agent plan</h2>
+<pre><code>spectra agent plan --task task.json --context context.json --provider dry-run</code></pre>
+  <p>Los proveedores incluidos, <code>dry-run</code> y <code>null</code>, no llaman a ningún modelo de IA. No tienen red, credenciales, shell ni escritura sobre el código, y todo plan requiere aprobación humana. Los artefactos se guardan en <code>.spectra/agent-runs</code>.</p>
+
+  <h2>spectra trace y los monorepos</h2>
+<pre><code>spectra trace --src packages/core/src --src packages/web/src</code></pre>
+
+  <h2>Comprobar el propio repositorio de SPECTRA</h2>
+<pre><code>npm run verify</code></pre>
+  <p>Valida rutas, política de raíz, enlaces de documentación, sintaxis y la batería de pruebas.</p>
+
+  <div class="note"><p>Esta referencia recoge lo que documentan el README, la release 0.5.0 y las guías enlazadas. Las opciones de cada comando que no aparecen aquí están en esas guías.</p></div>
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Reference</p>
+  <h1>CLI commands</h1>
+  <p class="lead">The main commands to create, validate and trace. Those marked experimental may change.</p>
+
+  <div class="tw"><table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>spectra init</code></td><td>Creates <code>.spectra/</code> with the 13 layers.</td></tr>
+      <tr><td><code>spectra status</code></td><td>Shows which layers are filled and which are pending.</td></tr>
+      <tr><td><code>spectra validate</code></td><td>Checks layer presence, identifier uniqueness and cross-references.</td></tr>
+      <tr><td><code>spectra trace</code></td><td>Scans specifications and code and generates <code>12-trace.md</code>. Accepts <code>--src</code>.</td></tr>
+      <tr><td><code>spectra verify</code></td><td>Validates the recorded evidence. With <code>--require AC-001,AC-002</code> it requires those acceptance criteria.</td></tr>
+      <tr><td><code>spectra ingest-trx</code></td><td>Imports .NET TRX results with an expected inventory, run identifier and full commit.</td></tr>
+      <tr><td><code>spectra agent plan</code> <span class="tag exp">experimental</span></td><td>Validates a task and a context from an allow-list and produces a read-only plan.</td></tr>
+      <tr><td><code>spectra evolve</code> <span class="tag exp">MVP</span></td><td>Controlled evolution loop. <code>--init-config</code>, <code>--objective</code>, <code>--iterations</code>.</td></tr>
+      <tr><td><code>spectra evolution-status</code></td><td>Status of agent evolution.</td></tr>
+      <tr><td><code>spectra prompt-status --json</code></td><td>Active Mother prompt version and its audit chain.</td></tr>
+      <tr><td><code>spectra --version</code></td><td>Shows the installed version.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>spectra agent plan</h2>
+<pre><code>spectra agent plan --task task.json --context context.json --provider dry-run</code></pre>
+  <p>The bundled providers, <code>dry-run</code> and <code>null</code>, call no AI model. They have no network, credentials, shell or write access to the code, and every plan requires human approval. Artifacts are stored in <code>.spectra/agent-runs</code>.</p>
+
+  <h2>spectra trace and monorepos</h2>
+<pre><code>spectra trace --src packages/core/src --src packages/web/src</code></pre>
+
+  <h2>Checking the SPECTRA repository itself</h2>
+<pre><code>npm run verify</code></pre>
+  <p>Validates paths, root policy, documentation links, syntax and the test suite.</p>
+
+  <div class="note"><p>This reference covers what the README, the 0.5.0 release and the linked guides document. Options of each command that do not appear here are in those guides.</p></div>
+
+</div>
+</section>
+
+<!-- ECOSISTEMA -->
+<section class="view" id="v-ecosistema" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Proyecto</p>
+  <h1>Ecosistema GUIDO</h1>
+  <p class="lead">SPECTRA es una pieza del ecosistema GUIDO SDD, creado por Guido Miranda Mercado.</p>
+
+  <h2>Componentes</h2>
+  <div class="grid">
+    <div class="card"><h3>SPECTRA</h3><p>Las 13 capas de especificación de dominio y SPECTRA-TRACE. Esta documentación.</p></div>
+    <div class="card"><h3>GUIDO SDD Engineering Stack</h3><p>Marco de cinco capas: Intent, Execution, Governance, Platform y Knowledge.</p></div>
+    <div class="card"><h3>GUIDO Scale</h3><p>Modelo de madurez y esfuerzo de migración hacia SDD, de GUIDO 1 (caótico) a GUIDO 5 (nativo SDD). <a href="https://github.com/GuiMiran/guido-sdd-migration-effort-scale">Repositorio</a>.</p></div>
+  </div>
+  <p>El <a href="https://github.com/GuiMiran/spectra/blob/main/docs/ecosystem/README.md">centro de gobierno del ecosistema</a> detalla las responsabilidades de cada componente, la trazabilidad y el inventario de líneas base versionadas. La <a href="https://github.com/GuiMiran/spectra/blob/main/docs/ecosystem/AUTHORSHIP.md">página de autoría y procedencia</a> recoge la atribución del proyecto.</p>
+
+  <h2>Pilotos y ejemplos</h2>
+  <div class="grid">
+    <a class="card" href="https://github.com/GuiMiran/GastroFlow"><h3>GastroFlow</h3><p>Demo de implementación externa. Su piloto SPECTRA se limita al cobro y el resto de dominios sigue en <code>specs/</code>.</p></a>
+    <a class="card" href="https://github.com/GuiMiran/vialibre-spectra"><h3>Vía libre</h3><p>Especificaciones de un visualizador ferroviario. Las 13 capas pasan la comprobación estructural y define once criterios de aceptación.</p></a>
+    <a class="card" href="https://github.com/GuiMiran/family-ledger"><h3>family-ledger</h3><p>Adopción brownfield con SPECTRA 0.5.0 sobre una aplicación existente.</p></a>
+    <a class="card" href="https://github.com/GuiMiran/spectra/blob/main/docs/ejemplos/plataforma-modular/README.md"><h3>Plataforma modular</h3><p>Cómo organizar un producto grande desde un catálogo de especificaciones: núcleo común, módulos con licencia y verticales sectoriales. En español.</p></a>
+  </div>
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Project</p>
+  <h1>GUIDO ecosystem</h1>
+  <p class="lead">SPECTRA is one piece of the GUIDO SDD ecosystem, created by Guido Miranda Mercado.</p>
+
+  <h2>Components</h2>
+  <div class="grid">
+    <div class="card"><h3>SPECTRA</h3><p>The 13 domain specification layers and SPECTRA-TRACE. This documentation.</p></div>
+    <div class="card"><h3>GUIDO SDD Engineering Stack</h3><p>A five-layer framework: Intent, Execution, Governance, Platform and Knowledge.</p></div>
+    <div class="card"><h3>GUIDO Scale</h3><p>Maturity and effort model for migrating to SDD, from GUIDO 1 (chaotic) to GUIDO 5 (SDD-native). <a href="https://github.com/GuiMiran/guido-sdd-migration-effort-scale">Repository</a>.</p></div>
+  </div>
+  <p>The <a href="https://github.com/GuiMiran/spectra/blob/main/docs/ecosystem/README.md">ecosystem governance hub</a> details each component's responsibilities, traceability and the inventory of versioned baselines. The <a href="https://github.com/GuiMiran/spectra/blob/main/docs/ecosystem/AUTHORSHIP.md">authorship and provenance page</a> records the project's attribution.</p>
+
+  <h2>Pilots and examples</h2>
+  <div class="grid">
+    <a class="card" href="https://github.com/GuiMiran/GastroFlow"><h3>GastroFlow</h3><p>External implementation demo. Its SPECTRA pilot is limited to payment; the other domains remain in <code>specs/</code>.</p></a>
+    <a class="card" href="https://github.com/GuiMiran/vialibre-spectra"><h3>Vía libre</h3><p>Specifications for a railway viewer. All 13 layers pass the structural check and it defines eleven acceptance criteria.</p></a>
+    <a class="card" href="https://github.com/GuiMiran/family-ledger"><h3>family-ledger</h3><p>Brownfield adoption with SPECTRA 0.5.0 on an existing application.</p></a>
+    <a class="card" href="https://github.com/GuiMiran/spectra/blob/main/docs/ejemplos/plataforma-modular/README.md"><h3>Modular platform</h3><p>How to organize a large product from a specification catalog: common core, licensed modules and sector verticals. In Spanish.</p></a>
+  </div>
+
+</div>
+</section>
+
+<section class="view" id="v-alcance" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Conceptos</p>
+  <h1>Qué cubre y qué no</h1>
+  <p class="lead">SPECTRA especifica el dominio de negocio antes del código. Todo lo que es diseño técnico queda fuera a propósito. Dos huecos no lo están: los journeys y los requisitos no funcionales.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Concepto</th><th>¿Cubierto?</th><th>Dónde</th><th>Por qué</th></tr></thead>
+    <tbody>
+      <tr><td>Visión, alcance, glosario</td><td>Sí</td><td>00, 01</td><td>Lenguaje y límites comunes.</td></tr>
+      <tr><td>Historias de usuario</td><td>Sí</td><td>02 (US)</td><td>Necesidades con flujos principales y de error.</td></tr>
+      <tr><td>Reglas de negocio y normativa</td><td>Sí</td><td>03 (BR)</td><td>Cada regla cita su fuente normativa.</td></tr>
+      <tr><td>Invariantes, contratos, políticas, eventos</td><td>Sí</td><td>04 a 07</td><td>Comportamiento explícito y booleano.</td></tr>
+      <tr><td>Agentes, skills, workflows</td><td>Sí</td><td>08 a 10</td><td>Principio "Agentic".</td></tr>
+      <tr><td>Criterios de aceptación</td><td>Sí</td><td>11 (AC)</td><td>Comportamiento observable GIVEN/WHEN/THEN.</td></tr>
+      <tr><td>Trazabilidad y evidencia</td><td>Sí</td><td>12 y CLI</td><td>Enlaza especificación, código y pruebas.</td></tr>
+      <tr><td><b>User journeys</b></td><td>Sin capa propia</td><td>Convención en 02</td><td>Es producto puro. Es una laguna, no una exclusión de diseño.</td></tr>
+      <tr><td><b>Requisitos no funcionales</b></td><td>Sin capa propia</td><td>INV / BR</td><td>Se expresan como invariantes o reglas. No he visto un hueco explícito: verifícalo en el repositorio.</td></tr>
+      <tr><td>Arquitectura, datos, APIs</td><td>No, a propósito</td><td>Spec Kit / OpenSpec</td><td>El principio "Product" excluye lo técnico.</td></tr>
+      <tr><td>UX / UI</td><td>No</td><td>Diseño</td><td>SPECTRA describe qué, no la forma visual.</td></tr>
+      <tr><td>Estrategia de pruebas, CI/CD, operación</td><td>No</td><td>Tu proceso</td><td>Aporta AC y evidencia, no el plan.</td></tr>
+      <tr><td>Gestión de proyecto</td><td>No</td><td>Agile, Shape Up...</td><td>Es agnóstico al proceso.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Journeys: segunda fase <span class="tag exp">propuesta, no oficial</span></h2>
+  <p>Un journey agrupa US, eventos y criterios que ya tienen identificador. No inventa requisitos.</p>
+  <pre><code>JRN-001: [Nombre del recorrido]
+ACTOR:        [rol]
+OBJETIVO:     [qué quiere conseguir]
+PASOS:        US-004 → US-007 → US-009   (flujo principal)
+ALTERNATIVAS: US-008 (error de pago), US-011 (abandono)
+EVENTOS:      EVT-003, EVT-012
+VERIFICA:     AC-021, AC-022</code></pre>
+  <div class="note"><p>Primero se consolidan las historias de usuario (capa 02); los journeys llegan en una segunda fase. Esta convención no forma parte de SPECTRA. <code>spectra validate</code> no reconoce el prefijo <code>JRN-</code> y <code>spectra trace</code> no cuenta cobertura por journey. Las referencias se revisan a mano hasta que el CLI lo soporte.</p></div>
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Concepts</p>
+  <h1>What it covers and what it doesn't</h1>
+  <p class="lead">SPECTRA specifies the business domain before code. Everything that is technical design is left out on purpose. Two gaps are not: journeys and non-functional requirements.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Concept</th><th>Covered?</th><th>Where</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Vision, scope, glossary</td><td>Yes</td><td>00, 01</td><td>Shared language and boundaries.</td></tr>
+      <tr><td>User stories</td><td>Yes</td><td>02 (US)</td><td>Needs with main and error flows.</td></tr>
+      <tr><td>Business rules and regulation</td><td>Yes</td><td>03 (BR)</td><td>Each rule cites its regulatory source.</td></tr>
+      <tr><td>Invariants, contracts, policies, events</td><td>Yes</td><td>04 to 07</td><td>Explicit, boolean behavior.</td></tr>
+      <tr><td>Agents, skills, workflows</td><td>Yes</td><td>08 to 10</td><td>The "Agentic" principle.</td></tr>
+      <tr><td>Acceptance criteria</td><td>Yes</td><td>11 (AC)</td><td>Observable GIVEN/WHEN/THEN behavior.</td></tr>
+      <tr><td>Traceability and evidence</td><td>Yes</td><td>12 and CLI</td><td>Links specification, code and tests.</td></tr>
+      <tr><td><b>User journeys</b></td><td>No layer of their own</td><td>Convention in 02</td><td>Pure product. A gap, not a design exclusion.</td></tr>
+      <tr><td><b>Non-functional requirements</b></td><td>No layer of their own</td><td>INV / BR</td><td>Expressed as invariants or rules. I have not seen an explicit slot: check the repository.</td></tr>
+      <tr><td>Architecture, data, APIs</td><td>No, by design</td><td>Spec Kit / OpenSpec</td><td>The "Product" principle excludes the technical.</td></tr>
+      <tr><td>UX / UI</td><td>No</td><td>Design</td><td>SPECTRA describes what, not the visual form.</td></tr>
+      <tr><td>Test strategy, CI/CD, operations</td><td>No</td><td>Your process</td><td>It provides AC and evidence, not the plan.</td></tr>
+      <tr><td>Project management</td><td>No</td><td>Agile, Shape Up...</td><td>It is process-agnostic.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Journeys: second phase <span class="tag exp">proposal, unofficial</span></h2>
+  <p>A journey groups USs, events and criteria that already have identifiers. It invents no requirements.</p>
+  <pre><code>JRN-001: [Journey name]
+ACTOR:        [role]
+GOAL:         [what they want to achieve]
+STEPS:        US-004 → US-007 → US-009   (main flow)
+ALTERNATIVES: US-008 (payment error), US-011 (abandonment)
+EVENTS:       EVT-003, EVT-012
+VERIFIES:     AC-021, AC-022</code></pre>
+  <div class="note"><p>User stories (layer 02) come first; journeys arrive in a second phase. This convention is not part of SPECTRA. <code>spectra validate</code> does not recognize the <code>JRN-</code> prefix and <code>spectra trace</code> does not count coverage per journey. Review the references by hand until the CLI supports it.</p></div>
+</div>
+</section>
+
+<!-- LÍMITES -->
+<section class="view" id="v-limites" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Proyecto</p>
+  <h1>Límites y licencia</h1>
+  <p class="lead">Lo que SPECTRA no garantiza, dicho antes de que lo descubras.</p>
+
+  <h2>Lo que conviene tener claro</h2>
+  <ul>
+    <li><b>La trazabilidad no prueba comportamiento.</b> <code>@spectra</code> declara un vínculo. Las pruebas independientes y la evidencia registrada son las que verifican.</li>
+    <li><b>La reconstrucción es una hipótesis.</b> El README pide un fixture sintético en el formato actual antes de hacer afirmaciones repetibles de reconstrucción, y no reclama identidad estructural, solo equivalencia de comportamiento.</li>
+    <li><b>La validación fiscal necesita revisión humana.</b> Así lo anota el propio piloto de GastroFlow.</li>
+    <li><b>No hay servidor MCP soportado todavía.</b></li>
+    <li><b>La rueda 0.5.0 de pip puede no estar publicada.</b> Compruébalo con <code>pip index versions spectra-sdd</code> o con <code>spectra --version</code> tras instalar.</li>
+    <li><b>La planificación de agentes y la evolución son experimentales.</b></li>
+  </ul>
+
+  <h2>Licencia</h2>
+  <p>CC BY-NC-ND 4.0. Puedes leerlo, usarlo y citarlo. No se permiten obras derivadas ni uso comercial sin permiso. © 2025 Guido Miranda Mercado. <a href="https://github.com/GuiMiran/spectra/blob/main/LICENSE">Texto de la licencia</a>.</p>
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Project</p>
+  <h1>Limits and license</h1>
+  <p class="lead">What SPECTRA does not guarantee, said before you find out.</p>
+
+  <h2>What you should be clear about</h2>
+  <ul>
+    <li><b>Traceability does not prove behavior.</b> <code>@spectra</code> declares a link. Independent tests and recorded evidence are what verify.</li>
+    <li><b>Reconstruction is a hypothesis.</b> The README asks for a synthetic fixture in the current format before making repeatable reconstruction claims, and it claims behavioral equivalence, not structural identity.</li>
+    <li><b>Tax validation needs human review.</b> The GastroFlow pilot itself notes this.</li>
+    <li><b>There is no supported MCP server yet.</b></li>
+    <li><b>The 0.5.0 pip wheel may not be published.</b> Check with <code>pip index versions spectra-sdd</code> or with <code>spectra --version</code> after installing.</li>
+    <li><b>Agent planning and evolution are experimental.</b></li>
+  </ul>
+
+  <h2>License</h2>
+  <p>CC BY-NC-ND 4.0. You may read, use and cite it. No derivative works and no commercial use without permission. © 2025 Guido Miranda Mercado. <a href="https://github.com/GuiMiran/spectra/blob/main/LICENSE">License text</a>.</p>
+
+</div>
+</section>
+
+<!-- NOVEDADES -->
+<section class="view" id="v-novedades" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Proyecto</p>
+  <h1>Novedades 0.5.0</h1>
+  <p class="lead">Publicada el 26 de noviembre de 2026.</p>
+
+  <h2>Qué entra</h2>
+  <ul>
+    <li>Ingesta nativa de TRX con un inventario esperado de confianza. Allure sigue siendo opcional.</li>
+    <li>Contratos A1, proyección de auditoría fijada al mismo commit y revisión de brechas acotada en dry-run.</li>
+    <li>Distribución por npm y por pip con el mismo CLI. Las dos distribuciones dieron salidas y códigos de salida idénticos sobre un proyecto creado con el CLI 0.4.0.</li>
+  </ul>
+
+  <h2>Cambios que pueden romper tu CI</h2>
+  <div class="note"><p><code>spectra status</code> cambia las etiquetas que muestra y deduplica los identificadores de especificación. Los scripts que lean la salida legible anterior hay que actualizarlos.</p>
+  <p><code>spectra validate</code> reconoce más marcadores de borrador. Un borrador existente puede clasificarse distinto, así que revisa la salida de validación antes de actualizar el CI.</p></div>
+
+  <p><a href="https://github.com/GuiMiran/spectra/releases/tag/v0.5.0">Release v0.5.0</a> · <a href="https://github.com/GuiMiran/spectra/blob/main/CHANGELOG.md">CHANGELOG</a></p>
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Project</p>
+  <h1>What's new in 0.5.0</h1>
+  <p class="lead">Released on 26 November 2026.</p>
+
+  <h2>What's in</h2>
+  <ul>
+    <li>Native TRX ingestion with a trusted expected inventory. Allure remains optional.</li>
+    <li>A1 contracts, an audit projection pinned to the same commit and a scoped dry-run gap review.</li>
+    <li>Distribution on npm and pip with the same CLI. Both distributions produced identical output and exit codes on a project created with the 0.4.0 CLI.</li>
+  </ul>
+
+  <h2>Changes that can break your CI</h2>
+  <div class="note"><p><code>spectra status</code> changes the labels it shows and deduplicates specification identifiers. Scripts that read the previous human-readable output need updating.</p>
+  <p><code>spectra validate</code> recognizes more draft markers. An existing draft may be classified differently, so review the validation output before updating CI.</p></div>
+
+  <p><a href="https://github.com/GuiMiran/spectra/releases/tag/v0.5.0">Release v0.5.0</a> · <a href="https://github.com/GuiMiran/spectra/blob/main/CHANGELOG.md">CHANGELOG</a></p>
+</div>
+</section>
+
+<p class="foot" data-lang="es">Documentación no oficial basada en el README de GuiMiran/spectra y en la release v0.5.0, revisada el 1 de diciembre de 2026. Ante cualquier diferencia manda el repositorio.</p>
+<p class="foot" data-lang="en">Unofficial documentation based on the GuiMiran/spectra README and the v0.5.0 release, reviewed on 1 December 2026. If anything differs, the repository wins.</p>
+</main>
+</div>
+
+<script>
+(function(){
+  var T={
+    en:{theme:'Theme',auto:'auto',dark:'dark',light:'light',menu:'Menu',copy:'Copy',copied:'Copied',selected:'Selected',prev:'Previous',next:'Next',brand:'SPECTRA, home',navLabel:'Documentation',pick:'Choose a layer',bar:'The 13 SPECTRA layers',what:'What it defines',idl:'Identifier',file:'File',fmt:'Format',noid:'no ID',title:'SPECTRA Docs',themeLabel:'Change theme'},
+    es:{theme:'Tema',auto:'auto',dark:'oscuro',light:'claro',menu:'Menú',copy:'Copiar',copied:'Copiado',selected:'Seleccionado',prev:'Anterior',next:'Siguiente',brand:'SPECTRA, inicio',navLabel:'Documentación',pick:'Elige una capa',bar:'Las 13 capas de SPECTRA',what:'Qué define',idl:'Identificador',file:'Fichero',fmt:'Formato',noid:'sin ID',title:'Documentación SPECTRA',themeLabel:'Cambiar tema'}
+  };
+  /* id, name es, name en, group es, group en */
+  var VIEWS=[
+    ['inicio','Inicio','Home','Empezar','Getting started'],
+    ['instalacion','Instalación','Installation','Empezar','Getting started'],
+    ['inicio-rapido','Inicio rápido','Quick start','Empezar','Getting started'],
+    ['que-es','Qué es SPECTRA','What is SPECTRA','Conceptos','Concepts'],
+    ['capas','Las 13 capas','The 13 layers','Conceptos','Concepts'],
+    ['alcance','Qué cubre y qué no','What it covers','Conceptos','Concepts'],
+    ['agentes','Visibles a los agentes','Visible to agents','Guías','Guides'],
+    ['spec-kit','Con Spec Kit y OpenSpec','With Spec Kit and OpenSpec','Guías','Guides'],
+    ['adopcion','Adoptar en un proyecto','Adopting in a project','Guías','Guides'],
+    ['trazabilidad','Trazabilidad y evidencia','Traceability and evidence','Guías','Guides'],
+    ['evolucion','Evolución controlada','Controlled evolution','Guías','Guides'],
+    ['cli','Comandos del CLI','CLI commands','Referencia','Reference'],
+    ['ecosistema','Ecosistema GUIDO','GUIDO ecosystem','Proyecto','Project'],
+    ['limites','Límites y licencia','Limits and license','Proyecto','Project'],
+    ['novedades','Novedades 0.5.0','What’s new in 0.5.0','Proyecto','Project']
+  ];
+  var LAYERS=[
+    {t:'Visión y contexto',te:'Vision and context',id:'sin ID',f:'.spectra/00-vision.md',d:'Propósito del producto, problema que resuelve, usuarios objetivo, alcance funcional (qué entra y qué no) y resumen del marco regulatorio aplicable.',de:'Product purpose, the problem it solves, target users, functional scope (what is in and what is out) and a summary of the applicable regulatory framework.',ex:''},
+    {t:'Glosario de dominio',te:'Domain glossary',id:'sin ID',f:'.spectra/01-glossary.md',d:'Diccionario de todos los términos de negocio. Cada entrada lleva nombre, definición inequívoca, ejemplo y los sinónimos que hay que evitar. Es el lenguaje canónico de todas las capas.',de:'Dictionary of every business term. Each entry has a name, an unambiguous definition, an example and the synonyms to avoid. It is the canonical language of all layers.',ex:''},
+    {t:'Historias de usuario',te:'User stories',id:'US-XXX',d:'Qué necesitan las personas usuarias. Cada historia lleva ID único, prioridad (Must, Should, Could) y criterios GIVEN/WHEN/THEN. Incluye flujos principales y alternativos o de error.',de:'What users need. Each story has a unique ID, a priority (Must, Should, Could) and GIVEN/WHEN/THEN criteria. Includes main flows and alternative or error flows.',ex:'US-XXX: AS A [role] I WANT [action] SO THAT [benefit]'},
+    {t:'Reglas de negocio',te:'Business rules',id:'BR-XXX',f:'.spectra/03-business-rules.md',d:'Cada regla con su fuente normativa (ley, artículo, reglamento), ejemplos y excepciones. Incluye todas las derivadas de la normativa, incluso las que parecen obvias.',de:'Each rule with its regulatory source (law, article, regulation), examples and exceptions. Includes every rule derived from regulation, even the ones that seem obvious.',ex:'BR-XXX: [Rule description]'},
+    {t:'Invariantes',te:'Invariants',id:'INV-XXX',f:'.spectra/04-invariants.md',d:'Condiciones que deben cumplirse en cualquier estado del sistema. Son booleanas, sin ambigüedad. Si una se viola, el sistema está corrupto y el agente debe parar y avisar.',de:'Conditions that must hold in any system state. They are boolean, with no ambiguity. If one is violated, the system is corrupt and the agent must stop and report.',ex:'INV-001: Invoice total ALWAYS equals sum of lines + taxes - withholdings'},
+    {t:'Contratos de operación',te:'Operation contracts',id:'OP-XXX',d:'Precondiciones y postcondiciones de cada operación, y qué ocurre si falla.',de:'Preconditions and postconditions of each operation, and what happens if it fails.',ex:'OPERATION: [name]\nPRE:   [what must be true before executing]\nPOST:  [what must be true after executing]\nERROR: [what happens if it fails]'},
+    {t:'Políticas de decisión',te:'Decision policies',id:'POL-XXX',d:'Árboles y tablas de decisión SI/ENTONCES para la lógica condicional compleja, con los árboles completos de los flujos fiscales y de negocio.',de:'IF/THEN decision trees and tables for complex conditional logic, with the complete trees of the tax and business flows.',ex:'POL-XXX: IF [condition] THEN [action] ELSE [alternative]'},
+    {t:'Eventos de dominio',te:'Domain events',id:'EVT-XXX',d:'Hechos que ocurren en el dominio y las reacciones que desencadenan.',de:'Facts that happen in the domain and the reactions they trigger.',ex:'EVT-012: InvoiceIssued → record VAT ledger + update client balance + generate PDF'},
+    {t:'Agentes',te:'Agents',id:'AG-XXX',d:'Actores de IA autónomos que operan sobre el dominio. Cada uno declara responsabilidad, skills que usa (SK-XXX), eventos que escucha y produce (EVT-XXX) e invariantes que debe respetar (INV-XXX).',de:'Autonomous AI actors that operate on the domain. Each declares its responsibility, the skills it uses (SK-XXX), the events it listens to and produces (EVT-XXX) and the invariants it must respect (INV-XXX).',ex:''},
+    {t:'Skills',te:'Skills',id:'SK-XXX',d:'Capacidades atómicas e invocables: las piezas que los agentes combinan. Cada skill declara descripción, entrada, salida, reglas de negocio que aplica (BR-XXX) e invariantes que verifica (INV-XXX).',de:'Atomic, invocable capabilities: the pieces agents combine. Each skill declares a description, input, output, the business rules it applies (BR-XXX) and the invariants it verifies (INV-XXX).',ex:'SK-007 applies: BR-015, BR-016 / verifies: INV-003, INV-004'},
+    {t:'Workflows',te:'Workflows',id:'WF-XXX',d:'Orquestación de agentes y skills. Cada workflow declara disparador, pasos ordenados, agentes, skills por paso, resultado esperado y tratamiento de errores.',de:'Orchestration of agents and skills. Each workflow declares a trigger, ordered steps, agents, skills per step, expected result and error handling.',ex:''},
+    {t:'Criterios de aceptación',te:'Acceptance criteria',id:'AC-XXX',d:'Comportamiento observable en formato GIVEN/WHEN/THEN, enlazado con US-XXX, BR-XXX e INV-XXX. Cubre camino feliz, errores esperados, casos límite y combinaciones regulatorias.',de:'Observable behavior in GIVEN/WHEN/THEN format, linked to US-XXX, BR-XXX and INV-XXX. Covers the happy path, expected errors, edge cases and regulatory combinations.',ex:''},
+    {t:'SPECTRA-TRACE',te:'SPECTRA-TRACE',id:'sin ID',f:'.spectra/12-trace.md',d:'La capa viva. Matriz de trazabilidad bidireccional que actualiza el agente en cada iteración: especificación hacia evidencia y código hacia especificación, con el recuento de brechas.',de:'The living layer. Bidirectional traceability matrix the agent updates on every iteration: specification to evidence and code to specification, with the gap count.',ex:''}
+  ];
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var pad=function(n){return n<10?'0'+n:''+n};
+  var lang='en';
+  try{var sv=localStorage.getItem('spectra-lang');if(sv==='es'||sv==='en')lang=sv}catch(e){}
+  var tr=function(k){return T[lang][k]};
+  var pendingLayer=null, layer=4, mode='auto', current='inicio';
+  var nav=$('#nav'), themeBtn=$('#theme'), menu=$('#menu');
+  function langOf(el){var p=el.closest('[data-lang]');return p?p.getAttribute('data-lang'):'en'}
+
+  /* barras espectrales */
+  var mini=$('#mini');
+  for(var i=0;i<13;i++){var b=document.createElement('b');b.style.setProperty('--i',i);mini.appendChild(b)}
+  $$('.hero-bar').forEach(function(hb){
+    LAYERS.forEach(function(l,i){
+      var a=document.createElement('a');
+      a.href='#capas';a.style.setProperty('--i',i);a.textContent=pad(i);
+      a.addEventListener('click',function(){pendingLayer=i});
+      hb.appendChild(a);
+    });
+  });
+
+  /* botones de copiar */
+  $$('pre').forEach(function(pre){
+    var btn=document.createElement('button');btn.type='button';btn.className='copy';
+    btn.addEventListener('click',function(){
+      var code=pre.querySelector('code');var text=code?code.textContent:pre.textContent;
+      function sel(){var r=document.createRange();r.selectNodeContents(code||pre);var s=window.getSelection();s.removeAllRanges();s.addRange(r);btn.textContent=tr('selected')}
+      try{navigator.clipboard.writeText(text).then(function(){btn.textContent=tr('copied');setTimeout(function(){btn.textContent=tr('copy')},1400)},sel)}catch(e){sel()}
+    });
+    pre.appendChild(btn);
+  });
+
+  /* explorador de capas (uno por idioma) */
+  $$('.explorer').forEach(function(ex){
+    LAYERS.forEach(function(l,i){
+      var b=document.createElement('button');b.type='button';b.style.setProperty('--i',i);b.textContent=pad(i);
+      b.addEventListener('click',function(){layer=i;renderDetails()});
+      ex.appendChild(b);
+    });
+  });
+  function renderDetails(){
+    $$('.explorer').forEach(function(ex){
+      var lg=langOf(ex);
+      $$('button',ex).forEach(function(b,i){b.setAttribute('aria-pressed',i===layer?'true':'false');b.title=lg==='en'?LAYERS[i].te:LAYERS[i].t});
+    });
+    $$('.detail').forEach(function(det){
+      var lg=langOf(det),L=T[lg],l=LAYERS[layer];
+      det.innerHTML='';
+      var h=document.createElement('h3');h.textContent=pad(layer)+' · '+(lg==='en'?l.te:l.t);det.appendChild(h);
+      var dl=document.createElement('dl');
+      function row(k,content,mono){
+        var dt=document.createElement('dt');dt.textContent=k;var dd=document.createElement('dd');
+        if(mono){var pre=document.createElement('pre');var c=document.createElement('code');c.textContent=content;pre.appendChild(c);dd.appendChild(pre)}else{dd.textContent=content}
+        dl.appendChild(dt);dl.appendChild(dd);
+      }
+      row(L.what,lg==='en'?l.de:l.d);
+      row(L.idl,l.id==='sin ID'?L.noid:l.id);
+      row(L.file,l.f||('.spectra/'+pad(layer)+'-….md'));
+      if(l.ex)row(L.fmt,l.ex,true);
+      det.appendChild(dl);
+    });
+  }
+
+  /* navegación y paginado */
+  function buildNav(){
+    nav.innerHTML='';var group='';
+    VIEWS.forEach(function(v){
+      var g=lang==='en'?v[4]:v[3];
+      if(g!==group){group=g;var h=document.createElement('h4');h.textContent=g;nav.appendChild(h)}
+      var a=document.createElement('a');a.href='#'+v[0];a.textContent=lang==='en'?v[2]:v[1];a.dataset.v=v[0];nav.appendChild(a);
+    });
+    markNav();
+  }
+  function markNav(){$$('a',nav).forEach(function(a){if(a.dataset.v===current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+  function buildPagers(){
+    $$('.pager').forEach(function(p){p.remove()});
+    VIEWS.forEach(function(v,i){
+      var sec=$('#v-'+v[0]);if(!sec)return;
+      var p=document.createElement('div');p.className='pager';
+      var prev=VIEWS[i-1],next=VIEWS[i+1],ix=lang==='en'?2:1;
+      p.innerHTML=(prev?'<a href="#'+prev[0]+'"><small>'+tr('prev')+'</small>'+prev[ix]+'</a>':'<span></span>')+(next?'<a href="#'+next[0]+'" style="text-align:right"><small>'+tr('next')+'</small>'+next[ix]+'</a>':'');
+      sec.appendChild(p);
+    });
+  }
+
+  /* tema */
+  function applyTheme(){
+    var root=document.documentElement;
+    if(mode==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',mode);
+    themeBtn.textContent=tr('theme')+': '+tr(mode);
+    themeBtn.setAttribute('aria-label',tr('themeLabel'));
+  }
+  themeBtn.addEventListener('click',function(){mode=mode==='auto'?'dark':mode==='dark'?'light':'auto';applyTheme()});
+  menu.addEventListener('click',function(){var o=nav.classList.toggle('open');menu.setAttribute('aria-expanded',o?'true':'false')});
+
+  /* idioma */
+  function relabel(){
+    $$('.copy').forEach(function(b){b.textContent=tr('copy')});
+    menu.textContent=tr('menu');
+    nav.setAttribute('aria-label',tr('navLabel'));
+    $('.brand').setAttribute('aria-label',tr('brand'));
+    $$('.hero-bar').forEach(function(hb){
+      hb.setAttribute('aria-label',T[langOf(hb)].bar);
+      $$('a',hb).forEach(function(a,i){a.title=pad(i)+' · '+(langOf(hb)==='en'?LAYERS[i].te:LAYERS[i].t)});
+    });
+    $$('.explorer').forEach(function(e){e.setAttribute('aria-label',T[langOf(e)].pick)});
+    $$('#seg button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===lang?'true':'false')});
+  }
+  function setLang(l,save){
+    lang=l;document.documentElement.lang=l;document.title=tr('title');
+    if(save){try{localStorage.setItem('spectra-lang',l)}catch(e){}}
+    relabel();buildNav();buildPagers();renderDetails();applyTheme();
+  }
+  $$('#seg button').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.l,true)})});
+
+  /* enrutado por hash */
+  function show(){
+    var name=(location.hash||'#inicio').slice(1);
+    if(!VIEWS.some(function(v){return v[0]===name}))name='inicio';
+    current=name;
+    $$('.view').forEach(function(s){s.hidden=s.id!=='v-'+name});
+    markNav();
+    if(name==='capas'&&pendingLayer!==null){layer=pendingLayer;pendingLayer=null;renderDetails()}
+    nav.classList.remove('open');menu.setAttribute('aria-expanded','false');
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',show);
+  setLang(lang,false);
+  show();
+})();
+</script>
