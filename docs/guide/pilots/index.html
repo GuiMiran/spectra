@@ -1,0 +1,528 @@
+<title>SPECTRA Pilots</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout concept: docs de GitHub Pages con barra lateral; la firma visual es la barra espectral de 13 bandas, una por capa SPECTRA (00 a 12). */
+:root{
+  --bg:#0b0f1f; --bg2:#101631; --card:#141b38; --line:#232c55;
+  --fg:#e9ecff; --muted:#a0a9d6; --accent:#ffb347; --accent-ink:#1a1200;
+  --code:#080c19; --sat:78%; --lit:64%; --ok:#7be3a8; --warn:#ffb347;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f7f8fd; --bg2:#eceffa; --card:#ffffff; --line:#d3d9f0;
+    --fg:#11173a; --muted:#474f82; --accent:#a8470a; --accent-ink:#ffffff;
+    --code:#eceffa; --lit:44%; --ok:#16763f; --warn:#a8470a; color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f7f8fd; --bg2:#eceffa; --card:#ffffff; --line:#d3d9f0;
+  --fg:#11173a; --muted:#474f82; --accent:#a8470a; --accent-ink:#ffffff;
+  --code:#eceffa; --lit:44%; --ok:#16763f; --warn:#a8470a; color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.65 var(--body);-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg2);z-index:30}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.1;margin:0}
+h1{font-size:clamp(2.1rem,5vw,3.2rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.55rem;font-weight:800;margin-top:2.6rem;letter-spacing:-.01em}
+h3{font-size:1.15rem;font-weight:600;margin-top:1.8rem}
+p{margin:.9rem 0;max-width:68ch}
+ul,ol{max-width:68ch;padding-left:1.3rem}
+li{margin:.35rem 0}
+code{font:500 .88em var(--mono);background:var(--code);border:1px solid var(--line);border-radius:5px;padding:.1em .35em}
+pre{position:relative;margin:1.1rem 0;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:1rem 1rem;overflow-x:auto;max-width:100%}
+pre code{background:none;border:0;padding:0;font-size:.86rem;line-height:1.6;white-space:pre}
+.copy{position:absolute;top:.5rem;right:.5rem;font:500 .72rem var(--mono);color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.25rem .55rem;cursor:pointer}
+.copy:hover{color:var(--fg)}
+pre{padding-right:4.6rem}
+.tw{overflow-x:auto;margin:1.1rem 0;max-width:100%}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:.92rem}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .74rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg2);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;max-width:1180px;margin:0 auto;padding-block:.6rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{font:800 1.15rem var(--display);letter-spacing:.14em;color:var(--fg);text-decoration:none;display:flex;align-items:center;gap:.7rem}
+.brand i{display:flex;height:14px;width:64px;border-radius:3px;overflow:hidden}
+.brand i b{flex:1;background:hsl(calc(262 - var(--i) * 20) var(--sat) var(--lit))}
+.grow{flex:1}
+.btn{font:500 .85rem var(--body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.4rem .75rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.menu{display:none}
+html[lang="en"] [data-lang="es"],html[lang="es"] [data-lang="en"]{display:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:600 .8rem var(--mono);color:var(--muted);background:var(--card);border:0;padding:.4rem .65rem;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:56px;max-width:1180px;margin:0 auto;padding-block:2rem 4rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.nav{position:sticky;top:calc(64px + env(safe-area-inset-top,0px));align-self:start;max-height:calc(100vh - 90px);overflow:auto;padding-right:.5rem;font-size:.92rem}
+.nav h4{font:600 .7rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:1.3rem 0 .4rem}
+.nav h4:first-child{margin-top:0}
+.nav a{display:block;padding:.32rem .7rem;border-left:2px solid var(--line);color:var(--muted);text-decoration:none}
+.nav a:hover{color:var(--fg)}
+.nav a[aria-current="page"]{color:var(--fg);border-left-color:var(--accent);font-weight:600}
+main{min-width:0}
+.view[hidden]{display:none}
+.eyebrow{font:500 .75rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 .8rem}
+.lead{font-size:1.15rem;color:var(--muted);max-width:60ch}
+.hero{padding-bottom:1rem}
+.hero h1{font-size:clamp(3rem,11vw,6.6rem);letter-spacing:-.035em;line-height:.95}
+.spectrum{display:flex;gap:3px;margin:1.8rem 0 .6rem;height:84px}
+.spectrum a{flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:.45rem;border-radius:4px;text-decoration:none;color:#0b0f1f;font:600 .72rem var(--mono);background:hsl(calc(262 - var(--i) * 20) var(--sat) var(--lit));transition:transform .15s}
+.spectrum a:hover{transform:translateY(-6px)}
+.spectrum-cap{display:flex;justify-content:space-between;font:500 .72rem var(--mono);color:var(--muted);max-width:100%}
+.cta{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.6rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:1.4rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.2rem;min-width:0}
+.card h3{margin-top:0;font-size:1.05rem}
+.card p{margin:.5rem 0 0;font-size:.93rem;color:var(--muted)}
+a.card{text-decoration:none;color:inherit;display:block}
+a.card:hover{border-color:var(--accent)}
+.note{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;padding:.8rem 1rem;margin:1.2rem 0;max-width:68ch;font-size:.95rem}
+.note.ok{border-left-color:var(--ok)}
+.note p{margin:.3rem 0}
+.tag{font:500 .7rem var(--mono);border:1px solid var(--line);border-radius:999px;padding:.1rem .55rem;color:var(--muted);white-space:nowrap}
+.tag.exp{color:var(--warn);border-color:var(--warn)}
+.explorer{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;margin:1.4rem 0 1rem}
+.explorer button{border:0;border-radius:6px;padding:.7rem 0;font:600 .8rem var(--mono);color:#0b0f1f;cursor:pointer;background:hsl(calc(262 - var(--i) * 20) var(--sat) var(--lit));opacity:.55}
+.explorer button[aria-pressed="true"]{opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 4px hsl(calc(262 - var(--i) * 20) var(--sat) var(--lit))}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.3rem 1.4rem}
+.detail h3{margin:0;font-size:1.4rem}
+.detail dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:.5rem 1rem;margin:1rem 0 0}
+.detail dt{font:600 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:.2rem}
+.detail dd{margin:0;min-width:0}
+.detail pre{margin:0}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin-top:3rem;padding-top:1.2rem;border-top:1px solid var(--line);flex-wrap:wrap}
+.pager a{display:block;text-decoration:none;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:.7rem 1rem;min-width:0}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;font:500 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.foot{margin-top:3rem;font-size:.82rem;color:var(--muted);max-width:68ch}
+@media (max-width:600px){.gh{display:none}.topbar-in{gap:.5rem .6rem}}
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0}
+  .menu{display:inline-flex}
+  .nav{display:none;position:static;max-height:none;margin-bottom:1.5rem;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem}
+  .nav.open{display:block}
+  .spectrum{height:64px}
+  .spectrum a{font-size:.6rem}
+  .detail dl{grid-template-columns:minmax(0,1fr)}
+  .explorer button{font-size:.66rem;padding:.6rem 0}
+}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.spectrum a{transition:none}}
+</style>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#resumen" aria-label="SPECTRA pilots, home"><i id="mini"></i>SPECTRA</a>
+    <span class="grow"></span>
+    <a class="btn" href="../" id="back">← Docs</a>
+    <a class="btn gh" href="https://github.com/GuiMiran/spectra">GitHub</a>
+    <div class="seg" id="seg" role="group" aria-label="Language / Idioma"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="es" aria-pressed="false">ES</button></div>
+    <button class="btn" id="theme" type="button">Theme: auto</button>
+    <button class="btn menu" id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<div class="shell">
+<nav class="nav" id="nav" aria-label="Documentation"></nav>
+<main id="main">
+<section class="view" id="v-resumen">
+<div data-lang="es">
+  <p class="eyebrow">SPECTRA en la práctica</p>
+  <h1>Pilotos y ejemplos</h1>
+  <p class="lead">Cuatro repositorios reales donde se aplicó SPECTRA. Ninguno está desplegado como demo pública, así que cada página cuenta qué es el proyecto, qué demuestra de SPECTRA y qué sigue abierto.</p>
+  <div class="grid">
+    <a class="card" href="#gastroflow"><h3>GastroFlow</h3><p>SaaS multitenant para hostelería en España. Piloto sobre un flujo: cobrar un servicio.</p><p><span class="tag">implementación</span></p></a>
+    <a class="card" href="#vialibre"><h3>Vía libre</h3><p>Solo especificaciones. Una prueba de cuánto puede reconstruir un agente.</p><p><span class="tag">solo specs</span></p></a>
+    <a class="card" href="#family-ledger"><h3>family-ledger</h3><p>Compras familiares privadas y comparador de ofertas. Adopción brownfield.</p><p><span class="tag">brownfield</span></p></a>
+    <a class="card" href="#plataforma-modular"><h3>Plataforma modular</h3><p>Cómo organizar un producto grande desde un catálogo de especificaciones.</p><p><span class="tag">documento de diseño</span></p></a>
+  </div>
+  <h2>De un vistazo</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Proyecto</th><th>Tiene código</th><th>Demo pública</th><th>Qué demuestra</th></tr></thead>
+    <tbody>
+      <tr><td>GastroFlow</td><td>Sí</td><td>No</td><td>SPECTRA 0.5.0 conectado a un flujo real de cobro con pruebas independientes.</td></tr>
+      <tr><td>Vía libre</td><td>No</td><td>No</td><td>Especificaciones lo bastante precisas para reconstruir una app, y medirlo.</td></tr>
+      <tr><td>family-ledger</td><td>Sí</td><td>No (solo prototipo sintético)</td><td>Adoptar SPECTRA sobre código existente sin tocar su lógica.</td></tr>
+      <tr><td>Plataforma modular</td><td>No</td><td>No</td><td>Core, horizontales y verticales organizados por especificaciones.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><p>Todo sale del README y los documentos de cada repositorio. Los recuentos de pruebas y las afirmaciones son de cada proyecto y no se han vuelto a ejecutar para esta página.</p></div>
+
+</div>
+<div data-lang="en">
+  <p class="eyebrow">SPECTRA in practice</p>
+  <h1>Pilots and examples</h1>
+  <p class="lead">Four real repositories where SPECTRA was applied. None of them is deployed as a public demo, so each page says what the project is, what it proves about SPECTRA and what is still open.</p>
+  <div class="grid">
+    <a class="card" href="#gastroflow"><h3>GastroFlow</h3><p>Multi-tenant SaaS for hospitality in Spain. Pilot on one flow: charging a service.</p><p><span class="tag">implementation</span></p></a>
+    <a class="card" href="#vialibre"><h3>Vía libre</h3><p>Specifications only. A test of how much an agent can rebuild from them.</p><p><span class="tag">specs only</span></p></a>
+    <a class="card" href="#family-ledger"><h3>family-ledger</h3><p>Private family purchases and offer comparison. Brownfield adoption.</p><p><span class="tag">brownfield</span></p></a>
+    <a class="card" href="#plataforma-modular"><h3>Modular platform</h3><p>How to organize a large product from a specification catalog.</p><p><span class="tag">design document</span></p></a>
+  </div>
+  <h2>At a glance</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Project</th><th>Has code</th><th>Public demo</th><th>What it demonstrates</th></tr></thead>
+    <tbody>
+      <tr><td>GastroFlow</td><td>Yes</td><td>No</td><td>SPECTRA 0.5.0 wired to a real payment flow with independent tests.</td></tr>
+      <tr><td>Vía libre</td><td>No</td><td>No</td><td>Specifications precise enough to rebuild an app, to be measured.</td></tr>
+      <tr><td>family-ledger</td><td>Yes</td><td>No (synthetic prototype only)</td><td>Adopting SPECTRA on an existing codebase without touching its logic.</td></tr>
+      <tr><td>Modular platform</td><td>No</td><td>No</td><td>Core, horizontals and verticals organized by specifications.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><p>Everything here comes from each repository's own README and documents. Test counts and claims are the projects' own and have not been re-run for this page.</p></div>
+
+</div>
+</section>
+
+<section class="view" id="v-gastroflow" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Piloto · implementación</p>
+  <h1>GastroFlow</h1>
+  <p class="lead">Un SaaS multitenant para hostelería en España: TPV, backoffice, contabilidad, fiscal y CRM en una plataforma. Es una demo de uso e implementación del catálogo SPECTRA.</p>
+  <div class="note"><p><b>No hay demo pública.</b> Necesita un servidor y una base de datos PostgreSQL. Se puede ejecutar en local con Docker Compose. El repositorio está marcado como <code>UNLICENSED</code> (uso privado).</p></div>
+
+  <h2>Qué cubre</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Módulo</th><th>Alcance</th></tr></thead>
+    <tbody>
+      <tr><td>M1 · TPV / Ventas</td><td>Sala, mesas, comandas, cobros, tickets con IVA, VeriFactu, caja.</td></tr>
+      <tr><td>M2 · ERP / Backoffice</td><td>Catálogo, escandallos, inventario, pedidos a proveedor, RRHH.</td></tr>
+      <tr><td>M3 · Contabilidad</td><td>Asientos automáticos, libros registro, modelos fiscales 303 / 390 / 347.</td></tr>
+      <tr><td>M4 · CRM / Web</td><td>Reservas online, fidelización, carta digital.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Stack</h2>
+  <p>NestJS 11 (monolito modular con eventos de dominio), PostgreSQL 16, Prisma 7.5, React 19 con Vite 8, Jest 30, Docker Compose.</p>
+
+  <h2>Qué demuestra de SPECTRA</h2>
+  <p>El piloto conecta una instantánea reproducible de SPECTRA 0.5.0 con un flujo real, <code>CobrarServicio</code>: pago suficiente, cambio, ticket, VeriFactu, cierre del servicio y liberación de la mesa.</p>
+<pre><code>.spectra/00–11  →  spectra:validate
+CobroService + pruebas Jest  →  spectra:trace  →  .spectra/12-trace.md</code></pre>
+  <p>No intenta migrar de una vez las especificaciones históricas de <code>specs/</code>.</p>
+
+  <h2>Estado y límites</h2>
+  <ul>
+    <li>La dependencia de SPECTRA está fijada al commit <code>7237625</code> mediante un origen de GitHub, porque 0.5.0 aún no estaba en npm.</li>
+    <li>El README indica 19/19 pruebas pasando. Es una afirmación del propio proyecto.</li>
+    <li>La lógica fiscal, como VeriFactu y los modelos 303/390/347, necesita revisión humana antes de cualquier uso real.</li>
+  </ul>
+
+  <p><a href="https://github.com/GuiMiran/GastroFlow">Repositorio</a> · <a href="https://github.com/GuiMiran/GastroFlow/blob/main/docs/SPECTRA-DEMO.md">Documento de la demo SPECTRA</a></p>
+
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Pilot · implementation</p>
+  <h1>GastroFlow</h1>
+  <p class="lead">A multi-tenant SaaS for hospitality in Spain: point of sale, back office, accounting, tax and CRM on one platform. It is a demo of using and implementing the SPECTRA catalog.</p>
+  <div class="note"><p><b>No public demo.</b> It needs a server and a PostgreSQL database. You can run it locally with Docker Compose. The repository is marked <code>UNLICENSED</code> (private use).</p></div>
+
+  <h2>What it covers</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Module</th><th>Scope</th></tr></thead>
+    <tbody>
+      <tr><td>M1 · POS / Sales</td><td>Floor, tables, orders, payments, tickets with VAT, VeriFactu, cash register.</td></tr>
+      <tr><td>M2 · ERP / Back office</td><td>Catalog, recipe costing, inventory, supplier orders, HR.</td></tr>
+      <tr><td>M3 · Accounting</td><td>Automatic entries, ledgers, tax models 303 / 390 / 347.</td></tr>
+      <tr><td>M4 · CRM / Web</td><td>Online booking, loyalty, digital menu.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Stack</h2>
+  <p>NestJS 11 (modular monolith with domain events), PostgreSQL 16, Prisma 7.5, React 19 with Vite 8, Jest 30, Docker Compose.</p>
+
+  <h2>What it demonstrates about SPECTRA</h2>
+  <p>The pilot wires a reproducible SPECTRA 0.5.0 snapshot to one real flow, <code>CobrarServicio</code>: sufficient payment, change, ticket, VeriFactu, closing the service and freeing the table.</p>
+<pre><code>.spectra/00–11  →  spectra:validate
+CobroService + Jest tests  →  spectra:trace  →  .spectra/12-trace.md</code></pre>
+  <p>It does not try to migrate the historical specifications in <code>specs/</code> in one go.</p>
+
+  <h2>Status and limits</h2>
+  <ul>
+    <li>The SPECTRA dependency is pinned to commit <code>7237625</code> through a GitHub source, because 0.5.0 was not on npm at that point.</li>
+    <li>The README reports 19/19 tests passing. That is the project's own claim.</li>
+    <li>Tax logic such as VeriFactu and the 303/390/347 models needs human review before any real use.</li>
+  </ul>
+
+  <p><a href="https://github.com/GuiMiran/GastroFlow">Repository</a> · <a href="https://github.com/GuiMiran/GastroFlow/blob/main/docs/SPECTRA-DEMO.md">SPECTRA demo document</a></p>
+
+</div>
+</section>
+
+<section class="view" id="v-vialibre" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Experimento · solo specs</p>
+  <h1>Vía libre</h1>
+  <p class="lead">Especificaciones funcionales para reconstruir un visualizador ferroviario y medir cuánto puede reconstruir un agente a partir de reglas, contratos y criterios explícitos.</p>
+  <div class="note"><p><b>Aquí no hay código ni demo.</b> El repositorio publica solo las especificaciones. La aplicación de referencia es de otro autor, Álvaro Hernández, y es independiente de Renfe y Adif. Este proyecto no atribuye derechos sobre su código ni sus datos.</p></div>
+
+  <h2>Qué describen las specs</h2>
+  <p>Mapa, posiciones disponibles, rutas, llegadas y retrasos, con filtros por producto y zona de destino. También la ficha del servicio, la frescura de los datos, las preferencias y el tratamiento de fallos. El frontend examinado usa HTML, CSS, JavaScript puro y SVG, consume <code>/api/base</code>, <code>/api/red</code> y <code>/api/estado</code> y consulta el estado cada 20 segundos mientras la pestaña está visible.</p>
+
+  <h2>Cómo se usa</h2>
+  <ol>
+    <li>Leer <code>SPEC-INDEX.md</code> y las capas 00 a 11.</li>
+    <li>Preparar respuestas sintéticas de los tres endpoints y un reloj controlado.</li>
+    <li>Dar las specs a un agente reconstructor en un contexto nuevo.</li>
+    <li>Evaluar el candidato con pruebas independientes y casos reservados fuera del contexto del reconstructor.</li>
+    <li>Registrar resultados y brechas en la matriz de trazabilidad.</li>
+  </ol>
+
+  <h2>Estado y límites</h2>
+  <ul>
+    <li>Las 13 capas pasan la comprobación estructural: presencia, unicidad de identificadores y referencias cruzadas.</li>
+    <li>Los once criterios de aceptación siguen <b>pendientes de ejecución</b> contra una implementación candidata. La conformidad funcional aún no está demostrada.</li>
+    <li>Las specs proceden de la inspección estática del frontend aportado. Brechas abiertas: la fuente exacta del servidor, la licencia de datos, la proyección de coordenadas, el cálculo del retraso de origen y el contrato completo.</li>
+    <li>Cita dos accidentes del último año como ilustración de una posible utilidad, con condiciones y límites explícitos. No afirma que los hubiera evitado.</li>
+  </ul>
+
+  <p><a href="https://github.com/GuiMiran/vialibre-spectra">Repositorio</a> · <a href="https://github.com/GuiMiran/vialibre-spectra/blob/main/SPEC-INDEX.md">Índice de especificaciones</a></p>
+
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Experiment · specs only</p>
+  <h1>Vía libre</h1>
+  <p class="lead">Functional specifications to rebuild a railway viewer and to measure how much an agent can reconstruct from explicit rules, contracts and criteria.</p>
+  <div class="note"><p><b>There is no code and no demo here.</b> The repository publishes only the specifications. The reference application belongs to another author, Álvaro Hernández, and is independent of Renfe and Adif. This project attributes no rights over its code or data.</p></div>
+
+  <h2>What the specs describe</h2>
+  <p>Map, available positions, routes, arrivals and delays, with filters by product and destination zone. Also the service sheet, data freshness, preferences and failure handling. The frontend that was examined uses plain HTML, CSS, JavaScript and SVG, consumes <code>/api/base</code>, <code>/api/red</code> and <code>/api/estado</code> and polls the status every 20 seconds while the tab is visible.</p>
+
+  <h2>How it is used</h2>
+  <ol>
+    <li>Read <code>SPEC-INDEX.md</code> and layers 00 to 11.</li>
+    <li>Prepare synthetic responses for the three endpoints and a controlled clock.</li>
+    <li>Give the specs to a reconstructing agent in a fresh context.</li>
+    <li>Evaluate the candidate with independent tests and held-out cases outside the reconstructor's context.</li>
+    <li>Record results and gaps in the traceability matrix.</li>
+  </ol>
+
+  <h2>Status and limits</h2>
+  <ul>
+    <li>All 13 layers pass the structural check: presence, unique identifiers and cross-references.</li>
+    <li>The eleven acceptance criteria are still <b>pending execution</b> against a candidate implementation. Functional conformity is not demonstrated yet.</li>
+    <li>The specs come from static inspection of the supplied frontend. Open gaps: the exact server source, data license, coordinate projection, how origin delay is computed and the full contract.</li>
+    <li>It cites two accidents from the last year as illustrations of possible usefulness, with explicit conditions and limits. It does not claim that it would have prevented them.</li>
+  </ul>
+
+  <p><a href="https://github.com/GuiMiran/vialibre-spectra">Repository</a> · <a href="https://github.com/GuiMiran/vialibre-spectra/blob/main/SPEC-INDEX.md">Specification index</a></p>
+
+</div>
+</section>
+
+<section class="view" id="v-family-ledger" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Piloto · adopción brownfield</p>
+  <h1>family-ledger</h1>
+  <p class="lead">Ayuda a cada familia a registrar compras, normalizar productos y comparar ofertas equivalentes con sus propios datos privados.</p>
+  <div class="note"><p><b>Sin despliegue público.</b> El README indica que no hay despliegue autorizado: la publicación queda bloqueada hasta validar el alta y el aislamiento de los perfiles privados. El repositorio incluye un prototipo sintético no productivo, <code>prototype/FamilyLedgerApp.jsx</code>, que solo importa <code>demo-data.json</code>. Licencia: CC BY-NC-ND 4.0.</p></div>
+
+  <h2>Qué hace</h2>
+  <ul>
+    <li>Parsers de texto para formatos Makro, Lidl y Mercadona. Un formato conocido no demuestra OCR de una imagen real.</li>
+    <li>API autenticada para compras pendientes y confirmadas, con claves idempotentes de confirmación.</li>
+    <li>Normalización de productos exacta, aproximada y propuesta por IA. Los alias aprendidos y el historial se limitan a la familia autorizada.</li>
+    <li>Comparador React de ofertas por kg, litro o unidad, con formatos, impuestos, zona y vigencia. El asesor inicial aplica reglas y no hace pedidos.</li>
+    <li>Interfaz móvil (candidato 0.4.0): Inicio, Despensa, Cámara, Menús y Ahorro. La cámara extrae borradores privados con OCR local Tesseract y la persona revisa los campos ambiguos antes de guardar. No se conservan las fotos originales.</li>
+  </ul>
+
+  <h2>Stack</h2>
+  <p>API en Python servida con uvicorn, aplicación web React con Vite, OCR local Tesseract, Docker.</p>
+
+  <h2>Qué demuestra de SPECTRA</h2>
+  <p>Una adopción brownfield sobre una aplicación existente: se añadieron las 13 capas con una línea base de commit, trazabilidad y un informe con brechas verificables. Se conservaron los contratos originales y la lógica en Python, los únicos cambios en código existente fueron comentarios <code>@spectra</code>, y las 34 pruebas existentes pasaron en un entorno local de diagnóstico con SQLite, según el documento de verificación del proyecto. No es evidencia de PostgreSQL ni de despliegue.</p>
+
+  <h2>Estado y límites</h2>
+  <ul>
+    <li>Siguen pendientes los menús con IA, el consumo y la congelación física y la medición del ahorro.</li>
+    <li>La proyección de inventario no representa el stock físico completo.</li>
+    <li>El adaptador de escaparate público es experimental. No se afirman integraciones oficiales ni cobertura de todas las cadenas.</li>
+    <li>Los tickets y preferencias reales se conservan fuera del repositorio. El código y las pruebas públicas usan ejemplos sintéticos.</li>
+  </ul>
+
+  <p><a href="https://github.com/GuiMiran/family-ledger">Repositorio</a> · <a href="https://github.com/GuiMiran/family-ledger/blob/main/docs/data-privacy.md">Privacidad y límites</a></p>
+
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Pilot · brownfield adoption</p>
+  <h1>family-ledger</h1>
+  <p class="lead">Helps each family record purchases, normalize products and compare equivalent offers using its own private data.</p>
+  <div class="note"><p><b>No public deployment.</b> The README states that no deployment is authorized: publication is blocked until the creation and isolation of private profiles is validated. The repository includes a synthetic, non-production prototype, <code>prototype/FamilyLedgerApp.jsx</code>, which only imports <code>demo-data.json</code>. License: CC BY-NC-ND 4.0.</p></div>
+
+  <h2>What it does</h2>
+  <ul>
+    <li>Text parsers for Makro, Lidl and Mercadona formats. A known format does not prove OCR of a real image.</li>
+    <li>An authenticated API for pending and confirmed purchases, with idempotent confirmation keys.</li>
+    <li>Exact, approximate and AI-proposed product normalization. Learned aliases and history are limited to the authorized family.</li>
+    <li>A React comparator of offers per kg, litre or unit, with formats, taxes, zone and validity. The initial advisor applies rules and places no orders.</li>
+    <li>Mobile interface (0.4.0 candidate): Home, Pantry, Camera, Menus and Savings. The camera extracts private drafts with local Tesseract OCR and the user reviews ambiguous fields before saving. Original photos are not kept.</li>
+  </ul>
+
+  <h2>Stack</h2>
+  <p>Python API served with uvicorn, React web app built with Vite, local Tesseract OCR, Docker.</p>
+
+  <h2>What it demonstrates about SPECTRA</h2>
+  <p>A brownfield adoption on an existing application: the 13 layers were added with a commit baseline, traceability and a report with verifiable gaps. The original contracts and Python logic were kept, the only changes to existing code were <code>@spectra</code> comments, and the 34 existing tests passed in a local diagnostic environment on SQLite, according to the project's verification document. That is not PostgreSQL or deployment evidence.</p>
+
+  <h2>Status and limits</h2>
+  <ul>
+    <li>AI menus, physical consumption and freezing, and savings measurement are still pending.</li>
+    <li>The inventory projection does not represent full physical stock.</li>
+    <li>The public-storefront adapter is experimental. No official integrations or coverage of every chain are claimed.</li>
+    <li>Real tickets and preferences are kept outside the repository. Public code and tests use synthetic examples.</li>
+  </ul>
+
+  <p><a href="https://github.com/GuiMiran/family-ledger">Repository</a> · <a href="https://github.com/GuiMiran/family-ledger/blob/main/docs/data-privacy.md">Privacy and limits</a></p>
+
+</div>
+</section>
+
+<section class="view" id="v-plataforma-modular" hidden>
+<div data-lang="es">
+  <p class="eyebrow">Ejemplo · documento de diseño</p>
+  <h1>Plataforma modular</h1>
+  <p class="lead">Cómo organizar un producto grande desde un catálogo de especificaciones: un núcleo común, módulos con licencia y verticales sectoriales. Es un documento de diseño, no una aplicación.</p>
+
+  <h2>Las tres piezas</h2>
+  <div class="grid">
+    <div class="card"><h3>Core</h3><p>Fuente de verdad: empresas, terceros, productos, roles y licencias. Los demás lo referencian por identificador y nunca guardan copias.</p></div>
+    <div class="card"><h3>Horizontales</h3><p>Backoffice que sirve a cualquier sector: facturación, contabilidad, nóminas. Se activan por licencia.</p></div>
+    <div class="card"><h3>Verticales</h3><p>Lo propio de cada negocio: citas, TPV, recetas. Se generan desde el catálogo y piden el backoffice por eventos.</p></div>
+  </div>
+
+  <h2>Un servicio en la peluquería</h2>
+  <ol>
+    <li>Termina el servicio. El vertical Peluquería emite <code>ServicioPrestado</code> al bus.</li>
+    <li>Facturación lo recoge. Con licencia activa, crea el ticket o la factura con la familia fiscal correcta.</li>
+    <li>Se emite la factura. Facturación publica <code>FacturaEmitida</code>.</li>
+    <li>Contabilidad contabiliza. Sin su licencia, el evento espera en cola 90 días.</li>
+  </ol>
+
+  <h2>Reglas de convivencia</h2>
+  <ol>
+    <li>Una entidad va al core solo si la necesitan dos o más módulos.</li>
+    <li>Los módulos referencian las entidades del core por identificador, nunca por copia.</li>
+    <li>Los módulos no se comunican entre sí directamente. Lo hacen por eventos.</li>
+    <li>Un módulo sin licencia no ejecuta operaciones ni recibe eventos, pero nunca pierde los datos del cliente.</li>
+  </ol>
+  <p>El documento explica además cómo una capa de medición de uso permitiría saber el coste y el margen de cada cliente, aclarando que no sale solo: cada módulo debe declarar su uso y alguien debe registrar el tiempo humano de soporte.</p>
+
+  <p><a href="https://github.com/GuiMiran/spectra/blob/main/docs/ejemplos/plataforma-modular/README.md">Leer el documento</a> · <a href="https://github.com/GuiMiran/spectra/blob/main/docs/ejemplos/plataforma-modular/core-contratos.md">Contrato del core</a></p>
+</div>
+<div data-lang="en">
+  <p class="eyebrow">Example · design document</p>
+  <h1>Modular platform</h1>
+  <p class="lead">How to organize a large product from a specification catalog: a common core, licensed modules and sector verticals. It is a design document, not an application.</p>
+
+  <h2>The three pieces</h2>
+  <div class="grid">
+    <div class="card"><h3>Core</h3><p>Source of truth: companies, third parties, products, roles and licenses. Everything else references it by identifier and never keeps copies.</p></div>
+    <div class="card"><h3>Horizontals</h3><p>Back office for any sector: invoicing, accounting, payroll. Activated by license.</p></div>
+    <div class="card"><h3>Verticals</h3><p>What is specific to each business: appointments, POS, recipes. Generated from the catalog; they request the back office through events.</p></div>
+  </div>
+
+  <h2>A service at the hairdresser's</h2>
+  <ol>
+    <li>The service ends. The Hairdresser vertical emits <code>ServicioPrestado</code> to the bus.</li>
+    <li>Invoicing picks it up. With an active license it creates the ticket or invoice with the right tax family.</li>
+    <li>The invoice is issued. Invoicing publishes <code>FacturaEmitida</code>.</li>
+    <li>Accounting posts it. Without its license, the event waits in the queue for 90 days.</li>
+  </ol>
+
+  <h2>Coexistence rules</h2>
+  <ol>
+    <li>An entity goes to the core only if two or more modules need it.</li>
+    <li>Modules reference core entities by identifier, never by copy.</li>
+    <li>Modules do not talk to each other directly. They use events.</li>
+    <li>A module without a license runs no operations and receives no events, but it never loses the customer's data.</li>
+  </ol>
+  <p>The document also explains how a usage-measurement layer could show the cost and margin of each client, noting that it does not come for free: each module must declare its usage and someone must record human support time.</p>
+
+  <p><a href="https://github.com/GuiMiran/spectra/blob/main/docs/ejemplos/plataforma-modular/README.md">Read the document</a> (in Spanish) · <a href="https://github.com/GuiMiran/spectra/blob/main/docs/ejemplos/plataforma-modular/core-contratos.md">Core contract</a></p>
+
+</div>
+</section>
+
+<p class="foot" data-lang="es">Documentación no oficial basada en los README y documentos de cada repositorio, revisada el 2 de diciembre de 2026. Ante cualquier diferencia manda el repositorio.</p>
+<p class="foot" data-lang="en">Unofficial documentation based on each repository's README and documents, reviewed on 2 December 2026. If anything differs, the repository wins.</p>
+</main>
+</div>
+<script>
+(function(){
+  var T={
+    en:{theme:'Theme',auto:'auto',dark:'dark',light:'light',menu:'Menu',copy:'Copy',copied:'Copied',selected:'Selected',prev:'Previous',next:'Next',nav:'Pilots',title:'SPECTRA Pilots',themeLabel:'Change theme',back:'← Docs'},
+    es:{theme:'Tema',auto:'auto',dark:'oscuro',light:'claro',menu:'Menú',copy:'Copiar',copied:'Copiado',selected:'Seleccionado',prev:'Anterior',next:'Siguiente',nav:'Pilotos',title:'Pilotos SPECTRA',themeLabel:'Cambiar tema',back:'← Docs'}
+  };
+  var VIEWS=[['resumen','Resumen','Overview'],['gastroflow','GastroFlow','GastroFlow'],['vialibre','Vía libre','Vía libre'],['family-ledger','family-ledger','family-ledger'],['plataforma-modular','Plataforma modular','Modular platform']];
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var lang='en';
+  try{var sv=localStorage.getItem('spectra-lang');if(sv==='es'||sv==='en')lang=sv}catch(e){}
+  var tr=function(k){return T[lang][k]};
+  var mode='auto',current='resumen';
+  var nav=$('#nav'),themeBtn=$('#theme'),menu=$('#menu');
+  var mini=$('#mini');
+  for(var i=0;i<13;i++){var b=document.createElement('b');b.style.setProperty('--i',i);mini.appendChild(b)}
+  $$('pre').forEach(function(pre){
+    var btn=document.createElement('button');btn.type='button';btn.className='copy';
+    btn.addEventListener('click',function(){
+      var code=pre.querySelector('code');var text=code?code.textContent:pre.textContent;
+      function sel(){var r=document.createRange();r.selectNodeContents(code||pre);var s=window.getSelection();s.removeAllRanges();s.addRange(r);btn.textContent=tr('selected')}
+      try{navigator.clipboard.writeText(text).then(function(){btn.textContent=tr('copied');setTimeout(function(){btn.textContent=tr('copy')},1400)},sel)}catch(e){sel()}
+    });
+    pre.appendChild(btn);
+  });
+  function buildNav(){
+    nav.innerHTML='';var h=document.createElement('h4');h.textContent=tr('nav');nav.appendChild(h);
+    VIEWS.forEach(function(v){var a=document.createElement('a');a.href='#'+v[0];a.textContent=lang==='en'?v[2]:v[1];a.dataset.v=v[0];nav.appendChild(a)});
+    markNav();
+  }
+  function markNav(){$$('a',nav).forEach(function(a){if(a.dataset.v===current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+  function buildPagers(){
+    $$('.pager').forEach(function(p){p.remove()});
+    VIEWS.forEach(function(v,i){
+      var sec=$('#v-'+v[0]);if(!sec)return;
+      var p=document.createElement('div');p.className='pager';
+      var prev=VIEWS[i-1],next=VIEWS[i+1],ix=lang==='en'?2:1;
+      p.innerHTML=(prev?'<a href="#'+prev[0]+'"><small>'+tr('prev')+'</small>'+prev[ix]+'</a>':'<span></span>')+(next?'<a href="#'+next[0]+'" style="text-align:right"><small>'+tr('next')+'</small>'+next[ix]+'</a>':'');
+      sec.appendChild(p);
+    });
+  }
+  function applyTheme(){
+    var root=document.documentElement;
+    if(mode==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',mode);
+    themeBtn.textContent=tr('theme')+': '+tr(mode);themeBtn.setAttribute('aria-label',tr('themeLabel'));
+  }
+  themeBtn.addEventListener('click',function(){mode=mode==='auto'?'dark':mode==='dark'?'light':'auto';applyTheme()});
+  menu.addEventListener('click',function(){var o=nav.classList.toggle('open');menu.setAttribute('aria-expanded',o?'true':'false')});
+  function setLang(l,save){
+    lang=l;document.documentElement.lang=l;document.title=tr('title');
+    if(save){try{localStorage.setItem('spectra-lang',l)}catch(e){}}
+    $$('.copy').forEach(function(b){b.textContent=tr('copy')});
+    menu.textContent=tr('menu');nav.setAttribute('aria-label',tr('nav'));$('#back').textContent=tr('back');
+    $$('#seg button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===lang?'true':'false')});
+    buildNav();buildPagers();applyTheme();
+  }
+  $$('#seg button').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.l,true)})});
+  function show(){
+    var name=(location.hash||'#resumen').slice(1);
+    if(!VIEWS.some(function(v){return v[0]===name}))name='resumen';
+    current=name;
+    $$('.view').forEach(function(s){s.hidden=s.id!=='v-'+name});
+    markNav();nav.classList.remove('open');menu.setAttribute('aria-expanded','false');window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',show);
+  setLang(lang,false);show();
+})();
+</script>
