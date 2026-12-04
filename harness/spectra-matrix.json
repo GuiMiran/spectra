@@ -223,6 +223,25 @@
       "verify": [
         "npm run verify"
       ]
+    },
+    {
+      "id": "AGENT-001",
+      "requirement": "The repository's own agent setup stays wired to its contract: CLAUDE.md imports AGENTS.md, a Stop hook runs the harness, and sub-agents and skills declare their metadata with the auditor unable to write.",
+      "owner": ".claude/",
+      "artifacts": [
+        "CLAUDE.md",
+        ".claude/settings.json",
+        ".claude/agents/spectra-builder.md",
+        ".claude/agents/spectra-auditor.md",
+        ".claude/agents/spectra-adopter.md",
+        ".claude/skills/spectra-adopt/SKILL.md"
+      ],
+      "evidence": [
+        "test/agent-governance.test.js"
+      ],
+      "verify": [
+        "npm run verify"
+      ]
     }
   ]
 }
