@@ -7,6 +7,7 @@ const ROOT = path.join(__dirname, '..');
 const ROOT_MARKDOWN = new Set([
   'AGENTS.md',
   'CHANGELOG.md',
+  'CLAUDE.md',
   'CONTRIBUTING.md',
   'MANIFESTO.md',
   'README.es.md',

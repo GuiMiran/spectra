@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/verify-repository.js >/dev/null 2>/tmp/spectra-harness.err || { cat /tmp/spectra-harness.err >&2; exit 2; }",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

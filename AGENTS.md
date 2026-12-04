@@ -28,6 +28,7 @@ humans and autonomous agents. Treat this file as the repository entry point.
 | Design tests for the GastroFlow pilot | `skills/universal-test-architect/SKILL.md`, `docs/guides/gastroflow-agent-test-pilot.md` | Pilot inputs, expected outcomes and evidence references | Follow the pilot guide and record the scope of any executed checks |
 | Add user documentation | `docs/README.md` | The appropriate `docs/` subsection and its index | Check all relative links |
 | Audit repository structure or traceability | `harness/spectra-matrix.json`, `harness/README.md` | Matrix, harness, affected owner and evidence | `npm run verify` |
+| Delegate a change, an audit or a consumer adoption to a sub-agent | `CLAUDE.md`, `.claude/agents/`, `.claude/skills/spectra-adopt/SKILL.md` | Security-sensitive (invariant 8): own PR and code-owner review | `npm run verify` (`test/agent-governance.test.js`) |
 | Publish a release | `docs/guides/publishing.md`, `package.json` | Release metadata and release docs | `npm pack --dry-run` |
 
 ## Directory contracts
@@ -43,7 +44,8 @@ templates/  Files copied into a consumer project; maintain backward-compatible s
 layers/     Canonical SPECTRA layer reference material.
 harness/    Repository-level SPECTRA matrix and deterministic verification harness.
 skills/     Agent skill contract for external agent runtimes.
-agents/     Ready-to-use agent profile definitions.
+agents/     Ready-to-use agent profile definitions for consumers.
+.claude/    This repository's own Claude Code setup: Stop hook (harness), sub-agents, skills.
 docs/       Human and agent documentation, indexed by `docs/README.md`.
 examples/   Complete, non-production reference specifications.
 ```
