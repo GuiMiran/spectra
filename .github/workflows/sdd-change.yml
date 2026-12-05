@@ -1,0 +1,27 @@
+name: SDD change
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: INV-SDD-001
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify planning history and evidence
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          file=.github/sdd/check_change.py
+          if git cat-file -e "$BASE:$file"; then
+            git show "$BASE:$file" > "$RUNNER_TEMP/check.py"
+          else
+            git show "$HEAD_SHA:$file" > "$RUNNER_TEMP/check.py"
+          fi
+          python3 -I "$RUNNER_TEMP/check.py" "$BASE" "$HEAD_SHA"

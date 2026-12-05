@@ -1,0 +1,1 @@
+Apply local AGENTS.md and docs/sdd-change-policy.md to $ARGUMENTS. Start or resume the Spec Kit change. Resolve affected Spectra invariants and trace links first. Stop if tooling, scope or permissions are missing. Verify and record evidence. Never self-approve.

@@ -79,3 +79,7 @@ An agent rebuilding SPECTRA from scratch should read, in order:
 4. `docs/architecture/` and `lib/evolution/` for the controlled-evolution model;
 5. `harness/spectra-matrix.json`, `test/`, and `evals/` for executable evidence;
 6. `templates/` and `examples/` for consumer-facing artefacts.
+
+## INV-SDD-001 · Required change workflow
+
+For every improvement or correction follow [Spec Kit and Harness Engineering](docs/sdd-change-policy.md) before editing implementation. Load affected Spectra rules and local checks only. Use /harness or /harnes where supported. Preserve stricter instructions and human approvals.
