@@ -14,3 +14,5 @@ For consumer-project onboarding, follow the [Spectra adoption protocol](../guide
 and its greenfield/brownfield route. Consumer AGENTS.md is a navigation map for
 builders and auditors, not evaluator policy or proof. GUIDO Scale owns diagnosis;
 its presence inventory does not assign an organizational G1–G5 level.
+
+GUIDO repositories adopt [INV-SDD-001](../sdd-change-policy.md) through reviewed local changes. Route affected domain layers into Spec Kit and retain independent harness evidence. Adoption and branch protection must be verified per repository.
