@@ -64,7 +64,8 @@ def verify(repo, base, head, folder):
             path, _, name = ref.partition("::")
             require(seen.get((path, name)) == {"pass"}, "traced test did not pass in CI: " + ref)
         trace.append({**row, "result": "pass"})
-    return {"schemaVersion": 1, "verdict": "PASS", "repository": repo, "headSha": head, "baseSha": base,
+    verdict = "PENDING" if any(row["result"] == "pending" for row in trace) else "PASS"
+    return {"schemaVersion": 1, "verdict": verdict, "repository": repo, "headSha": head, "baseSha": base,
             "change": folder_name, "workflow": run["path"], "runId": run["id"], "runAttempt": attempt,
             "runUrl": run.get("html_url"), "tests": len(results), "trace": trace}
 

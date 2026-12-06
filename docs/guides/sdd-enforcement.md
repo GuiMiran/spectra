@@ -78,3 +78,16 @@ Once the ruleset is active, open one pull request per row. Record the check URL 
 - The results artifact is produced by pull request code. Its identity is verified; a hostile edit of the
   test workflow, reporter or tests could still forge its content. Code-owner review is that control.
 - Workflow rules look for known text. They are tripwires, not a YAML security analysis.
+
+
+### Sole human maintainer
+
+The normal route is a separately controlled automation identity authoring and pushing the proposal,
+and the human code owner reviewing that exact revision. The automation identity has no approval or
+bypass role. The human reviewer must not author or last-push the proposal; request revisions from
+the proposal author instead. A human-authored or human-last-pushed change that has no eligible
+independent reviewer remains blocked. Never represent a self-review as independent or switch off the
+rule to pass a single change.
+
+A local or PR-owned report remains diagnostic. An unresolved required trace row makes the result
+PENDING and the trusted job non-green; no exemption can substitute for missing required CI evidence.

@@ -26,7 +26,7 @@ depend on GitHub permissions and stay pending until demonstrated.
 - [ ] T012 Specify and verify independent evidence provenance in `.github/sdd/ci_evidence.py`; keep PR evidence diagnostic and verify actual CI before completion (AC10).
 - [ ] T013 RED/GREEN for required pending evidence in `.github/sdd/ci_evidence.py`, `.github/workflows/sdd-gate.yml` and `test/sdd-change.test.js`; validate complete FAIL/PASS/PENDING/EXEMPT policy (AC11).
 - [ ] T014 Record review roles and verify them in `docs/guides/sdd-enforcement.md`; leave live settings untouched (AC12).
-- [ ] T015 RED/GREEN duplicate and placeholder changelog sections in `.github/sdd/check_change.py` and `test/sdd-change.test.js` (AC13).
+- [x] T015 RED/GREEN duplicate and placeholder changelog sections in `.github/sdd/check_change.py` and `test/sdd-change.test.js` (AC13).
 
 Follow-up consistency: AC09–AC13 each have one task and an acceptance row in the plan. T011 and T012
 depend on an independent trust root; the other local controls do not. Existing requirements remain in force.

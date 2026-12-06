@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Keep the SDD gate non-green while required evidence is pending, and reject ambiguous or placeholder release notes.
 - Enforce `INV-SDD-001` on this repository's pull requests: resolvable trace, CI results bound to the
   commit, gate protection and changelog checks (ADR-0026). No CLI or format changes.
 - Add an advisory Umbral evidence demo and regression tests. No release policy changes.

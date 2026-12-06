@@ -57,3 +57,5 @@ jobs:
           name: sdd-record
           path: ${{ runner.temp }}/sdd-record.json
           overwrite: true
+      - name: Require completed evidence for the gate
+        run: jq -e '.verdict == "PASS"' "$RUNNER_TEMP/sdd-record.json" > /dev/null

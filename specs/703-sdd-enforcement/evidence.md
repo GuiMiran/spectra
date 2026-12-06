@@ -17,6 +17,21 @@ agent authored the packet and the consistency analysis. Independent review: pend
 | AC07 | INV-SDD-001 | T010 | - | - | - | PENDING: the new gate judges pull requests only after this merge |
 | AC08 | HARN-001 | T007 | `harness/spectra-matrix.json`, `AGENTS.md`, `docs/sdd-change-policy.md` | test/repository-harness.test.js::repository SPECTRA matrix and verification harness are internally consistent | spectra-validate.yml | CI |
 
+| AC09 | INV-SDD-001 | T011 | - | - | - | PENDING: trusted publisher and exact head check not verified |
+| AC10 | INV-SDD-001 | T012 | - | - | - | PENDING: independent receipt issuer and isolation not verified |
+| AC11 | INV-SDD-001 | T013 | `.github/sdd/ci_evidence.py`, `.github/workflows/sdd-gate.yml` | - | - | PENDING: local pending coverage exists; full verdict policy and trusted CI remain unverified |
+| AC12 | INV-SDD-001 | T014 | `docs/guides/sdd-enforcement.md` | - | - | PENDING: role separation documented but not observed in GitHub |
+| AC13 | INV-SDD-001 | T015 | `.github/sdd/check_change.py`, `test/sdd-change.test.js` | test/sdd-change.test.js::changelog violations are rejected | spectra-validate.yml | CI |
+
+## Audit follow-up verification
+
+Spec Kit v1.4.8 (4ffb98d9): `setup-plan.sh`, `setup-tasks.sh`, and
+`check-prerequisites.sh --require-spec --require-tasks --include-tasks` ran successfully.
+The three planning files were committed together before new tests.
+RED at the test-only checkpoint: three new assertions failed (duplicate Unreleased, placeholder
+release, and PENDING aggregation). GREEN: all 103 targeted assertions passed locally.
+Local checks are not independent CI evidence or release approval.
+
 `INV-SDD-001 trusted` cannot run on this pull request: GitHub takes that workflow from `main`.
 
 ## Governance changes

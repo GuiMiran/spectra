@@ -177,26 +177,35 @@ def check_governance(fork, head, folder, changed):
         require(any(l[0] == pattern for l in owners), "CODEOWNERS must cover " + pattern)
 
 
-def sections(body):
-    parts = re.split(r"(?m)^## ", body)[1:]
-    return {p.split("\n", 1)[0].strip().strip("[]"): p.partition("\n")[2] for p in parts}
+def sections(body, unique=()):
+    found = {}
+    for part in re.split(r"(?m)^## ", body)[1:]:
+        title, _, content = part.partition("\n")
+        name = title.strip().strip("[]").strip()
+        require(name not in unique or name not in found,
+                "CHANGELOG.md has a duplicate section: " + name)
+        found[name] = content
+    return found
 
 
-def entries(body):
-    found = [" ".join(e.split()) for e in re.split(r"(?m)^- ", sections(body).get("Unreleased", ""))[1:]]
-    return {e for e in found if len(e.split()) >= 3}
+def entries(section):
+    found = [" ".join(e.split()) for e in re.split(r"(?m)^- ", section)[1:]]
+    return {entry for entry in found if len(entry.split()) >= 3
+            and not re.match(r"(?i)^[*_`\[ ]*(todo|tbd|placeholder|pending)\b", entry)}
 
 
 def check_changelog(fork, head, folder, changed):
     before, after = text(fork, "CHANGELOG.md"), text(head, "CHANGELOG.md")
     old, new = (json.loads(text(v, "package.json") or "{}").get("version") for v in (fork, head))
+    new_sections = sections(after, {"Unreleased", str(new)})
     if old != new:
-        require(sections(after).get(str(new), "").strip(), "CHANGELOG.md needs a section for " + str(new))
+        require(entries(new_sections.get(str(new), "")),
+                "CHANGELOG.md needs a section for " + str(new) + " with substantive release notes")
         return
     public = {p for p in changed if PUBLIC.match(p)}
     if not public:
         return
-    added = entries(after) - entries(before)
+    added = entries(new_sections.get("Unreleased", "")) - entries(sections(before).get("Unreleased", ""))
     exempt = re.search(r"(?m)^Changelog-Exempt:((?: +\S+){5,}) *$", text(head, folder + "evidence.md"))
     strict = any(STRICT.match(p) for p in public)
     require(added or (exempt and not strict),
