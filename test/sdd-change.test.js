@@ -173,6 +173,15 @@ test('a pending row with a reason is accepted beside verified rows', (t) => pass
 test('changelog violations are rejected', async (t) => {
   const old = baseFiles()['CHANGELOG.md'];
   const exempt = 'Changelog-Exempt: internal refactor that no consumer can observe';
+  await t.test('duplicate Unreleased is rejected', (s) => rejects(build(s, {
+    work: { 'CHANGELOG.md': old.replace('## [1.0.0]', '## Unreleased\n\n- Add support for sums.\n\n## [1.0.0]') },
+  }), /duplicate.*Unreleased/i));
+  await t.test('placeholder release is rejected', (s) => rejects(build(s, { work: {
+    'package.json': JSON.stringify({ name: 'x', version: '1.1.0', scripts: { test: 'node --test' } }),
+    [`${F}plan.md`]: '`lib/sum.js` `package.json`\n',
+    [`${F}evidence.md`]: evidence(row({ impl: '`lib/sum.js`, `package.json`' })),
+    'CHANGELOG.md': old.replace('## [1.0.0]', '## [1.1.0]\n\n- TODO: add release notes\n\n## [1.0.0]'),
+  } }), /release notes|section for 1\.1\.0/i));
   await t.test('missing entry', (s) => rejects(build(s, { work: { 'CHANGELOG.md': old } }), /CHANGELOG\.md needs/));
   await t.test('entry in a released section', (s) => rejects(build(s, { work: { 'CHANGELOG.md': `${old}- Late entry about sums.\n` } }), /CHANGELOG\.md needs/));
   await t.test('placeholder entry', (s) => rejects(build(s, { work: { 'CHANGELOG.md': old.replace('## Unreleased\n\n', '## Unreleased\n\n- TODO\n') } }), /CHANGELOG\.md needs/));
@@ -221,14 +230,15 @@ test('gate tampering is rejected', async (t) => {
 });
 
 test('CI evidence is bound to the commit, run and results', async (t) => {
-  const r = build(t);
-  const good = () => ({
+  const baseline = build(t);
+  const r = baseline;
+  const good = (r) => ({
     run: { id: 7, run_attempt: 2, head_sha: r.head, event: 'pull_request', path: VALIDATE, status: 'completed', conclusion: 'success', html_url: 'https://example.test/7', repository: { full_name: 'o/r' } },
     jobs: { jobs: ['Verify Node contracts', 'Validate Spectra specs'].map((name) => ({ name, run_id: 7, run_attempt: 2, head_sha: r.head, status: 'completed', conclusion: 'success' })) },
     evidence: { schemaVersion: 1, headSha: r.head, runId: '7', runAttempt: '2', results: [{ file: 'test/sum.test.js', name: T1, status: 'pass' }] },
   });
-  const check = (change = () => {}) => {
-    const d = good();
+  const check = (change = () => {}, r = baseline) => {
+    const d = good(r);
     change(d);
     const dir = fs.mkdtempSync(path.join(r.dir, 'in-'));
     for (const k of Object.keys(d)) if (d[k] !== undefined) fs.writeFileSync(path.join(dir, `${k}.json`), typeof d[k] === 'string' ? d[k] : JSON.stringify(d[k]));
@@ -240,6 +250,19 @@ test('CI evidence is bound to the commit, run and results', async (t) => {
     const record = JSON.parse(out.stdout);
     assert.deepEqual([record.headSha, record.runId, record.runAttempt, record.verdict], [r.head, 7, 2, 'PASS']);
     assert.equal(record.trace[0].result, 'pass');
+  });
+  await t.test('incomplete required evidence never reports PASS', (s) => {
+    const pending = build(s, { work: {
+      [`${F}tasks.md`]: `${impl()[`${F}tasks.md`]}- [ ] T002 Await owner evidence\n`,
+      [`${F}evidence.md`]: evidence([row(), row({
+        task: 'T002', impl: '-', test: '-', ev: '-', res: 'PENDING: required independent review not recorded',
+      })].join('\n')),
+    } });
+    const out = check(() => {}, pending);
+    assert.equal(out.status, 0, out.stderr);
+    const record = JSON.parse(out.stdout);
+    assert.equal(record.verdict, 'PENDING');
+    assert.equal(record.trace[1].result, 'pending');
   });
   const other = 'f'.repeat(40);
   const negative = {
