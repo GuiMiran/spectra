@@ -19,3 +19,14 @@ Order: T001 before T002–T006. T007 and T008 follow. T009 and T010 need the own
 
 All eight requirements have a task; every task has a requirement. No contradiction found. AC01 and AC07
 depend on GitHub permissions and stay pending until demonstrated.
+
+## Audit follow-up
+
+- [ ] T011 Bind a trusted publisher to the exact PR head using `.github/workflows/sdd-gate.yml` and `.github/rulesets/main.json`; verify the live check is attached to that head (AC09).
+- [ ] T012 Specify and verify independent evidence provenance in `.github/sdd/ci_evidence.py`; keep PR evidence diagnostic and verify actual CI before completion (AC10).
+- [ ] T013 RED/GREEN for required pending evidence in `.github/sdd/ci_evidence.py`, `.github/workflows/sdd-gate.yml` and `test/sdd-change.test.js`; validate complete FAIL/PASS/PENDING/EXEMPT policy (AC11).
+- [ ] T014 Record review roles and verify them in `docs/guides/sdd-enforcement.md`; leave live settings untouched (AC12).
+- [ ] T015 RED/GREEN duplicate and placeholder changelog sections in `.github/sdd/check_change.py` and `test/sdd-change.test.js` (AC13).
+
+Follow-up consistency: AC09–AC13 each have one task and an acceptance row in the plan. T011 and T012
+depend on an independent trust root; the other local controls do not. Existing requirements remain in force.

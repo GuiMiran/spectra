@@ -88,3 +88,13 @@ re-run; a documentation-only change; a release that moves Unreleased into a vers
 ## Out of scope
 
 Merge, release, deployment, GUIDO level assignment and changes to the public CLI.
+
+## Audit follow-up on 3ad2ed2
+
+- **AC09**: The authoritative check MUST attach to the exact current PR head and bind the result to repository, PR number, base revision, and verifier revision. A superseded head does not satisfy a new head.
+- **AC10**: An authoritative result MUST come from a verifier outside the proposed changes, with independently verified provenance and payload integrity. The existing PR test report is diagnostic, not independent evidence.
+- **AC11**: Required evidence absent or not final yields PENDING; verified negative evidence or invalid provenance yields FAIL; PASS requires every applicable obligation verified. EXEMPT applies only to explicitly authorised non-applicable obligations with recorded scope and reason, never to required release or governance checks.
+- **AC12**: One human maintainer MUST be able to review a separately authored and pushed proposal without being its author or last pusher. Owner-authored changes remain blocked for independent review; no bypass.
+- **AC13**: The changelog MUST have unambiguous required sections, reject placeholder release notes, and preserve strict-path migration, internal exemption, and release rules.
+
+No merge, new PR, protection change or self-approval is part of this follow-up.
