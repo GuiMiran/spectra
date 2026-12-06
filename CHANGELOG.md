@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an advisory Umbral evidence demo and regression tests. No release policy changes.
+
 ## [0.5.1]
 
 - `spectra trace` accepts repeatable `--src <dir>` and an optional
