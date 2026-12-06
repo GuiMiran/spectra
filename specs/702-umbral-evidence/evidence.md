@@ -1,0 +1,3 @@
+# Verification record
+INV-SDD-001. Spec Kit CLI 1.4.9.dev0 (be0c8d65), isolated Codex staging, Bash create-new-feature, setup-plan, setup-tasks and check-prerequisites. Agent authored scoped planning and consistency analysis. Existing synthetic baseline predates this change.
+AC1–3 → T1 evals/umbral-evidence.mjs → T2 test/umbral-evidence.test.js. Node 24.22.3 local source on 3df3193 plus new evaluator/tests: node --test test/umbral.test.js test/umbral-evidence.test.js passed 13 including parent tests; npm run verify passed 200. Live node evals/umbral-evidence.mjs: reference PASS, three seeded FAIL. T3 docs/guides/umbral.md explains limits. CI and independent owner review pending. No agent performance measured.
