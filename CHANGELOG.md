@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add a standalone adapter for verifying signed SDD evidence and publishing an exact-commit check. It requires separate commissioning.
 - Keep the SDD gate non-green while required evidence is pending, and reject ambiguous or placeholder release notes.
 - Enforce `INV-SDD-001` on this repository's pull requests: resolvable trace, CI results bound to the
   commit, gate protection and changelog checks (ADR-0026). No CLI or format changes.

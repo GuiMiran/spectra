@@ -91,3 +91,31 @@ rule to pass a single change.
 
 A local or PR-owned report remains diagnostic. An unresolved required trace row makes the result
 PENDING and the trusted job non-green; no exemption can substitute for missing required CI evidence.
+
+### Commission the independent check (not active in this change)
+
+The adapter in `.github/sdd/trusted_gate.py` is separate from the existing Actions checks.
+Deploy a reviewed revision of it in a protected controller, **not** from a candidate tree.
+Keep its JSON policy in controller-owned configuration: repository, dedicated App ID, pinned verifier
+revision, Ed25519 public key, freshness limit (up to one hour), mandatory IDs and explicit exemptions.
+An external issuer must execute the protected check inventory in isolation and sign the receipt only
+after collecting results. Candidate code receives neither the signing key nor the App installation
+token. The adapter does not provide a production issuer and does not upgrade PR-owned Actions artifacts
+to independent evidence.
+
+The receipt is signed over its exact UTF-8 bytes and binds repository, PR number, base and head SHAs,
+verifier revision, SHA-256 of the policy bytes, issuance time, run ID and the per-requirement results.
+Supply it and the raw detached Ed25519 signature as read-only data. Missing inputs remain PENDING;
+invalid or failed results are FAIL. Policy-authorized EXEMPT is not a successful required check.
+The controller reads the live PR twice and posts an explicitly addressed check only in publication
+mode. Use an installation token restricted to this repository with Checks write and Pull requests read.
+Do not place keys or tokens in the repository or PR. Require the exact name
+`INV-SDD-001 independent` **from the dedicated App** and require branches to be up to date, once a
+controlled trial proves the integration. Preserve all other protections.
+
+GitHub associates required checks with commit SHAs, not a local record of PR metadata. The signed
+receipt binds the PR and base at publication, but cannot atomically lock GitHub refs. The protected
+controller must serialize its own writes, reconcile PR updates and base changes, and demonstrate
+strict up-to-date enforcement before the check becomes required. Treat repeated/superseded events and
+the separation between automation author/pusher and human reviewer as live commissioning checks.
+Do not apply the sample ruleset as proof that any of these controls are active.

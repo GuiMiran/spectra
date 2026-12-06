@@ -23,6 +23,8 @@ agent authored the packet and the consistency analysis. Independent review: pend
 | AC12 | INV-SDD-001 | T014 | `docs/guides/sdd-enforcement.md` | - | - | PENDING: role separation documented but not observed in GitHub |
 | AC13 | INV-SDD-001 | T015 | `.github/sdd/check_change.py`, `test/sdd-change.test.js` | test/sdd-change.test.js::changelog violations are rejected | spectra-validate.yml | CI |
 
+| AC14 | INV-SDD-001 | T016 | `.github/sdd/trusted_gate.py`, `test/sdd-trusted-gate.test.js` | test/sdd-trusted-gate.test.js::trusted gate evaluates only signed evidence for the current PR head<br>test/sdd-trusted-gate.test.js::trusted publisher binds one check to the current head in GitHub | spectra-validate.yml | CI |
+
 ## Audit follow-up verification
 
 Spec Kit v1.4.8 (4ffb98d9): `setup-plan.sh`, `setup-tasks.sh`, and
@@ -39,7 +41,16 @@ Local checks are not independent CI evidence or release approval.
 All need the code owner's review (AGENTS.md invariant 8):
 
 - `.github/sdd/check_change.py`, `.github/sdd/ci_evidence.py`: validators
+- `.github/sdd/trusted_gate.py`: separate App controller and signed receipt validation
 - `.github/workflows/sdd-change.yml`, `.github/workflows/sdd-gate.yml`, `.github/workflows/spectra-validate.yml`: gate and results
 - `.github/CODEOWNERS`, `.github/rulesets/main.json`: ownership and protection of `main`
 - `harness/spectra-matrix.json`, `scripts/sdd-reporter.mjs`: harness
 - `AGENTS.md`, `docs/sdd-change-policy.md`: instructions
+
+## Adapter verification
+
+Spec Kit v1.4.8 resumed change 703. Planning was committed before the test-only checkpoint.
+RED: the adapter was not yet present. GREEN: 18 targeted checks passed including signed evidence,
+non-green outcomes, and mock GitHub publication on the exact candidate revision. This test uses
+synthetic keys, records and API responses and neither installs an App nor publishes a check.
+AC09/AC10 and live rule enforcement remain pending until independently commissioned.
