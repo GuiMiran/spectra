@@ -61,3 +61,22 @@ in Codex. The repository's harness instructions were applied directly; the Claud
 Only synthetic contract tests may supply missing or inconsistent evidence. An authenticated GitHub
 publisher/independent verifier and a controlled run are prerequisites for claiming AC09/AC10 complete.
 Existing gate checks on this PR and local RED/GREEN do not prove GitHub enforcement.
+
+### Trusted gate adapter increment (AC14)
+
+Add `.github/sdd/trusted_gate.py` as a standalone controller and `test/sdd-trusted-gate.test.js`
+for bounded decision and publication checks. The controller runs from independently pinned code,
+never from a candidate checkout. It receives a trusted policy outside the PR (repository, App ID,
+Ed25519 public key, verifier revision, inventory and explicit exemption allowlist). The receipt and
+its detached signature are data only. An isolated issuer owns the signing key; the App installation
+token is scoped to the publisher. Neither credential enters the candidate runner.
+
+Only PASS maps to success. PENDING and EXEMPT map to an action-required check; FAIL maps to failure.
+A fresh official PR snapshot is read before and after evaluating evidence; if it changes, stop
+without a check write. The Check Runs API call always has an explicit head SHA and the response is
+checked for matching SHA, outcome and App. Configure a separate check name; the owner can pin that
+name to the dedicated App only after commissioning. Update `docs/guides/sdd-enforcement.md`,
+`CHANGELOG.md` and the existing evidence trace. No new dependency on the Spectra CLI.
+
+Coverage: signed known-good receipt, missing evidence, missing mandatory result, authorized exemption,
+known failure and invalid metadata; mocked stale/correct API contexts with no live external writes.

@@ -30,3 +30,5 @@ depend on GitHub permissions and stay pending until demonstrated.
 
 Follow-up consistency: AC09–AC13 each have one task and an acceptance row in the plan. T011 and T012
 depend on an independent trust root; the other local controls do not. Existing requirements remain in force.
+
+- [ ] T016 Add deterministic RED/GREEN coverage and the signed receipt / exact-head App check adapter in `.github/sdd/trusted_gate.py` and `test/sdd-trusted-gate.test.js`; document commissioning in `docs/guides/sdd-enforcement.md` (AC14). Keep production commissioning pending under T011/T012.

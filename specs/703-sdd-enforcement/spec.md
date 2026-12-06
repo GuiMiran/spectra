@@ -98,3 +98,9 @@ Merge, release, deployment, GUIDO level assignment and changes to the public CLI
 - **AC13**: The changelog MUST have unambiguous required sections, reject placeholder release notes, and preserve strict-path migration, internal exemption, and release rules.
 
 No merge, new PR, protection change or self-approval is part of this follow-up.
+
+## Trusted gate adapter increment
+
+- **AC14**: A controller outside PR execution MUST compare a signed receipt to a fresh GitHub PR snapshot and a protected policy, and publish an App-owned check on that exact head. Repository, PR, base, head, verifier revision and policy digest MUST match. Missing evidence is PENDING, invalid evidence is FAIL, and an entirely inapplicable inventory is EXEMPT but never green for the required check. Wrong, stale or closed PR context MUST cause no write. A policy-approved individual exemption requires its exact reason and cannot replace a mandatory check.
+
+This increment implements and tests an adapter; it does not install a GitHub App or provision an independent signer/runner. It does not activate or alter live settings or repurpose the existing Actions checks.
