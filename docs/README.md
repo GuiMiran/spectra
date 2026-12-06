@@ -12,6 +12,7 @@ and change rules are in [`../AGENTS.md`](../AGENTS.md).
 
 ## Guides
 
+- [INV-SDD-001 enforcement](guides/sdd-enforcement.md) — prepare a change, protect `main`, and the limits of the checks.
 - [Adoption protocol 1.0.0](guides/adoption-protocol.md) — scope, provenance, agent routes, trace and evidence; separate from GUIDO assessment.
 - [Greenfield adoption](guides/adoption-greenfield.md) — reviewed intent to domain layers and a first acceptance slice.
 - [Brownfield adoption](guides/adoption-brownfield.md) — existing baseline to observed rules, unknowns and a bounded change plan.

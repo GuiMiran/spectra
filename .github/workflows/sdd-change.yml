@@ -1,5 +1,9 @@
 name: SDD change
-on: pull_request
+on:
+  pull_request:
+    branches: [main]
+    # edited: a pull request retargeted to main must be checked again.
+    types: [opened, synchronize, reopened, edited]
 permissions:
   contents: read
 jobs:
@@ -12,16 +16,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify planning history and evidence
+      - name: Verify planning history, trace and changelog
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -eu
-          file=.github/sdd/check_change.py
-          if git cat-file -e "$BASE:$file"; then
-            git show "$BASE:$file" > "$RUNNER_TEMP/check.py"
-          else
-            git show "$HEAD_SHA:$file" > "$RUNNER_TEMP/check.py"
-          fi
+          git show "$BASE:.github/sdd/check_change.py" > "$RUNNER_TEMP/check.py"
           python3 -I "$RUNNER_TEMP/check.py" "$BASE" "$HEAD_SHA"

@@ -117,6 +117,18 @@ test('planning history violations are rejected', async (t) => {
     await t.test(`missing ${name}`, (s) => rejects(build(s, { plan: { [`${F}${name}.md`]: null } }), new RegExp(`missing regular .*${name}`)));
     await t.test(`empty ${name}`, (s) => rejects(build(s, { plan: { [`${F}${name}.md`]: '# Title\n' } }), /empty|declares no/));
   }
+  await t.test('no commits', (s) => {
+    const r = repo(s);
+    rejects(r, /no change/, r.base);
+  });
+  await t.test('code mixed into the planning commit', (s) => rejects(build(s, { plan: { 'test/z.test.js': 'x\n' } }), /only change planning/));
+  await t.test('reused change folder', (s) => {
+    const r = repo(s);
+    r.base = r.commit({ [`${F}old.md`]: 'old\n' });
+    r.commit(planning());
+    rejects(r, /fresh change/, r.commit(impl()));
+  });
+  await t.test('tasks without a task ID', (s) => rejects(build(s, { plan: { [`${F}tasks.md`]: '# Tasks\n\nAdd `lib/sum.js`.\n' } }), /declares no task/));
   await t.test('symlinked evidence', (s) => rejects(build(s, { work: { [`${F}evidence.md`]: { link: 'spec.md' } } }), /missing regular/));
   await t.test('specification without requirements', (s) => rejects(build(s, { plan: { [`${F}spec.md`]: '# Spec\n\nMake it better.\n' } }), /declares no requirement/));
   await t.test('requirement without content', (s) => rejects(build(s, { plan: { [`${F}spec.md`]: '# Spec\n\n- **AC01**: Works.\n' } }), /AC01 is too short/));
@@ -138,7 +150,9 @@ test('trace violations are rejected', async (t) => {
     'self-declared result': [evidence(row({ res: 'PASS' })), /result must be CI/],
     'unknown evidence source': [evidence(row({ ev: 'my laptop' })), /evidence must be/],
     'pending without a reason': [evidence(row() + row({ impl: '-', test: '-', ev: '-', res: 'PENDING' })), /result must be CI/],
-    'everything pending': [evidence(row({ impl: '-', test: '-', ev: '-', res: 'PENDING: the owner must act on this' })), /nothing is verified|not traced/],
+    'everything pending': [evidence(row({ impl: '-', test: '-', ev: '-', res: 'PENDING: the owner must act on this' })), /nothing is verified/],
+    'everything pending although traced': [evidence(row({ res: 'PENDING: the owner must act on this' })), /nothing is verified/],
+    'verified row without implementation': [evidence(row() + row({ impl: '-' })), /names no implementation/],
   };
   for (const [name, [body, reason]] of Object.entries(cases)) {
     await t.test(name, (s) => rejects(build(s, { work: { [`${F}evidence.md`]: body } }), reason));
@@ -202,6 +216,7 @@ test('gate tampering is rejected', async (t) => {
   await t.test('retarget trigger removed', (s) => rejects(build(s, edit(swap(SDD, ', edited', ''))), /sdd-change/));
   await t.test('test run removed from CI', (s) => rejects(build(s, edit(swap(VALIDATE, 'run: npm run verify', 'run: true'))), /spectra-validate/));
   await t.test('another workflow impersonating the check', (s) => rejects(build(s, edit({ '.github/workflows/fake.yml': 'jobs:\n  x:\n    name: INV-SDD-001\n' })), /fake\.yml/));
+  await t.test('code owner pattern deleted', (s) => rejects(build(s, edit(swap('.github/CODEOWNERS', '/harness/ @GuiMiran\n', ''))), /CODEOWNERS must cover/));
   await t.test('code owner removed', (s) => rejects(build(s, edit(swap('.github/CODEOWNERS', '/.github/ @GuiMiran', '/.github/'))), /CODEOWNERS/));
 });
 
@@ -231,6 +246,7 @@ test('CI evidence is bound to the commit, run and results', async (t) => {
     'missing artifact': [(d) => { d.evidence = undefined; }, /missing evidence\.json/],
     'malformed artifact': [(d) => { d.evidence = '{'; }, /malformed evidence\.json/],
     'wrong shape': [(d) => { d.evidence = []; }, /malformed|schema/],
+    'unknown schema': [(d) => { d.evidence.schemaVersion = 2; }, /schema/],
     'no run': [(d) => { d.run = undefined; }, /missing run\.json/],
     'run of another commit': [(d) => { d.run.head_sha = other; }, /another commit/],
     'artifact reused from another commit': [(d) => { d.evidence.headSha = other; }, /another commit/],
