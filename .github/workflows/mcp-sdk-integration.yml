@@ -1,0 +1,27 @@
+name: MCP SDK client
+# Change 706 · runs the official MCP SDK client (lockfile-pinned, out of tree)
+# against the read-only server (ADR-0026). Read-only; no secrets; no publishing.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  sdk-client:
+    name: Independent MCP SDK client
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install locked SDK outside the checkout
+        run: |
+          set -eu
+          node --version
+          mkdir -p "$RUNNER_TEMP/mcp-sdk"
+          cp integration/mcp-sdk/package.json integration/mcp-sdk/package-lock.json "$RUNNER_TEMP/mcp-sdk/"
+          npm ci --prefix "$RUNNER_TEMP/mcp-sdk" --ignore-scripts --no-audit --no-fund
+      - name: Run independent client against the read-only server
+        run: node integration/mcp-sdk-client.mjs --sdk-dir "$RUNNER_TEMP/mcp-sdk"
