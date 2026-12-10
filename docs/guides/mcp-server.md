@@ -2,7 +2,7 @@
 
 `spectra mcp --root <dir>` starts an opt-in, local MCP server over stdio for one
 project. It lets an MCP-capable agent query specifications, bidirectional trace,
-gaps and recorded evidence. Decision record: [ADR-0026](../architecture/decisions/0026-read-only-mcp-server.md).
+gaps and recorded evidence. Decision record: [ADR-0027](../architecture/decisions/0027-read-only-mcp-server.md).
 Change packet: `specs/704-mcp-readonly/`.
 
 > Status: available only from a source checkout of this repository after the

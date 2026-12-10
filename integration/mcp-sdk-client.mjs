@@ -2,7 +2,7 @@
 //
 // Uses the official @modelcontextprotocol/sdk client (not written for this
 // repository) installed OUT OF TREE; SPECTRA keeps no runtime or committed
-// dependency on it (ADR-0026). Run from the repository root:
+// dependency on it (ADR-0027). Run from the repository root:
 //
 //   npm install --prefix /tmp/mcp-sdk --ignore-scripts @modelcontextprotocol/sdk@1.32.2
 //   node integration/mcp-sdk-client.mjs --sdk-dir /tmp/mcp-sdk

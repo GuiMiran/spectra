@@ -1,6 +1,6 @@
-# ADR-0026 — Read-only local MCP server
+# ADR-0027 — Read-only local MCP server
 
-Status: proposed for maintainer review. Date: 2026-12-10. Change: `specs/704-mcp-readonly`. Issues: #65, #64.
+Status: proposed for maintainer review. Date: 2026-12-10. Renumbered from 0026, which ADR-0026 (INV-SDD-001 enforcement, PR #63) holds. Change: `specs/704-mcp-readonly`. Issues: #65, #64.
 
 ## Context
 

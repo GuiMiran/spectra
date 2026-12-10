@@ -4,7 +4,7 @@
 
 - Experimental, opt-in `spectra mcp --root <dir>`: a local stdio MCP server with
   seven read-only tools for specs, invariants, forward/reverse trace, gaps and
-  recorded evidence (ADR-0026). No writes, commands, network or environment
+  recorded evidence (ADR-0027). No writes, commands, network or environment
   access; evidence responses never report an assurance PASS. Not released.
 - `spectra trace` and `spectra verify` now delegate to `lib/trace/compute.js`,
   `lib/trace/render.js` and `lib/verification/report.js`; output and

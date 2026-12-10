@@ -60,7 +60,7 @@ nunca certifica comportamiento. Solo está disponible desde una copia del
 código fuente hasta que un mantenedor apruebe una release; no configures
 `@spectra/mcp-server`, que no forma parte de SPECTRA. Ver
 [servidor MCP de solo lectura](mcp-server.md) y
-[ADR-0026](../architecture/decisions/0026-read-only-mcp-server.md).
+[ADR-0027](../architecture/decisions/0027-read-only-mcp-server.md).
 
 ### 4. En Instrucciones Globales de Copilot
 

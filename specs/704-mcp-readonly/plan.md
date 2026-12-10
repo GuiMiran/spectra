@@ -35,7 +35,7 @@ Project constitution is `AGENTS.md` + INV-SDD-001 (no `.specify/memory/constitut
 - Inv. 1 (CLI and `.spectra/` formats): PASS by design — `spectra mcp` is additive; characterization test proves trace/verify parity.
 - Inv. 2 (thin `bin/`): PASS — logic moves into `lib/`; `bin/` gains only argument parsing for `mcp`.
 - Inv. 3 (evolution must not enable MCP): PASS — the evolution loop is untouched; the MCP adapter is a separately reviewed, read-only boundary documented in ADR-0026.
-- Inv. 4 (ADR): ADR-0026 required (transport, protocol versions, SDK decision, ownership, containment, limits, trust model, evidence semantics).
+- Inv. 4 (ADR): ADR-0027 (renumbered from 0026, see FR-013) required (transport, protocol versions, SDK decision, ownership, containment, limits, trust model, evidence semantics).
 - Inv. 5 (navigation): AGENTS.md task row, `docs/README.md`, `docs/architecture/README.md`, agent-visibility guide, harness matrix updated in the same change.
 - Inv. 6 (declarations ≠ evidence): `assurance` never PASS; independent execution always NOT_PERFORMED.
 - Inv. 7 (conflicts): no conflict found between issue #65 and verified code; the agent-visibility statement "no MCP server" is updated rather than contradicted.
@@ -86,7 +86,7 @@ test/mcp.server.test.js             # protocol, tools, CLI agreement
 test/mcp.negative.test.js           # containment, limits, read-only, static denial
 test/fixtures/mcp-project/          # fixture project
 integration/mcp-sdk-client.mjs      # official SDK client run
-docs/architecture/decisions/0026-read-only-mcp-server.md
+docs/architecture/decisions/0027-read-only-mcp-server.md
 docs/guides/mcp-server.md
 ```
 

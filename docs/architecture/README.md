@@ -1,7 +1,7 @@
 # Architecture
 
 Architecture documents define durable implementation boundaries and decisions.
-See [ADR-0026](decisions/0026-read-only-mcp-server.md) for the opt-in, read-only local MCP server and its trust boundary.
+See [ADR-0027](decisions/0027-read-only-mcp-server.md) for the opt-in, read-only local MCP server and its trust boundary.
 See [ADR-0026](decisions/0026-sdd-enforcement.md) for base-side enforcement of INV-SDD-001.
 See [ADR-0025](decisions/0025-staged-npm-releases.md) for staged npm publishing and immutable Git tags.
 See [ADR-0024](decisions/0024-trace-source-roots.md) for configurable, project-confined source roots in `spectra trace`.

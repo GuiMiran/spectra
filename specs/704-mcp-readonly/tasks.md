@@ -12,7 +12,7 @@
 
 - [ ] T002 [US4] Extract `lib/trace/compute.js` (pure read-only model) and `lib/trace/render.js` (Markdown) from `cmdTrace()`; `bin/spectra.js` keeps prints, exit codes and the single write; T001 stays GREEN (FR-007)
 - [ ] T003 [P] [US4] Extract `lib/verification/report.js` (`buildVerifyReport`) from `cmdVerify()`; T001 stays GREEN (FR-008)
-- [ ] T004 Write ADR-0026 `docs/architecture/decisions/0026-read-only-mcp-server.md` and link it before dependent MCP code (FR-011, inv. 4)
+- [ ] T004 Write the ADR (renumbered ADR-0027 by T017, `docs/architecture/decisions/0027-read-only-mcp-server.md`) and link it before dependent MCP code (FR-011, inv. 4)
 
 ## Phase 3: User Story 1 — discovery and queries (P1) 🎯 MVP
 
