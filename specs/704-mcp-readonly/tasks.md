@@ -37,9 +37,20 @@
 - [ ] T014 Run `npm run verify`, narrow suites, SDK integration, INV-SDD-001 check (`python3 .github/sdd/check_change.py BASE HEAD`); write `evidence.md` (requirement → task → file → test → result), mark CI/review PENDING (FR-012)
 - [ ] T015 Push branch, open draft PR referencing #65 and #64; record CI run IDs bound to the exact head SHA only after they exist; no merge, no publish (FR-012)
 
+## Phase 7: Hardening (independent review findings)
+
+- [ ] T016 Reproduce F1–F6 on `66e3dd6` and record outputs before any fix (FR-013..FR-019)
+- [ ] T017 Rebase on `703-sdd-enforcement`; RED: `test/repository-navigation.test.js` duplicate-ADR check; GREEN: rename to `docs/architecture/decisions/0027-read-only-mcp-server.md` and update references (FR-013)
+- [ ] T018 RED: evidence allowlist and leakage tests in `test/mcp.negative.test.js`; GREEN: `bin/spectra.js` `--evidence`, `lib/mcp/index.js`, `lib/mcp/workspace.js`, `lib/mcp/tools.js` (FR-014, FR-015)
+- [ ] T019 RED: scan-limit tests; GREEN: `lib/trace/compute.js` optional limits and `lib/mcp/tools.js` (FR-016); characterization goldens unchanged
+- [ ] T020 RED: lifecycle tests; GREEN: `lib/mcp/protocol.js` (FR-017)
+- [ ] T021 Update `docs/guides/mcp-server.md`, ADR-0027, `harness/spectra-matrix.json`, `CHANGELOG.md`, `package.json` (FR-013..FR-017)
+- [ ] T022 Validate with #63's validator against `703-sdd-enforcement` and run `npm run verify`; rewrite `evidence.md` in #63's format; record base SHA (FR-018)
+- [ ] T023 Record Node 18/20/22 results from the change-706 matrix run on the stacked head (FR-019)
+
 ## Dependencies
 
-T001 → T002/T003 → T004 → T005–T012 → T013 → T014 → T015. T009 depends on T005–T007.
+T001 → T002/T003 → T004 → T005–T012 → T013 → T014 → T015. T009 depends on T005–T007. T016 → T017 → T018–T020 → T021 → T022 → T023.
 
 ## Consistency analysis (speckit-analyze, agent-performed)
 

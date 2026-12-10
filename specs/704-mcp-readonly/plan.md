@@ -51,6 +51,16 @@ Project constitution is `AGENTS.md` + INV-SDD-001 (no `.specify/memory/constitut
 6. **Evidence classification**: `recorded` = canonical predicate; `provenance` = MATCHED only when `expectedCommit` (40-hex) equals `run.commit`; MISMATCHED when both present and differ; else PENDING. `assurance` = FAIL if recorded FAIL or MISMATCHED, else PENDING.
 7. **SDK decision**: no runtime dependency (directory contract: `lib/` dependency-free). Official SDK used as independent client in `integration/`; CI wiring PENDING (workflow change, invariant 8).
 
+## Hardening design (FR-013..FR-019)
+
+- **Governance (FR-013, FR-018)**: rebase on `703-sdd-enforcement` (`0356e26`); rename `docs/architecture/decisions/0026-read-only-mcp-server.md` to `docs/architecture/decisions/0027-read-only-mcp-server.md` and update references; add `test/repository-navigation.test.js` check for unique ADR numbers; rewrite `evidence.md` in #63's seven-column trace format with `## Governance changes` (`harness/spectra-matrix.json`, `package.json`).
+- **Evidence allowlist (FR-014)**: `bin/spectra.js` passes `cliOptionValues('--evidence')` to `lib/mcp/index.js`; `lib/mcp/workspace.js` validates each entry at startup (relative, inside root) and exposes `authorizeEvidence(path)`; `lib/mcp/tools.js` rejects unlisted paths before any read.
+- **Sanitization (FR-015)**: `lib/mcp/tools.js` maps `errors[]` to `{ code, path, message: FIXED[code] }`; `recordedCommit` matches `^[0-9a-f]{7,40}$` or is `null` with reason `INVALID_RECORDED_COMMIT`; result `id` must match the ID pattern, `status` must be one of the known statuses, and `test` is truncated to 200 characters.
+- **Scan limits (FR-016)**: `lib/trace/compute.js` `scanSources(specs, { projectRoot, sourceRoots, limits })` with optional `limits = { maxEntries, maxFiles, maxFileBytes, maxTotalBytes, deadlineMs, now }`, throwing `ScanLimitError`; without `limits` the CLI path is unchanged. The MCP adapter passes 20 000 entries, 5 000 files, 1 MiB per file, 16 MiB total and 5 000 ms.
+- **Lifecycle (FR-017)**: `lib/mcp/protocol.js` state `new → initializing → ready`.
+- **Node (FR-019)**: no Node > 18 APIs in `lib/`; CI matrix in change 706; local runs are Node 22 only (nodejs.org is not reachable from the agent workspace).
+- `lib/verification/index.js` re-exports `buildVerifyReport` (already part of this change).
+
 ## Project Structure
 
 ### Documentation (this feature)

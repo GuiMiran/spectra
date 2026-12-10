@@ -94,6 +94,18 @@ Existing users run `spectra trace` and `spectra verify` and observe identical ou
 - **FR-011** (MCP-AC-06): Documentation of installation, configuration and capability boundaries without claiming a released version; ADR records SDK/protocol/Node decisions.
 - **FR-012** (MCP-AC-06): Independent client integration, positive and negative tests, `npm run verify` and INV-SDD-001 check run against the exact PR head; results recorded in `evidence.md`; anything not executed stays PENDING.
 
+### Hardening requirements (independent review, 2026-12-10)
+
+Each finding was reproduced on head `66e3dd6` before planning (record: `evidence.md`).
+
+- **FR-013** (P0, governance): The change is rebuilt on PR #63 (change 703) and passes its INV-SDD-001 validator; the MCP decision is renumbered ADR-0027 because #63 owns ADR-0026, and a test rejects duplicate ADR numbers.
+- **FR-014** (P0, evidence access): Evidence tools read only files the operator authorizes at startup with repeatable `--evidence <relative path>` (default `.spectra/evidence.json`); any other `path` argument is rejected before the file is opened.
+- **FR-015** (P0, no content leakage): MCP evidence and verification output never echoes file bytes: parser and validation messages are replaced by fixed text per error code, `run.commit` is returned only when it is 7–40 lowercase hex, and returned result strings are format-checked and length-bounded.
+- **FR-016** (P1, bounded scanning): MCP trace tools scan sources with limits on directory entries visited, source files, bytes per file, total bytes and elapsed time, and fail with an explicit limit error; `spectra trace` keeps its unbounded behaviour and byte-identical goldens.
+- **FR-017** (P1, lifecycle): Only `initialize` and `ping` are accepted before a successful `initialize`; `notifications/initialized` is honoured only after it; tools require both; a second `initialize` is rejected.
+- **FR-018** (P1, stacked revalidation): Each PR is validated with #63's validator against its final target base (`main` plus its predecessors), and its evidence names that base SHA.
+- **FR-019** (P2, Node compatibility): Runtime modules use only APIs available in Node 18; `npm run verify` runs on Node 18, 20 and 22 in CI (matrix delivered by change 706) and the observed results are recorded.
+
 ### Key Entities
 
 - **Trace model**: definitions (id, type, description, layer, priority), artifact links, acceptance links, orphans, severities, metrics, iteration comparison with the previous persisted trace.
