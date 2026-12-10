@@ -13,6 +13,9 @@
 - `spectra trace` and `spectra verify` now delegate to `lib/trace/compute.js`,
   `lib/trace/render.js` and `lib/verification/report.js`; output and
   `.spectra/12-trace.md` persistence are unchanged (characterization tests).
+- CI runs the official MCP SDK client (lockfile-pinned under `integration/mcp-sdk/`,
+  installed with `npm ci --ignore-scripts` outside the checkout) against the
+  read-only server. The published package still has no dependencies.
 - Add a standalone adapter for verifying signed SDD evidence and publishing an exact-commit check. It requires separate commissioning.
 - Keep the SDD gate non-green while required evidence is pending, and reject ambiguous or placeholder release notes.
 - Enforce `INV-SDD-001` on this repository's pull requests: resolvable trace, CI results bound to the
