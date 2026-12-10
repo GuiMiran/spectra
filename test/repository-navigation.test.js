@@ -51,7 +51,7 @@ test('architecture decision records have unique numbers', () => {
   }
 test('AGENTS.md routes MCP server changes to existing owners and evidence', () => {
   const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
-  const row = agents.split('\n').find(line => line.startsWith('|') && line.includes('0026-read-only-mcp-server.md'));
+  const row = agents.split('\n').find(line => line.startsWith('|') && line.includes('0027-read-only-mcp-server.md'));
   assert.ok(row, 'AGENTS.md must contain a task row for the read-only MCP server');
   for (const required of ['lib/mcp/', 'docs/guides/mcp-server.md', 'npm run verify']) {
     assert.ok(row.includes(required), `MCP row must mention ${required}`);
