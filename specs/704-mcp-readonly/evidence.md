@@ -2,10 +2,7 @@
 
 INV-SDD-001 as enforced by PR #63 (change 703). Issue #65, parent #64.
 
-Stack and base:
-
-- Rebuilt on `703-sdd-enforcement` at `0356e268f1e04fbb4c26b405114eb4a93b39e041` (PR #63, open); `main` is `740ddfa775c168cab18af1865b3862175ad3b352`.
-- This change must not merge before #63. Its final target base is `main` with #63 merged.
+Base: `main` at `7cba90a0b26ebdee3e992a6a929b41cfec2df25f`. That is the merge commit of PR #63 (change 703), with parents `740ddfa` and `5f5a9bb`. This change was rebased onto it on 2026-12-10. Earlier SHAs quoted below come from before the rebase; the change content is unchanged.
 
 **Reviewer status: PENDING.** No independent or code-owner review has happened, and none is claimed. The author is an agent working on behalf of the maintainer.
 
@@ -119,3 +116,14 @@ The inventory test had been silently weakened by the lifecycle fix: its calls we
 - A single directory listing is read before its entries are counted.
 - Containment is checked before each read; a concurrent local change between check and read by the same user is out of scope.
 - Signed independent receipts (`INV-SDD-001 independent`) are not commissioned (#63). Nothing here is independent assurance.
+
+## Integration on main (2026-12-10)
+
+- #63 merged at 14:46:08 UTC as a merge commit (`7cba90a`). The merge was done by `cyber-dogui`, who also approved it.
+- The `INV-SDD-001 main` ruleset (29202741) was created at 14:56:55 UTC. #63 therefore merged before any ruleset applied.
+- Rebased the 18 commits of this change from `0356e26` onto `7cba90a` with no conflicts. Locally:
+  - #63's validator from `main` passed for `specs/704-mcp-readonly/` (the actual change, not an inherited one);
+  - `npm run verify` passed, 380/380.
+- **Blocker: live ruleset deviation.** At 15:11:09 UTC the live ruleset gained 7 bypass actors with `always` mode. The reviewed `.github/rulesets/main.json` says `bypass_actors: []`. While they remain, the required checks and reviews do not protect `main` against those Apps. This change does not use any bypass.
+- **Blocker: reviewer eligibility.** Approval needs a code owner who is not the last pusher. CODEOWNERS lists only `@GuiMiran`, and this branch is pushed as `GuiMiran`. The owner chose to add `@cyber-dogui` to CODEOWNERS in a separate governance PR.
+- The four required checks for the exact head are recorded in the PR once they complete.
