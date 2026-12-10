@@ -40,3 +40,13 @@ test('documentation indexes do not contain broken local Markdown links', () => {
     .flatMap(localMarkdownTargets)
     .forEach(target => assert.equal(fs.existsSync(target), true, `broken documentation link: ${target}`));
 });
+
+test('architecture decision records have unique numbers', () => {
+  const dir = path.join(root, 'docs', 'architecture', 'decisions');
+  const seen = {};
+  for (const file of fs.readdirSync(dir).filter(name => /^\d{4}-.+\.md$/.test(name))) {
+    const number = file.slice(0, 4);
+    assert.equal(seen[number], undefined, `ADR-${number} is used by ${seen[number]} and ${file}`);
+    seen[number] = file;
+  }
+});
