@@ -845,7 +845,7 @@ function cmdMcp() {
   const root = cliOption('--root');
   try {
     if (typeof root !== 'string') throw new Error('A workspace root is required: spectra mcp --root <dir>.');
-    require('../lib/mcp').startServer({ root });
+    require('../lib/mcp').startServer({ root, evidence: cliOptionValues('--evidence') });
   } catch (error) {
     process.stderr.write(`spectra mcp: ${error.message}\n`);
     process.exitCode = 1;
