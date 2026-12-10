@@ -1,26 +1,26 @@
 # Require code-owner review through the repository ruleset (maintainer action).
 # Ownership alone does not enforce a merge restriction.
-/.github/ @GuiMiran
-AGENTS.md @GuiMiran
-CLAUDE.md @GuiMiran
-GEMINI.md @GuiMiran
-/SPECTRA-PROMPT.md @GuiMiran
-/skills/ @GuiMiran
-/agents/ @GuiMiran
-/docs/prompts/ @GuiMiran
-/lib/verification/ @GuiMiran
-/lib/evaluation/ @GuiMiran
-/lib/evolution/prompt-evolution.js @GuiMiran
-/evals/ @GuiMiran
-/schemas/ @GuiMiran
-/docs/ecosystem/ @GuiMiran
-/lib/ecosystem/ @GuiMiran
-/docs/guides/adoption-*.md @GuiMiran
-/templates/adoption/ @GuiMiran
-/.claude/ @GuiMiran
-/harness/ @GuiMiran
-/package.json @GuiMiran
-/scripts/verify-repository.js @GuiMiran
-/scripts/sdd-reporter.mjs @GuiMiran
-/docs/sdd-change-policy.md @GuiMiran
-/specs/ @GuiMiran
+/.github/ @GuiMiran @cyber-dogui
+AGENTS.md @GuiMiran @cyber-dogui
+CLAUDE.md @GuiMiran @cyber-dogui
+GEMINI.md @GuiMiran @cyber-dogui
+/SPECTRA-PROMPT.md @GuiMiran @cyber-dogui
+/skills/ @GuiMiran @cyber-dogui
+/agents/ @GuiMiran @cyber-dogui
+/docs/prompts/ @GuiMiran @cyber-dogui
+/lib/verification/ @GuiMiran @cyber-dogui
+/lib/evaluation/ @GuiMiran @cyber-dogui
+/lib/evolution/prompt-evolution.js @GuiMiran @cyber-dogui
+/evals/ @GuiMiran @cyber-dogui
+/schemas/ @GuiMiran @cyber-dogui
+/docs/ecosystem/ @GuiMiran @cyber-dogui
+/lib/ecosystem/ @GuiMiran @cyber-dogui
+/docs/guides/adoption-*.md @GuiMiran @cyber-dogui
+/templates/adoption/ @GuiMiran @cyber-dogui
+/.claude/ @GuiMiran @cyber-dogui
+/harness/ @GuiMiran @cyber-dogui
+/package.json @GuiMiran @cyber-dogui
+/scripts/verify-repository.js @GuiMiran @cyber-dogui
+/scripts/sdd-reporter.mjs @GuiMiran @cyber-dogui
+/docs/sdd-change-policy.md @GuiMiran @cyber-dogui
+/specs/ @GuiMiran @cyber-dogui
