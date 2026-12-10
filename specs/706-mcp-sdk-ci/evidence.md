@@ -1,28 +1,49 @@
-# Verification record — 706 independent MCP SDK client in CI
+# Verification record — 706 independent MCP SDK client and Node matrix in CI
 
-INV-SDD-001. Follow-up of change 704 (PR #66); closes 704's PENDING item "SDK client in CI". Stacked on `704-mcp-readonly`; must not merge before #66. **Reviewer status: PENDING — code-owner review required for `.github/` (invariant 8).**
+INV-SDD-001 as enforced by PR #63. Follow-up of change 704 (PR #66). Stacked on the hardened 704, which is itself on #63 (`0356e268f1e04fbb4c26b405114eb4a93b39e041`). Merge order: #63, then #66, then this PR. Its final target base is `main`.
+
+**Reviewer status: PENDING.** Code-owner review is required for `.github/` (invariant 8). No independent review is claimed.
+
+## Trace
+
+| Requirement | Invariant | Task | Implementation | Test | Evidence | Result |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-001 | MCP-001 | T002 | `integration/mcp-sdk/package.json` `integration/mcp-sdk/package-lock.json` | test/mcp-sdk-ci.test.js::the SDK client manifest pins one exact SDK version with a lockfile<br>test/mcp-sdk-ci.test.js::the published package keeps no runtime or dev dependencies | spectra-validate.yml | CI |
+| FR-002 | MCP-001 | T003 | `.github/workflows/mcp-sdk-integration.yml` | test/mcp-sdk-ci.test.js::the SDK workflow is read-only, pinned and installs from the lockfile without scripts | spectra-validate.yml | CI |
+| FR-003 | MCP-001 | T001 | `.github/workflows/mcp-sdk-integration.yml` | test/mcp-sdk-ci.test.js::the SDK workflow is read-only, pinned and installs from the lockfile without scripts | spectra-validate.yml | CI |
+| FR-004 | MCP-001 | T004 | `harness/spectra-matrix.json` | test/repository-navigation.test.js::documentation indexes do not contain broken local Markdown links | spectra-validate.yml | CI |
+| FR-005 | MCP-001 | T007 | `.github/workflows/mcp-sdk-integration.yml` | test/mcp-sdk-ci.test.js::Node compatibility runs npm run verify on Node 18, 20 and 22<br>test/mcp-sdk-ci.test.js::the SDK client runs on Node 20 and 22 with pinned setup-node | spectra-validate.yml | CI |
+| FR-005 | MCP-001 | T008 | - | - | - | PENDING: matrix results come from mcp-sdk-integration.yml, recorded in the PR per head SHA |
+| FR-006 | INV-SDD-001 | T008 | - | - | - | PENDING: CI against main needs #63 and #66 merged and this PR retargeted |
+| FR-007 | INV-SDD-001 | T007 | `.github/CODEOWNERS` | test/mcp-sdk-ci.test.js::CODEOWNERS covers the MCP boundary and the shared trace engine | spectra-validate.yml | CI |
+
+FR-005 has two rows. The first is the guard: the workflow keeps the matrix, and `spectra-validate.yml` checks that. The second is the outcome of the matrix itself, which runs in this change's own workflow. The gate does not read that workflow, so its results are recorded in the PR.
+
+## Governance changes
+
+- `.github/workflows/mcp-sdk-integration.yml`: new read-only workflow.
+  - Jobs `Node compatibility (18|20|22)` and `Independent MCP SDK client (20|22)`.
+  - Actions pinned by SHA; no secrets.
+  - Lockfile install with `npm ci --ignore-scripts`.
+- `.github/CODEOWNERS`: adds `/lib/mcp/` and `/lib/trace/`. Only adds; nothing is removed.
+- `harness/spectra-matrix.json`: the `MCP-001` evidence and verify entries now name the workflow and the lockfile.
+
+No existing workflow, validator, hook or `.claude/` file changes.
+
+## RED / GREEN
+
+- `1658fa8` RED, 2 of 3 guard tests failing, before the manifest and workflow existed. GREEN came with `4c71e01` and `f85b6de`.
+- `cfe8313` RED, 3 failing: Node matrix, SDK matrix and pin, CODEOWNERS. GREEN came with `f04b341`.
+
+Hand-applied mutants, each caught and then reverted:
+
+- earlier: `contents: write`, unpinned checkout, `npm install`, `persist-credentials: true`, `pull_request_target`;
+- now: Node 18 dropped, setup-node unpinned, `npm run verify` replaced by `npm test`, `/lib/mcp/` ownership removed, a required check name reused.
+
+## Finding F6
+
+Before this change, CI had run this code only on Node 20 (verify) and Node 22 (SDK client); Node 18 never ran, although `engines` is `>=18.0.0`. The agent workspace cannot reach nodejs.org, so Node 18 and 20 results exist only from CI. Node 18 has been end-of-life since April 2025. The matrix measures the declared range; it is not a support decision.
 
 ## Spec Kit
 
-`specify-cli` 1.5.1.dev0, same isolated staging clone as 704. Ran `create-new-feature.sh --json --allow-existing-branch --number 706 --short-name mcp-sdk-ci` and `setup-plan.sh --json`. `check-prerequisites.sh --json --require-tasks --include-tasks` (with `SPECIFY_FEATURE_DIRECTORY`) exited 0. The agent wrote spec, plan and tasks. Planning commit `921bb00` contains only planning Markdown.
-
-## Requirement → task → file → test → result (local, Node v22.23.5)
-
-| Req | Task | File | Evidence | Result |
-| --- | --- | --- | --- | --- |
-| FR-003 | T001 | `test/mcp-sdk-ci.test.js` | guard tests | RED 2/3 before the manifest and workflow existed (commit `test(706)`); GREEN 3/3 after |
-| FR-001 | T002 | `integration/mcp-sdk/package.json`, `package-lock.json` | lockfile v3, 96 entries, every package has a sha512 integrity and an npm-registry URL; generated with `npm install --package-lock-only --ignore-scripts` | pass |
-| FR-002 | T003 | `.github/workflows/mcp-sdk-integration.yml` | local dry run of the workflow steps with a temporary `RUNNER_TEMP`: `npm ci --ignore-scripts`, then the client → `"result": "PASS"`, SDK 1.32.2 | pass |
-| FR-002 guard | T001 | — | hand-applied mutants: `contents: write`, unpinned `checkout@v4`, `npm install` without lockfile/scripts flag, `persist-credentials: true`, `pull_request_target` | 5/5 caught |
-| FR-004 | T004 | guide, harness `MCP-001`, CHANGELOG | `npm run verify` | 229/229 pass |
-
-## PENDING
-
-- The new `MCP SDK client` job on the exact PR head: run ID recorded in the PR once it exists.
-- The `Spectra Validator` workflow only triggers for PRs targeting `main`, so it will not run on this stacked PR. It will run once the PR is retargeted to `main` after #66.
-- Node 18 is not covered; the job uses the runner's preinstalled Node, whose version is printed in the log.
-- Code-owner review; merge order after #66. No merge, release or publish.
-
-## Residual risk
-
-The npm registry remains trusted for the locked tarballs. Integrity hashes detect tampering after locking, not a malicious 1.32.2 publish that already existed when the lock was made.
+`specify-cli` 1.5.1.dev0, same isolated staging clone. `check-prerequisites --require-tasks --include-tasks` passed before the planning commit `690fb0f` and before the amendment `92e9694`.
