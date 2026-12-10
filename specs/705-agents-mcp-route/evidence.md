@@ -1,20 +1,41 @@
 # Verification record — 705 AGENTS.md route for the MCP server
 
-INV-SDD-001. Follow-up of change 704 (PR #66), governance gap recorded in `specs/704-mcp-readonly/evidence.md`. Stacked on `704-mcp-readonly`; must not merge before #66. **Reviewer status: PENDING — needs code-owner review (`AGENTS.md @GuiMiran`, invariant 8).**
+INV-SDD-001 as enforced by PR #63. Follow-up of change 704 (PR #66), which resolves the navigation gap 704 recorded. Stacked on the hardened 704, which is itself on #63 (`0356e268f1e04fbb4c26b405114eb4a93b39e041`). Merge order: #63, then #66, then this PR. Its final target base is `main`.
+
+**Reviewer status: PENDING.** Code-owner review is required (`AGENTS.md @GuiMiran`, invariant 8). No independent review is claimed.
+
+## Trace
+
+| Requirement | Invariant | Task | Implementation | Test | Evidence | Result |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-001 | INV-SDD-001 | T002 | `AGENTS.md` | test/repository-navigation.test.js::AGENTS.md routes MCP server changes to existing owners and evidence | spectra-validate.yml | CI |
+| FR-002 | INV-SDD-001 | T002 | `AGENTS.md` | test/repository-navigation.test.js::AGENTS.md routes MCP server changes to existing owners and evidence | spectra-validate.yml | CI |
+| FR-003 | INV-SDD-001 | T001 | `AGENTS.md` | test/repository-navigation.test.js::AGENTS.md routes MCP server changes to existing owners and evidence<br>test/repository-navigation.test.js::agent navigation contract exposes all architectural entry points | spectra-validate.yml | CI |
+| FR-004 | INV-SDD-001 | T003 | - | - | - | PENDING: diff scope is checked by code-owner review, not by a test |
+| FR-005 | INV-SDD-001 | T004 | `AGENTS.md` | test/repository-navigation.test.js::AGENTS.md routes MCP server changes to existing owners and evidence<br>test/repository-navigation.test.js::architecture decision records have unique numbers | spectra-validate.yml | CI |
+
+The CI rows are judged by `INV-SDD-001 trusted` once this PR targets `main` after #63 and #66. Until then the `Spectra Validator` and `SDD change` workflows do not run for this stacked PR, and only the local results below exist.
+
+## Governance changes
+
+- `AGENTS.md`:
+  - one task-table row, "Change the read-only MCP server";
+  - one `lib/` directory-contract line (`lib/trace/`, `lib/mcp/`).
+
+  Both are navigation only, with no new permissions or behaviour.
+
+## RED / GREEN
+
+- Original RED, `9f50d85` before the rebase: the navigation assertion failed with "AGENTS.md must contain a task row for the read-only MCP server". The row was added in the next commit (GREEN).
+- Revalidation (FR-005): after rebasing on the hardened 704, the route named `0026-read-only-mcp-server.md`, which no longer exists.
+  - Correction to my own record: the first failure I observed after the rebase was a syntax error. My conflict resolution in `test/repository-navigation.test.js` had dropped a closing `});`; `97709cb` restores it.
+  - With the syntax fixed and the old 0026 route restored on purpose, the MCP route test fails (`not ok 4`).
+  - With the 0027 route (`bfa1cd4`), it passes 4/4.
+
+## Local verification (Node v22.23.5; diagnostic, not CI)
+
+- `npm run verify` and `python3 -I .github/sdd/check_change.py <704-hardened head> HEAD`: results recorded in the PR for the pushed heads.
 
 ## Spec Kit
 
-`specify-cli` 1.5.1.dev0, same isolated staging clone as 704. Ran `create-new-feature.sh --json --allow-existing-branch --number 705 --short-name agents-mcp-route` and `setup-plan.sh --json`. `check-prerequisites.sh --json --require-tasks --include-tasks` passed (exit 0) with `SPECIFY_FEATURE_DIRECTORY` set to the 705 directory; my first attempt checked the wrong directory (706, from `.specify/feature.json`) and is not counted. The agent wrote spec, plan and tasks. Planning commit `7f259d9` contains only planning Markdown.
-
-## Requirement → task → file → test → result (local, Node v22.23.5)
-
-| Req | Task | File | Test | Result |
-| --- | --- | --- | --- | --- |
-| FR-003 | T001 | `test/repository-navigation.test.js` | new navigation assertion | RED before the AGENTS.md edit: "AGENTS.md must contain a task row for the read-only MCP server" |
-| FR-001, FR-002 | T002 | `AGENTS.md` (+1 table row, +1 contract line) | same assertion | GREEN, 3/3 |
-| FR-004, SC-001, SC-002 | T003 | — | `npm run verify` | passed, 227/227; the AGENTS.md diff is limited to the two lines |
-
-## PENDING
-
-- CI on the exact PR head: recorded in the PR after the runs exist.
-- Code-owner review, and the merge order after #66.
+`specify-cli` 1.5.1.dev0, same isolated staging clone. `check-prerequisites --require-tasks --include-tasks` passed with `SPECIFY_FEATURE_DIRECTORY` set to this change. The planning commit contains only planning Markdown, and the revalidation amendment was committed before the fix.
