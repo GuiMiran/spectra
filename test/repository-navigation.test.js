@@ -49,6 +49,8 @@ test('architecture decision records have unique numbers', () => {
     assert.equal(seen[number], undefined, `ADR-${number} is used by ${seen[number]} and ${file}`);
     seen[number] = file;
   }
+});
+
 test('AGENTS.md routes MCP server changes to existing owners and evidence', () => {
   const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
   const row = agents.split('\n').find(line => line.startsWith('|') && line.includes('0027-read-only-mcp-server.md'));
