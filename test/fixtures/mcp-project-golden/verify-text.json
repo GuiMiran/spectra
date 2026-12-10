@@ -1,0 +1,5 @@
+{
+  "status": 1,
+  "stdout": "\n\u001b[1m\u001b[36m  SPECTRA VERIFY\u001b[0m\n\n  Evidence file    \u001b[90m.spectra/evidence.json\u001b[0m\n  Required IDs     \u001b[1m\u001b[97m3\u001b[0m (acceptance layer)\n  Passed           \u001b[1m\u001b[33m2\u001b[0m\n  Failed           \u001b[1m\u001b[31m1\u001b[0m\n  Skipped          \u001b[1m\u001b[32m0\u001b[0m\n  Missing          \u001b[1m\u001b[32m0\u001b[0m\n\n\u001b[31m  Evidence is incomplete, failed, skipped, missing, or invalid.\u001b[0m\n\u001b[90m  Note: verify validates recorded evidence; it does not execute project commands.\u001b[0m\n\n",
+  "stderr": ""
+}
