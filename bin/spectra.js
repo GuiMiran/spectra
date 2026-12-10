@@ -37,18 +37,7 @@ const LAYERS = [
   ['12', 'trace',               'SPECTRA-TRACE'],
 ];
 
-const ID_PATTERNS = {
-  US:  /\bUS-\d{3}\b/g,
-  BR:  /\bBR-\d{3}\b/g,
-  INV: /\bINV-\d{3}\b/g,
-  OP:  /\bOP-\d{3}\b/g,
-  POL: /\bPOL-\d{3}\b/g,
-  EVT: /\bEVT-\d{3}\b/g,
-  AG:  /\bAG-\d{3}\b/g,
-  SK:  /\bSK-\d{3}\b/g,
-  WF:  /\bWF-\d{3}\b/g,
-  AC:  /\bAC-\d{3}\b/g,
-};
+const { ID_PATTERNS } = require('../lib/trace/compute');
 
 // ── SPECTRA-INIT ──────────────────────────────────────────────────────────────
 function cmdInit() {
@@ -319,16 +308,6 @@ function cmdStatus() {
 }
 
 // ── SPECTRA-TRACE ─────────────────────────────────────────────────────────────
-function inferArtifactType(filePath) {
-  if (/\/hooks\//.test(filePath) || /\buse[A-Z]/.test(path.basename(filePath))) return 'hook';
-  if (/\/components\/|\.jsx$|\.tsx$/.test(filePath)) return 'component';
-  if (/\/utils\/|\/helpers\//.test(filePath)) return 'util';
-  if (/\/services\/|\/api\//.test(filePath)) return 'service';
-  if (/\/config\//.test(filePath)) return 'config';
-  if (/\.(test|spec)\.(js|ts|jsx|tsx)$/.test(filePath)) return 'test';
-  return 'function';
-}
-
 function cmdTrace() {
   const spectraDir = path.join(process.cwd(), '.spectra');
 
@@ -342,104 +321,22 @@ function cmdTrace() {
     process.exit(1);
   }
 
-  const today     = new Date().toISOString().split('T')[0];
-  const traceFile = path.join(spectraDir, '12-trace.md');
+  // Computation is read-only and shared with the MCP adapter (lib/trace/compute.js);
+  // this command alone persists the rendered layer.
+  const trace = require('../lib/trace/compute');
+  const { renderTraceMarkdown } = require('../lib/trace/render');
+  const { resolveSourceRoots } = require('../lib/trace/source-roots');
+  const projectRoot = process.cwd();
+  const today = new Date().toISOString().split('T')[0];
+  const previous = trace.readPreviousTrace(spectraDir);
+  const specs = trace.readSpecifications(spectraDir);
 
-  // ── Read previous trace for iteration history ─────────────────────────────
-  let iterNum        = 1;
-  let prevIterRows   = [];
-  let prevFwdStatus  = {}; // id → status string from previous forward matrix
-  let prevMetrics    = null;
-
-  if (fs.existsSync(traceFile)) {
-    const prev     = fs.readFileSync(traceFile, 'utf8');
-    // Only match actual Iteration Log rows (have a date as second column)
-    const iterRows = prev.match(/\| iter-\d+ \| \d{4}-\d{2}-\d{2}[^\n]*/g) || [];
-    prevIterRows   = iterRows;
-    // Use max iter number (not count) so re-runs don't skip numbers
-    iterRows.forEach(row => {
-      const m = row.match(/\| iter-(\d+)/);
-      if (m) iterNum = Math.max(iterNum, parseInt(m[1]) + 1);
-    });
-
-    // Parse previous forward matrix statuses (to detect closed/regressions)
-    (prev.match(/\| (?:US|BR|INV|OP|POL|EVT|AG|SK|WF|AC)-\d{3}[^\n]*/g) || []).forEach(row => {
-      const cols = row.split('|').map(s => s.trim()).filter(Boolean);
-      if (cols[0] && cols[4]) prevFwdStatus[cols[0]] = cols[4];
-    });
-
-    // Parse last iteration row for trend calculation
-    if (iterRows.length > 0) {
-      const cols = iterRows[iterRows.length - 1].split('|').map(s => s.trim()).filter(Boolean);
-      // | iter-N | date | specs_impl | coverage | critical_gaps | major_gaps | orphans | note |
-      if (cols.length >= 7) {
-        const m = (cols[2] || '').match(/(\d+)\/(\d+)/);
-        prevMetrics = {
-          impl:     m ? parseInt(m[1]) : null,
-          coverage: parseFloat(cols[3]) || null,
-          critical: parseInt(cols[4]) || null,
-          major:    parseInt(cols[5]) || null,
-          orphans:  parseInt(cols[6]) || null,
-        };
-      }
-    }
-  }
-
-  const iterLabel = `iter-${iterNum}`;
-
-  // ── Collect all spec IDs from layers 00-11 ───────────────────────────────
-  const specMap = {}; // id → { type, desc, layer, priority }
-
-  LAYERS.slice(0, 12).forEach(([num, slug]) => {
-    const file = path.join(spectraDir, `${num}-${slug}.md`);
-    if (!fs.existsSync(file)) return;
-    const clean = fs.readFileSync(file, 'utf8')
-      .replace(/<!--[\s\S]*?-->/g, '')    // strip HTML comments (removes example ID hints)
-      .replace(/```[\s\S]*?```/g, '')
-      .replace(/`[^`]+`/g, '');
-    Object.entries(ID_PATTERNS).forEach(([type, rx]) => {
-      (clean.match(rx) || []).forEach(id => {
-        if (!specMap[id]) {
-          const line = clean.split('\n').find(l => l.includes(id)) || '';
-          const desc = line.replace(/[|#*`]/g, '').replace(id, '').trim().slice(0, 50) || '—';
-          const prio = line.includes('MUST') ? 'MUST' : line.includes('SHOULD') ? 'SHOULD' : 'COULD';
-          specMap[id] = { type, desc, layer: `${num}-${slug}.md`, priority: prio };
-        }
-      });
-    });
-  });
-
-  const specIds = Object.keys(specMap).sort();
-  const traceableIds = specIds.filter(id => specMap[id].type !== 'AC');
-  const totalDefinitions = specIds.length;
-  const total = traceableIds.length;
-
-  // ── Build AC linkage map: spec_id → [AC-XXX] from layer 11 ──────────────
-  const acMap = {};
-  const acFile = path.join(spectraDir, '11-acceptance-criteria.md');
-  if (fs.existsSync(acFile)) {
-    const acClean = fs.readFileSync(acFile, 'utf8').replace(/```[\s\S]*?```/g, '');
-    acClean.split('\n').forEach(line => {
-      const acIds = line.match(/\bAC-\d{3}\b/g) || [];
-      if (!acIds.length) return;
-      Object.keys(ID_PATTERNS).filter(t => t !== 'AC').forEach(type => {
-        (line.match(new RegExp(`\\b${type}-\\d{3}\\b`, 'g')) || []).forEach(sid => {
-          if (!acMap[sid]) acMap[sid] = [];
-          acIds.forEach(ac => { if (!acMap[sid].includes(ac)) acMap[sid].push(ac); });
-        });
-      });
-    });
-  }
-
-  p(`  ${c(DM, 'Found')} ${bd(WH, String(totalDefinitions))} ${c(DM, 'definitions across layers 00–11')} · ${bd(WH, String(total))} ${c(DM, 'traceable specs')}`);
+  p(`  ${c(DM, 'Found')} ${bd(WH, String(specs.totalDefinitions))} ${c(DM, 'definitions across layers 00–11')} · ${bd(WH, String(specs.total))} ${c(DM, 'traceable specs')}`);
   p();
 
-  // ── Scan source files for @spectra comments ──────────────────────────────
-  const { resolveSourceRoots, resolveTraceFile } = require('../lib/trace/source-roots');
-  const realProject = fs.realpathSync(process.cwd());
   let sourceRoots;
   try {
-    sourceRoots = resolveSourceRoots({ projectRoot: process.cwd(), spectraDir, cliRoots: cliOptionValues('--src') });
+    sourceRoots = resolveSourceRoots({ projectRoot, spectraDir, cliRoots: cliOptionValues('--src') });
   } catch (error) {
     p(c(RD, `  ❌  ${error.message}`));
     p();
@@ -451,299 +348,23 @@ function cmdTrace() {
     sourceRoots.missing.forEach(root => p(c(YL, `  ⚠  Source root not found: ${root}`)));
     p();
   }
-  const excludedDirs = new Set(sourceRoots.exclude);
-  const scannedFiles = new Set();
-  const traced  = {}; // spec_id → [files]
-  const orphans = []; // { file, id, type }
-
-  function scanDir(dir) {
-    if (!fs.existsSync(dir)) return;
-    if (fs.statSync(dir).isFile()) { scanFile(dir); return; }
-    fs.readdirSync(dir, { withFileTypes: true }).forEach(item => {
-      const full = path.join(dir, item.name);
-      if (item.isDirectory()) { if (!excludedDirs.has(item.name)) scanDir(full); return; }
-      scanFile(full);
-    });
-  }
-  function scanFile(full) {
-      if (!/\.(js|ts|jsx|tsx|py|rb|go|java|cs|php)$/.test(path.basename(full))) return;
-      const real = resolveTraceFile(realProject, full);
-      if (!real) return;
-      if (scannedFiles.has(real)) return; // overlapping roots never double-count a file
-      scannedFiles.add(real);
-      const content = fs.readFileSync(real, 'utf8');
-      (content.match(/@spectra\s+([\w:-]+)/g) || []).forEach(ref => {
-        const id      = ref.replace('@spectra', '').trim().toUpperCase();
-        const relPath = path.relative(process.cwd(), full);
-        if (specMap[id]) {
-          if (!traced[id]) traced[id] = [];
-          traced[id].push(relPath);
-        } else {
-          orphans.push({ file: relPath, id, type: inferArtifactType(relPath) });
-        }
-      });
-  }
+  let scan;
   try {
-    sourceRoots.roots.forEach(root => scanDir(path.join(process.cwd(), root)));
+    scan = trace.scanSources(specs, { projectRoot, sourceRoots });
   } catch (error) {
     p(c(RD, `  ❌  ${error.message}`));
     process.exit(1);
   }
 
-  const artifactLinked = traceableIds.filter(id => traced[id]);
-  const acceptanceLinked = traceableIds.filter(id => acMap[id]?.length);
-  const evidenceReady = traceableIds.filter(id => traced[id] && acMap[id]?.length);
-  const declaredTraceCoverage = total > 0 ? Math.round((artifactLinked.length / total) * 100) : 0;
-  const coverage = total > 0 ? Math.round((evidenceReady.length / total) * 100) : 0;
-  const isEvidenceReady = id => specMap[id]?.type !== 'AC' && !!traced[id] && !!acMap[id]?.length;
-
-  // ── Severity ─────────────────────────────────────────────────────────────
-  function severity(id, spec) {
-    if (spec.type === 'AC' || isEvidenceReady(id)) return '—';
-    if (spec.type === 'INV')                             return 'CRITICAL';
-    if (spec.type === 'SK')                              return 'CRITICAL';
-    if (spec.type === 'BR' && spec.priority === 'MUST')  return 'MAJOR';
-    if (spec.type === 'US' && spec.priority === 'MUST')  return 'MAJOR';
-    if (spec.type === 'WF')                              return 'MAJOR';
-    return 'MINOR';
-  }
-
-  const criticalIds = traceableIds.filter(id => severity(id, specMap[id]) === 'CRITICAL');
-  const majorIds    = traceableIds.filter(id => severity(id, specMap[id]) === 'MAJOR');
-  const minorIds    = traceableIds.filter(id => severity(id, specMap[id]) === 'MINOR');
-
-  // ── Detect closed items and regressions ──────────────────────────────────
-  const closedItems = [];
-  const regressions = [];
-  specIds.forEach(id => {
-    const prev = prevFwdStatus[id] || '';
-    if (!prev) return;
-    if (specMap[id].type === 'AC') return;
-    const nowImpl    = isEvidenceReady(id);
-    const wasPending = prev.includes('PENDING') || prev.includes('PARTIAL');
-    const wasImpl    = prev.includes('EVIDENCE') || (prev.includes('IMPL') && !prev.includes('PARTIAL'));
-    if (wasPending && nowImpl)  closedItems.push(id);
-    if (wasImpl    && !nowImpl) regressions.push(id);
-  });
-
-  // ── Trend helper ──────────────────────────────────────────────────────────
-  function trend(curr, prev) {
-    if (prev === null || prev === undefined || isNaN(prev)) return '—';
-    const diff = curr - prev;
-    if (diff > 0) return `↑ +${diff}`;
-    if (diff < 0) return `↓ ${diff}`;
-    return '→ 0';
-  }
-  const pm = prevMetrics || {};
-
-  // ── Build markdown ────────────────────────────────────────────────────────
-  let md = '';
-
-  // [1] Coverage Dashboard
-  md += `# LAYER 12 — SPECTRA-TRACE\n`;
-  md += `## Bidirectional Agentic Traceability Matrix\n\n`;
-  md += `> **Live layer** — auto-generated by \`spectra trace\` · ${iterLabel} · ${today}\n`;
-  md += `> Forward: detects declared trace and acceptance-evidence gaps.\n`;
-  md += `> Reverse: detects code tags that do not resolve to a spec.\n`;
-  md += `> An \`@spectra\` tag is a trace claim, not proof that behaviour is correct.\n\n---\n\n`;
-  md += `## [1] Coverage Dashboard\n`;
-  md += `> Last updated: ${iterLabel} · ${today} · Agent: spectra-cli\n\n`;
-  md += `| Metric                     | Value   | Trend     |\n`;
-  md += `|----------------------------|---------|----------|\n`;
-  md += `| Total definitions          | ${totalDefinitions}        | —         |\n`;
-  md += `| Traceable specs            | ${total}        | —         |\n`;
-  md += `| Artifact-linked specs      | ${artifactLinked.length}        | —         |\n`;
-  md += `| Acceptance-linked specs    | ${acceptanceLinked.length}        | —         |\n`;
-  md += `| Evidence-ready specs       | ${evidenceReady.length}        | ${trend(evidenceReady.length, pm.impl)}    |\n`;
-  md += `| Declared trace coverage    | ${declaredTraceCoverage}%      | —         |\n`;
-  md += `| Evidence-ready coverage    | ${coverage}%      | ${trend(coverage, pm.coverage)}  |\n`;
-  md += `| Artifacts without spec     | ${orphans.length}        | ${trend(orphans.length, pm.orphans)}    |\n`;
-  md += `| CRITICAL gaps              | ${criticalIds.length}        | ${trend(criticalIds.length, pm.critical)}    |\n`;
-  md += `| MAJOR gaps                 | ${majorIds.length}        | ${trend(majorIds.length, pm.major)}    |\n`;
-  md += `| MINOR gaps                 | ${minorIds.length}        | —         |\n`;
-  md += `| Current iteration          | ${iterLabel}   | —         |\n`;
-  md += `\n---\n\n`;
-
-  // [2] Forward Matrix
-  md += `## [2] Forward Matrix — Spec → Code\n\n`;
-  md += `| spec_id | type | description | prio | status | artifacts | tests | severity | iter | notes |\n`;
-  md += `|---------|------|-------------|------|--------|-----------|-------|----------|------|-------|\n`;
-  specIds.forEach(id => {
-    const spec   = specMap[id];
-    const arts   = traced[id]   ? traced[id].join(', ')  : '—';
-    const tests  = acMap[id]    ? acMap[id].join(', ')   : '—';
-    const status = spec.type === 'AC'
-      ? '🧪 CRITERION'
-      : isEvidenceReady(id)
-        ? '✅ EVIDENCE'
-        : traced[id]
-          ? '⏳ PARTIAL'
-          : '❌ PENDING';
-    const sev    = severity(id, spec);
-    md += `| ${id} | ${spec.type} | ${spec.desc.slice(0, 40)} | ${spec.priority} | ${status} | ${arts} | ${tests} | ${sev} | ${iterLabel} | — |\n`;
-  });
-  if (total === 0) {
-    md += `| — | — | *No spec IDs found in layers 00–11* | — | — | — | — | — | — | — |\n`;
-  }
-  md += `\n**Status**: \`✅ EVIDENCE\` · \`⏳ PARTIAL\` · \`❌ PENDING\` · \`🧪 CRITERION\` · \`🚫 EXCLUDED\`  \n`;
-  md += `**Severity**: \`CRITICAL\` (INV/SK) · \`MAJOR\` (MUST BR/US/WF) · \`MINOR\` (SHOULD/COULD)\n\n---\n\n`;
-
-  // [3] Reverse Matrix
-  md += `## [3] Reverse Matrix — Code → Spec\n\n`;
-  md += `| artifact | type | description | specs | status | action | iter_detected |\n`;
-  md += `|----------|------|-------------|-------|--------|--------|---------------|\n`;
-  Object.entries(traced).forEach(([id, files]) => {
-    files.forEach(f => {
-      md += `| ${f} | ${inferArtifactType(f)} | — | ${id} | ✅ TRACED | KEEP | ${iterLabel} |\n`;
-    });
-  });
-  orphans.forEach(({ file, id, type }) => {
-    md += `| ${file} | ${type} | — | ${id} | ⚠️ ORPHAN | SPECIFY | ${iterLabel} |\n`;
-  });
-  if (Object.keys(traced).length === 0 && orphans.length === 0) {
-    md += `| — | — | — | — | *No @spectra comments found in source files* | — | — |\n`;
-    md += `\n> **Tip**: Add \`// @spectra BR-001\` comments to source files to enable reverse tracing.\n`;
-  }
-  md += `\n**Status**: \`✅ TRACED\` · \`⚠️ ORPHAN\` · \`🔍 REVIEW\`  \n`;
-  md += `**Action**: \`KEEP\` · \`SPECIFY\` · \`DELETE\` · \`REFACTOR\`\n\n---\n\n`;
-
-  // [4] Gap Report
-  md += `## [4] Gap Report — ${iterLabel} · ${today}\n\n`;
-  if (criticalIds.length > 0) {
-    md += `### 🔴 CRITICAL Gaps (block domain completeness)\n\n`;
-    criticalIds.forEach((id, i) => {
-      const spec = specMap[id];
-      const n    = String(i + 1).padStart(3, '0');
-      md += `GAP-C${n} · ${id} lacks complete evidence\n`;
-      md += `  Spec: "${spec.desc}"\n`;
-      md += `  Artifact link: ${traced[id] ? 'present' : 'missing'}\n`;
-      md += `  Acceptance link: ${acMap[id]?.length ? acMap[id].join(', ') : 'missing'}\n`;
-      md += `  Required action: add the missing link and verify behaviour independently\n`;
-      md += `  Impact: ${spec.type === 'INV' ? 'invariant violation risk' : 'blocking skill missing'}\n\n`;
-    });
-  }
-  if (majorIds.length > 0) {
-    md += `### 🟠 MAJOR Gaps (incomplete business functionality)\n\n`;
-    majorIds.forEach((id, i) => {
-      const spec = specMap[id];
-      const n    = String(i + 1).padStart(3, '0');
-      md += `GAP-M${n} · ${id} lacks complete evidence\n`;
-      md += `  Spec: "${spec.desc}"\n`;
-      md += `  Artifact link: ${traced[id] ? 'present' : 'missing'}\n`;
-      md += `  Acceptance link: ${acMap[id]?.length ? acMap[id].join(', ') : 'missing'}\n`;
-      md += `  Required action: add the missing link and verify behaviour independently\n\n`;
-    });
-  }
-  if (minorIds.length > 0) {
-    md += `### 🟡 MINOR Gaps (improvements and edge cases)\n\n`;
-    minorIds.forEach((id, i) => {
-      const spec = specMap[id];
-      const n    = String(i + 1).padStart(3, '0');
-      md += `GAP-m${n} · ${id} lacks complete evidence\n`;
-      md += `  Spec: "${spec.desc}"\n`;
-      md += `  Priority: ${spec.priority}\n\n`;
-    });
-  }
-  if (criticalIds.length === 0 && majorIds.length === 0 && minorIds.length === 0) {
-    md += `> ✅ No declared evidence gaps detected. All traceable specs have artifact and acceptance links.\n\n`;
-  }
-  if (orphans.length > 0) {
-    md += `### ⚠️ Orphan Artifacts (code without spec)\n\n`;
-    orphans.forEach(({ file, id }, i) => {
-      const n = String(i + 1).padStart(3, '0');
-      md += `ORPHAN-${n} · ${file}\n`;
-      md += `  Detected: ${iterLabel}. Referenced spec ID "${id}" not found in any layer.\n`;
-      md += `  Decision required: create the missing spec, or remove the @spectra tag?\n\n`;
-    });
-  }
-  if (closedItems.length > 0) {
-    md += `### ✅ Closed in this iteration\n\n`;
-    closedItems.forEach((id, i) => {
-      const spec = specMap[id];
-      const n    = String(i + 1).padStart(3, '0');
-      const prev = prevFwdStatus[id] || 'PENDING';
-      md += `CLOSED-${n} · ${id} — ${spec.desc} (was ${prev} in iter-${iterNum - 1})\n`;
-    });
-    md += '\n';
-  }
-  if (regressions.length > 0) {
-    md += `### ⚠️ Regressions (previously evidence-ready, now incomplete)\n\n`;
-    regressions.forEach(id => {
-      md += `- **${id}**: was evidence-ready in iter-${iterNum - 1}, now incomplete — investigate\n`;
-    });
-    md += '\n';
-  }
-  md += `---\n\n`;
-
-  // [5] Iteration Log
-  const regNote = regressions.length > 0
-    ? `Regression: ${regressions.slice(0, 2).join(', ')}`
-    : `${iterLabel} scan`;
-  const newRow  = `| ${iterLabel} | ${today} | ${evidenceReady.length}/${total} | ${coverage}% | ${criticalIds.length} | ${majorIds.length} | ${orphans.length} | ${regNote} |`;
-  const logBody = prevIterRows.length > 0
-    ? prevIterRows.join('\n') + '\n' + newRow
-    : newRow;
-
-  md += `## [5] Iteration Log\n\n`;
-  md += `| iter   | date       | specs_ready | evidence_coverage | critical_gaps | major_gaps | orphans | note |\n`;
-  md += `|--------|------------|------------|----------|---------------|------------|---------|------|\n`;
-  md += logBody + '\n';
-  if (regressions.length > 0) {
-    md += `\n> ⚠️ **Regression**: evidence became incomplete for ${regressions.join(', ')}.\n`;
-  }
-  md += `\n---\n\n`;
-
-  // [6] Agent Protocol
-  md += `## [6] Agent Protocol — How to update SPECTRA-TRACE\n\n`;
-  md += `\`\`\`\n`;
-  md += `UPDATE PROTOCOL — SPECTRA-TRACE\n`;
-  md += `Execute at the end of every iteration, before closing the session.\n\n`;
-  md += `STEP 1 — SCAN SPECS\n`;
-  md += `  For each spec in layers 03 to 11:\n`;
-  md += `    - Search for its ID in the source code\n`;
-  md += `    - Determine status: IMPL / PARTIAL / PENDING\n`;
-  md += `    - Identify artifacts that implement it\n`;
-  md += `    - Link acceptance criteria that validate it\n\n`;
-  md += `STEP 2 — SCAN CODE\n`;
-  md += `  For each significant artifact (functions, components, hooks, utils):\n`;
-  md += `    - Find which spec_id justifies it\n`;
-  md += `    - If no spec_id: mark as ORPHAN\n`;
-  md += `    - Classify action: SPECIFY / DELETE / REFACTOR\n\n`;
-  md += `STEP 3 — CALCULATE GAPS\n`;
-  md += `  Forward gaps = specs with PENDING or PARTIAL status\n`;
-  md += `  Reverse gaps = artifacts with ORPHAN status\n`;
-  md += `  Classify severity according to severity table\n\n`;
-  md += `STEP 4 — UPDATE FILE\n`;
-  md += `  Update [1] Coverage Dashboard with new metrics and trends\n`;
-  md += `  Update [2] Forward Matrix with status changes\n`;
-  md += `  Update [3] Reverse Matrix with new artifacts\n`;
-  md += `  Generate new [4] Gap Report for the iteration\n`;
-  md += `  Append row to [5] Iteration Log\n\n`;
-  md += `STEP 5 — REPORT TO HUMAN\n`;
-  md += `  "Iteration {N} complete.\n`;
-  md += `   Coverage: {X}% ({+/-Y}% vs previous iter)\n`;
-  md += `   Critical gaps: {N} ({+/-M})\n`;
-  md += `   Next recommended priority: {GAP-ID} — {description}"\n\n`;
-  md += `PROTOCOL RULES:\n`;
-  md += `  - Never mark IMPL without a linked artifact\n`;
-  md += `  - Never mark IMPL without a linked acceptance criterion\n`;
-  md += `  - Always document regressions (new gap that was previously IMPL)\n`;
-  md += `  - Orphans are never deleted automatically — marked and reported\n`;
-  md += `  - EXCLUDED specs are never touched — they are explicit scope decisions\n\n`;
-  md += `SEVERITY TABLE:\n`;
-  md += `  CRITICAL  <- INV (invariant) not implemented\n`;
-  md += `             <- BR from legal regulation not implemented\n`;
-  md += `             <- SK (skill) blocking not implemented\n`;
-  md += `  MAJOR     <- MUST business BR not implemented\n`;
-  md += `             <- MUST priority US not implemented\n`;
-  md += `             <- Main WF (workflow) not implemented\n`;
-  md += `  MINOR     <- SHOULD/COULD BR not implemented\n`;
-  md += `             <- SHOULD/COULD priority US not implemented\n`;
-  md += `             <- POL edge case not implemented\n`;
-  md += `\`\`\`\n`;
+  const summary = trace.summarizeTrace(specs, scan, previous);
+  const model = { today, spectraDir, previous, specs, sourceRoots, scan, summary };
+  const { iterLabel } = previous;
+  const { total } = specs;
+  const { orphans } = scan;
+  const { artifactLinked, evidenceReady, coverage, criticalIds, majorIds, closedItems, regressions } = summary;
 
   // ── Write file ────────────────────────────────────────────────────────────
-  fs.writeFileSync(traceFile, md);
+  fs.writeFileSync(previous.traceFile, renderTraceMarkdown(model));
 
   // ── Print summary ─────────────────────────────────────────────────────────
   const bar = '█'.repeat(Math.floor(coverage / 5)) + '░'.repeat(20 - Math.floor(coverage / 5));
@@ -1108,33 +729,14 @@ function cmdVerify() {
     const evidenceOption = cliOption('--evidence', '.spectra/evidence.json');
     if (evidenceOption === true) throw new Error('--evidence requires a path.');
 
-    const { readAcceptanceCriteriaIds, verifyEvidenceFile } = require('../lib/verification');
+    const { buildVerifyReport } = require('../lib/verification');
     const explicitIds = cliIdList('--require');
-    const defaultRequirements = explicitIds.length === 0
-      ? readAcceptanceCriteriaIds(process.cwd())
-      : null;
-    const requiredIds = explicitIds.length > 0 ? explicitIds : defaultRequirements.ids;
-    const result = verifyEvidenceFile(path.resolve(process.cwd(), evidenceOption), requiredIds);
-    const success = result.state === 'valid'
-      && result.valid
-      && result.passed.length === requiredIds.length
-      && result.failed.length === 0
-      && result.skipped.length === 0
-      && result.missing.length === 0;
-    const report = {
-      success,
-      mode: 'recorded-evidence-only',
-      requiredSource: explicitIds.length > 0 ? 'explicit' : defaultRequirements.file,
-      evidenceFile: result.file,
-      state: result.state,
-      required: requiredIds,
-      passed: result.passed,
-      failed: result.failed,
-      skipped: result.skipped,
-      missing: result.missing,
-      counts: result.counts,
-      errors: result.errors,
-    };
+    const { report, result, requiredIds } = buildVerifyReport({
+      projectRoot: process.cwd(),
+      evidencePath: evidenceOption,
+      explicitIds,
+    });
+    const { success } = report;
 
     if (asJson) {
       p(JSON.stringify(report, null, 2));
@@ -1238,6 +840,18 @@ function cmdIngestTrx() {
   }
 }
 
+function cmdMcp() {
+  // stdout carries the MCP protocol only; diagnostics go to stderr.
+  const root = cliOption('--root');
+  try {
+    if (typeof root !== 'string') throw new Error('A workspace root is required: spectra mcp --root <dir>.');
+    require('../lib/mcp').startServer({ root, evidence: cliOptionValues('--evidence') });
+  } catch (error) {
+    process.stderr.write(`spectra mcp: ${error.message}\n`);
+    process.exitCode = 1;
+  }
+}
+
 function cmdHelp() {
   p();
   p(bd(CY, '  SPECTRA') + c(DM, '  ·  Spec-Driven Development for Agentic AI'));
@@ -1255,6 +869,7 @@ function cmdHelp() {
   p(`  │  ${bd(GR, 'spectra evolve')}      ${c(DM, 'Run controlled agent evolution against gaps')} │`);
   p(`  │  ${bd(GR, 'spectra evolution-status')} ${c(DM, 'Show active versions and audit health')}   │`);
   p(`  │  ${bd(GR, 'spectra prompt-status')} ${c(DM, 'Show audited active prompt version')}       │`);
+  p(`  │  ${bd(GR, 'spectra mcp --root <dir>')} ${c(DM, 'Read-only MCP server (stdio)')}       │`);
   p(`  │  ${bd(GR, 'spectra --version')}   ${c(DM, 'Show installed version')}                     │`);
   p(c(DM, '  └───────────────────────────────────────────────────────────┘'));
   p();
@@ -1287,6 +902,9 @@ switch (command) {
     break;
   case 'verify':
     cmdVerify();
+    break;
+  case 'mcp':
+    cmdMcp();
     break;
   case 'ingest-allure':
     cmdIngestAllure();
