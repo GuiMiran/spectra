@@ -3,6 +3,8 @@ name: Spectra Validator
 on:
   pull_request:
     branches: [main]
+    # edited: a retargeted pull request needs fresh results for its new base (INV-SDD-001).
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 

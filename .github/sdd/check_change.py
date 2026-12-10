@@ -33,10 +33,11 @@ WORKFLOWS = {
          'git show "$BASE:', 'python3 -I "$RUNNER_TEMP/check.py" "$BASE" "$HEAD_SHA"'],
         r"continue-on-error|\|\| *true|^\s*if:|:\s*write|write-all"),
     VALIDATE: (
-        ["    name: Verify Node contracts\n", "    name: Validate Spectra specs\n", "run: npm run verify\n",
+        ["    name: Verify Node contracts\n", "    name: Validate Spectra specs\n", "run: npm run verify\n", "edited]",
          "--test-reporter=./scripts/sdd-reporter.mjs"],
         r"continue-on-error|\|\| *true"),
 }
+SHA = re.compile(r"[0-9a-f]{40}")
 CHECK_NAMES = re.compile(r"INV-SDD-001|Verify Node contracts|Validate Spectra specs")
 
 

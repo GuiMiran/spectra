@@ -11,6 +11,7 @@ export default async function* sddReporter(source) {
     const file = data.file ? path.relative(process.cwd(), data.file).split(path.sep).join('/') : null;
     results.push({ file, name: data.name, status });
   }
-  const { HEAD_SHA: headSha, GITHUB_RUN_ID: runId, GITHUB_RUN_ATTEMPT: runAttempt } = process.env;
-  yield `${JSON.stringify({ schemaVersion: 1, headSha, runId, runAttempt, node: process.version, results }, null, 2)}\n`;
+  // GITHUB_SHA on pull_request is the tested merge commit; the gate checks its parents.
+  const { HEAD_SHA: headSha, GITHUB_SHA: mergeSha, GITHUB_RUN_ID: runId, GITHUB_RUN_ATTEMPT: runAttempt } = process.env;
+  yield `${JSON.stringify({ schemaVersion: 1, headSha, mergeSha, runId, runAttempt, node: process.version, results }, null, 2)}\n`;
 }

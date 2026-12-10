@@ -49,6 +49,9 @@ jobs:
           attempt=$(jq -r '[.jobs[] | select(.name == "Verify Node contracts") | .run_attempt][0] // empty' "$in/jobs.json")
           gh run download "$run" --repo "$REPO" --name "sdd-evidence-$attempt" --dir "$in/artifact"
           cp "$in/artifact/sdd-evidence.json" "$in/evidence.json"
+          merge=$(jq -r '.mergeSha // empty' "$in/evidence.json")
+          [[ "$merge" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::INV-SDD-001: results name no tested merge commit."; exit 1; }
+          git fetch --no-tags origin "$merge"
           python3 -I .github/sdd/ci_evidence.py "$REPO" "$BASE" "$HEAD_SHA" "$in" > "$RUNNER_TEMP/sdd-record.json"
           jq -r '"INV-SDD-001 \(.verdict): `\(.headSha)`, run [\(.runId)](\(.runUrl)) attempt \(.runAttempt), \(.tests) results"' \
             "$RUNNER_TEMP/sdd-record.json" >> "$GITHUB_STEP_SUMMARY"

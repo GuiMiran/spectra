@@ -8,6 +8,7 @@ identity comes from the API and the artifact must agree with it.
 import importlib.util
 import json
 import pathlib
+import subprocess
 import sys
 
 spec = importlib.util.spec_from_file_location("check_change", pathlib.Path(__file__).with_name("check_change.py"))
@@ -44,6 +45,13 @@ def verify(repo, base, head, folder):
         attempt = attempt or job.get("run_attempt")
     require(evidence.get("schemaVersion") == 1, "unknown evidence schema")
     require(evidence.get("headSha") == head, "evidence belongs to another commit")
+    # The run tested a merge of (base, head). A run from before a retarget tested another base.
+    merge = evidence.get("mergeSha")
+    require(isinstance(merge, str) and change.SHA.fullmatch(merge) is not None, "evidence names no tested merge commit")
+    found = subprocess.run(["git", "rev-list", "--parents", "-n", "1", merge + "^{commit}"],
+                           capture_output=True, check=False)
+    parents = found.stdout.decode().split()[1:] if found.returncode == 0 else None
+    require(parents == [base, head], "tested merge commit is not a merge of this base and head (stale or foreign evidence)")
     require((str(evidence.get("runId")), str(evidence.get("runAttempt"))) == (str(run["id"]), str(attempt)),
             "evidence belongs to another run or attempt")
     results = evidence.get("results")
@@ -66,7 +74,7 @@ def verify(repo, base, head, folder):
         trace.append({**row, "result": "pass"})
     verdict = "PENDING" if any(row["result"] == "pending" for row in trace) else "PASS"
     return {"schemaVersion": 1, "verdict": verdict, "repository": repo, "headSha": head, "baseSha": base,
-            "change": folder_name, "workflow": run["path"], "runId": run["id"], "runAttempt": attempt,
+            "mergeSha": merge, "change": folder_name, "workflow": run["path"], "runId": run["id"], "runAttempt": attempt,
             "runUrl": run.get("html_url"), "tests": len(results), "trace": trace}
 
 
