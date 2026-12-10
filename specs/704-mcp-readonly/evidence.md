@@ -31,9 +31,43 @@ Stack and base:
 | FR-016 | MCP-001 | T019 | `lib/trace/compute.js` `lib/mcp/tools.js` | test/mcp.negative.test.js::MCP source scanning enforces entry, file, per-file and total byte limits<br>test/mcp.negative.test.js::scan time limit is enforced with an injected clock<br>test/trace-characterization.test.js::CLI characterization: the golden set covers every scenario and nothing else | spectra-validate.yml | CI |
 | FR-017 | MCP-001 | T020 | `lib/mcp/protocol.js` | test/mcp.negative.test.js::the initialization lifecycle is enforced | spectra-validate.yml | CI |
 | FR-018 | INV-SDD-001 | T022 | - | - | - | PENDING: CI against the final base needs #63 merged and this PR retargeted; validated locally below |
-| FR-019 | INV-SDD-001 | T023 | - | - | - | PENDING: Node 18, 20 and 22 results come from the change 706 matrix run |
+| FR-019 | INV-SDD-001 | T023 | - | - | - | PENDING: matrix runs in mcp-sdk-integration.yml (change 706), not in spectra-validate.yml |
+| FR-020 | MCP-001 | T024 | `docs/architecture/decisions/0027-read-only-mcp-server.md` `docs/guides/mcp-server.md` | - | - | PENDING: maintainer must accept or reject residual risks R1 and R2 |
 
 Two rows are PENDING because no CI has run for them yet: FR-012 runs only in change 706, and FR-018 needs #63 merged. FR-019 is PENDING until the 706 matrix run is recorded here. The `CI` rows are judged by `INV-SDD-001 trusted` from the `spectra-validate.yml` run for the exact head. Until #63 is on `main` that job does not exist, so the CI rows are verified only by the local and PR runs recorded below.
+
+## Readiness review (2026-12-10)
+
+**Node matrix (FR-019), observed.** Run on #68 head `a21b6a5`, which contains this change's hardened head `ecd9d35`:
+
+- `npm run verify` passed 359/359 on Node v18.20.8, v20.20.2 and v22.23.5 (`MCP SDK client` workflow, run 48481773674);
+- the SDK client passed on Node 20 and 22.
+
+These results belong to that head, not to this change's own head.
+
+**Merge-method prerequisite**, simulated locally with #63's validator taken from the simulated `main` on #66 head `ecd9d35`:
+
+| #63 lands on main as | INV-SDD-001 judges | Result |
+| --- | --- | --- |
+| merge commit | `specs/704-mcp-readonly/` | passed |
+| squash merge | `specs/703-sdd-enforcement/` with the combined diff | failed (`package.json` not listed) |
+| rebase merge | `specs/703-sdd-enforcement/` with the combined diff | failed (`package.json` not listed) |
+| not yet (today, `main`'s old validator) | `specs/703-sdd-enforcement/` | passed, **inherited, not evidence for 704** |
+
+So #63 must land as a merge commit. If it is squashed or rebased instead, rebase this branch onto the new `main` before its checks count.
+
+Under the merge-commit route, the whole chain was simulated:
+
+- 705 and 706 pass against `main` + #63 + #66;
+- 706 passes against `main` + #63 + #66 + #67;
+- the final tree passes `npm run verify` 360/360, and the SDK client passes.
+
+**Residual risks (FR-020).** Both are reproduced in ADR-0027:
+
+- R1: a test name containing `password=…` is returned verbatim.
+- R2: a 1 ms deadline stopped only after 6 ms, with 4 clock reads.
+
+Both stay open until the maintainer decides.
 
 ## Governance changes
 
