@@ -42,6 +42,9 @@ A reviewer sees a CI job, bound to the PR head SHA, in which the official `@mode
 - **FR-002**: `.github/workflows/mcp-sdk-integration.yml`: `on: pull_request` and `push` to main; `permissions: contents: read`; checkout pinned by SHA with `persist-credentials: false`; runs on `ubuntu-24.04` with a timeout; copies the manifest to `$RUNNER_TEMP`, runs `npm ci --ignore-scripts`, then runs the client. No secrets and no write tokens.
 - **FR-003**: `test/mcp-sdk-ci.test.js` enforces FR-001/FR-002 and checks that the root package has no dependencies.
 - **FR-004**: The guide, harness matrix `MCP-001` and CHANGELOG describe the CI job; 704's PENDING item is closed in this change's evidence.
+- **FR-005** (F6, Node compatibility): A `Node compatibility` job runs `npm run verify` on Node 18, 20 and 22 with `actions/setup-node` pinned by SHA; the SDK client job runs on Node 20 and 22 because a locked SDK dependency (`@hono/node-server`) declares `node >=20`.
+- **FR-006** (F5, revalidation): After rebasing on the hardened change 704 (on PR #63), the change passes #63's validator against its final base and records that base SHA.
+- **FR-007** (boundary ownership): `.github/CODEOWNERS` assigns `/lib/mcp/` and `/lib/trace/` to the code owner, because they hold the MCP trust boundary and the shared trace engine.
 
 ## Success Criteria *(mandatory)*
 

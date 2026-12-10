@@ -16,6 +16,13 @@ YAML workflow, npm lockfile v3, `node:test`. Runner: `ubuntu-24.04`, preinstalle
 - `lib/` dependency-free: preserved. The SDK lives only in `integration/mcp-sdk/`, which is not in the package `files`.
 - Invariant 6: CI proves only that the independent client works against fixtures; it is not behavioural assurance for consumer projects.
 
+## Hardening amendment (FR-005..FR-007)
+
+- `.github/workflows/mcp-sdk-integration.yml`: add job `node-compat` (name `Node compatibility (${{ matrix.node }})`, matrix 18/20/22) with `actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38` (the pin already reviewed in `a1-recorded-integration.yml`) and `npm run verify`; the SDK job gets a 20/22 matrix with the same setup-node pin. Job names must not reuse required check names (#63 validator).
+- `.github/CODEOWNERS`: add `/lib/mcp/` and `/lib/trace/`.
+- `test/mcp-sdk-ci.test.js`: RED first for the matrix, the pins and CODEOWNERS.
+- Rebase on `704-hardened`; evidence in #63's trace format with `## Governance changes`.
+
 ## Project Structure
 
 ```text
