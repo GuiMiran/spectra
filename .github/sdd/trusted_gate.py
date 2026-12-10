@@ -86,7 +86,11 @@ def context(pr, p, number):
     need(base["repo"]["full_name"].lower() == p["repo"].lower() and base["ref"] == "main",
          "unexpected target repository or branch")
     need(match(SHA, base["sha"]) and match(SHA, head["sha"]), "invalid live repository revisions")
-    return (base["sha"], head["sha"])
+    # GitHub's test merge of exactly this base and head; None until it exists or when they conflict.
+    merge = pr.get("merge_commit_sha")
+    if pr.get("mergeable") is False or not match(SHA, merge):
+        merge = None
+    return (base["sha"], head["sha"], merge)
 
 
 def verify_signature(raw, sig, key):
@@ -104,18 +108,20 @@ def verify_signature(raw, sig, key):
 
 
 def decide(pr, p, number, receipt, signature, now):
-    base, head = context(pr, p, number)
-    result = {"repo": p["repo"], "pr": number, "base": base, "head": head}
+    base, head, merge = context(pr, p, number)
+    result = {"repo": p["repo"], "pr": number, "base": base, "head": head, "merge": merge}
     if receipt is None and signature is None:
         return {**result, "verdict": "PENDING", "reason": "No independent receipt"}
+    if merge is None:
+        return {**result, "verdict": "PENDING", "reason": "GitHub has no test merge for this base and head"}
     try:
         need(receipt is not None and signature is not None, "incomplete signed receipt")
         raw = read(receipt)
         verify_signature(raw, read(signature, 64), p["publicKey"])
         r = decode(raw)
-        fields = {"schemaVersion", "repo", "pr", "base", "head", "verifierRevision", "policyDigest",
+        fields = {"schemaVersion", "repo", "pr", "base", "head", "merge", "verifierRevision", "policyDigest",
                   "issuedAt", "runId", "results"}
-        need(set(r) == fields and type(r["schemaVersion"]) is int and r["schemaVersion"] == 1, "unknown receipt schema")
+        need(set(r) == fields and type(r["schemaVersion"]) is int and r["schemaVersion"] == 2, "unknown receipt schema")
         need(type(r["pr"]) is int and all(r[k] == v for k, v in result.items()), "receipt context differs")
         need(r["verifierRevision"] == p["verifierRevision"] and r["policyDigest"] == p["digest"],
              "receipt not issued under the configured policy")
@@ -152,12 +158,13 @@ def publish(api, p, number, receipt, signature, now):
     need(type(number) is int and number > 0, "invalid pull request number")
     path = "/repos/" + p["repo"] + f"/pulls/{number}"
     r = decide(api("GET", path), p, number, receipt, signature, now)
-    need(context(api("GET", path), p, number) == (r["base"], r["head"]), "PR changed during verification")
+    need(context(api("GET", path), p, number) == (r["base"], r["head"], r["merge"]), "PR changed during verification")
     conclusion = {"PASS": "success", "FAIL": "failure", "PENDING": "action_required", "EXEMPT": "action_required"}[r["verdict"]]
     payload = {"name": CHECK, "head_sha": r["head"], "status": "completed", "conclusion": conclusion,
-               "external_id": f"703:{number}:{r['base']}:{r['head']}:{p['digest']}",
+               "external_id": f"703:{number}:{r['base']}:{r['head']}:{r['merge']}:{p['digest']}",
                "output": {"title": "SDD evidence: " + r["verdict"],
-                          "summary": r["reason"] + f"\n\nPR #{number}; base `{r['base']}`; head `{r['head']}`."}}
+                          "summary": r["reason"] + f"\n\nPR #{number}; base `{r['base']}`; head `{r['head']}`; "
+                                     f"tested merge `{r['merge']}`."}}
     published = api("POST", "/repos/" + p["repo"] + "/check-runs", payload)
     need(published.get("app", {}).get("id") == p["appId"] and published.get("head_sha") == r["head"] and
          published.get("conclusion") == conclusion and published.get("name") == CHECK and
