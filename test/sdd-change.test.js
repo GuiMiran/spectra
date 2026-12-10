@@ -223,6 +223,7 @@ test('gate tampering is rejected', async (t) => {
   await t.test('gate running PR code', (s) => rejects(build(s, edit(swap(GATE, 'set -euo pipefail', 'set -euo pipefail\n          npm test'))), /sdd-gate/));
   await t.test('change check without its validator', (s) => rejects(build(s, edit(swap(SDD, 'python3 -I', 'echo'))), /sdd-change/));
   await t.test('retarget trigger removed', (s) => rejects(build(s, edit(swap(SDD, ', edited', ''))), /sdd-change/));
+  await t.test('retarget no longer refreshes CI results', (s) => rejects(build(s, edit(swap(VALIDATE, ', edited', ''))), /spectra-validate/));
   await t.test('test run removed from CI', (s) => rejects(build(s, edit(swap(VALIDATE, 'run: npm run verify', 'run: true'))), /spectra-validate/));
   await t.test('another workflow impersonating the check', (s) => rejects(build(s, edit({ '.github/workflows/fake.yml': 'jobs:\n  x:\n    name: INV-SDD-001\n' })), /fake\.yml/));
   await t.test('code owner pattern deleted', (s) => rejects(build(s, edit(swap('.github/CODEOWNERS', '/harness/ @GuiMiran\n', ''))), /CODEOWNERS must cover/));
@@ -237,8 +238,11 @@ test('CI evidence is bound to the commit, run and results', async (t) => {
     jobs: { jobs: ['Verify Node contracts', 'Validate Spectra specs'].map((name) => ({ name, run_id: 7, run_attempt: 2, head_sha: r.head, status: 'completed', conclusion: 'success' })) },
     evidence: { schemaVersion: 1, headSha: r.head, runId: '7', runAttempt: '2', results: [{ file: 'test/sum.test.js', name: T1, status: 'pass' }] },
   });
+  // The tested merge revision: a real commit whose parents are exactly (base, head).
+  const mergeOf = (r, parents = [r.base, r.head]) => r.git('commit-tree', `${r.head}^{tree}`, ...parents.flatMap((p) => ['-p', p]), '-m', 'merge');
   const check = (change = () => {}, r = baseline) => {
     const d = good(r);
+    d.evidence.mergeSha = mergeOf(r);
     change(d);
     const dir = fs.mkdtempSync(path.join(r.dir, 'in-'));
     for (const k of Object.keys(d)) if (d[k] !== undefined) fs.writeFileSync(path.join(dir, `${k}.json`), typeof d[k] === 'string' ? d[k] : JSON.stringify(d[k]));
@@ -286,6 +290,11 @@ test('CI evidence is bound to the commit, run and results', async (t) => {
     'a failed test': [(d) => { d.evidence.results.push({ file: 'test/z.test.js', name: 'z', status: 'fail' }); }, /failed/],
     'traced test not executed': [(d) => { d.evidence.results[0].name = 'other'; }, /did not pass in CI/],
     'traced test skipped': [(d) => { d.evidence.results[0].status = 'skip'; }, /did not pass in CI/],
+    'no tested merge recorded': [(d) => { delete d.evidence.mergeSha; }, /tested merge/],
+    'tested merge is not a commit here': [(d) => { d.evidence.mergeSha = other; }, /tested merge/],
+    'tested merge of another base (stale after retarget)': [(d) => { d.evidence.mergeSha = mergeOf(r, [r.git('rev-parse', `${r.head}~1`), r.head]); }, /tested merge/],
+    'tested merge with swapped parents': [(d) => { d.evidence.mergeSha = mergeOf(r, [r.head, r.base]); }, /tested merge/],
+    'tested merge without the head': [(d) => { d.evidence.mergeSha = mergeOf(r, [r.base]); }, /tested merge/],
   };
   for (const [name, [change, reason]] of Object.entries(negative)) {
     await t.test(name, () => {
@@ -301,11 +310,11 @@ test('the CI reporter records executed results and their provenance', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sdd-rep-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.writeFileSync(path.join(dir, 'a.test.js'), "const t=require('node:test');t('ok',()=>{});t('bad',()=>{throw 1});t('later',{skip:true},()=>{});");
-  const env = { ...process.env, HEAD_SHA: 'abc', GITHUB_RUN_ID: '7', GITHUB_RUN_ATTEMPT: '1' };
+  const env = { ...process.env, HEAD_SHA: 'abc', GITHUB_SHA: 'def', GITHUB_RUN_ID: '7', GITHUB_RUN_ATTEMPT: '1' };
   delete env.NODE_TEST_CONTEXT;
   const out = spawnSync(process.execPath, ['--test', `--test-reporter=${path.join(ROOT, 'scripts/sdd-reporter.mjs')}`, '--test-reporter-destination=stdout', 'a.test.js'], { cwd: dir, env, encoding: 'utf8' });
   const record = JSON.parse(out.stdout);
-  assert.deepEqual([record.headSha, record.runId, record.runAttempt], ['abc', '7', '1']);
+  assert.deepEqual([record.headSha, record.mergeSha, record.runId, record.runAttempt], ['abc', 'def', '7', '1']);
   const status = Object.fromEntries(record.results.map((x) => [`${x.file}::${x.name}`, x.status]));
   assert.deepEqual(status, { 'a.test.js::ok': 'pass', 'a.test.js::bad': 'fail', 'a.test.js::later': 'skip' });
 });

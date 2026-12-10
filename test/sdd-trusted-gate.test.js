@@ -13,7 +13,8 @@ const base = 'b'.repeat(40);
 const revision = 'c'.repeat(40);
 const repo = 'example/spectra';
 const now = 1800000000;
-const pr = { number: 63, state: 'open', base: { ref: 'main', sha: base, repo: { full_name: repo } }, head: { sha: head } };
+const merge = 'e'.repeat(40);
+const pr = { number: 63, state: 'open', mergeable: true, merge_commit_sha: merge, base: { ref: 'main', sha: base, repo: { full_name: repo } }, head: { sha: head } };
 
 function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trusted-sdd-'));
@@ -26,7 +27,7 @@ function fixture(t) {
   const bytes = JSON.stringify(policy);
   write('policy.json', bytes);
   write('pr.json', JSON.stringify(pr));
-  const receipt = { schemaVersion: 1, repo, pr: 63, head, base, verifierRevision: revision,
+  const receipt = { schemaVersion: 2, repo, pr: 63, head, base, merge, verifierRevision: revision,
     policyDigest: createHash('sha256').update(bytes).digest('hex'), issuedAt: now - 60, runId: 'independent-1',
     results: [{ id: 'TR-01', verdict: 'PASS' }, { id: 'TR-02', verdict: 'EXEMPT', reason: policy.exemptions['TR-02'] }] };
   const put = (value) => {
@@ -69,7 +70,7 @@ test('trusted gate evaluates only signed evidence for the current PR head', asyn
     const f = fixture(s); f.write('receipt.json', JSON.stringify({ ...f.receipt, runId: 'other' }));
     assert.equal(f.decision().verdict, 'FAIL');
   });
-  for (const [field, value] of Object.entries({ head: base, base: head, pr: 64, repo: 'other/repo',
+  for (const [field, value] of Object.entries({ head: base, base: head, merge: head, pr: 64, repo: 'other/repo',
     verifierRevision: head, policyDigest: 'a'.repeat(64), issuedAt: now - 901 })) {
     await t.test('different '+field+' does not count', (s) => {
       const f = fixture(s); f.put({ ...f.receipt, [field]: value });
@@ -113,4 +114,33 @@ test('trusted publisher binds one check to the current head in GitHub', async (t
       }
     });
   }
+});
+
+test('trusted gate binds the tested merge revision', async (t) => {
+  await t.test('a receipt without a merge revision is not accepted', (s) => {
+    const f = fixture(s); const { merge: _, ...old } = f.receipt; f.put({ ...old, schemaVersion: 1 });
+    assert.equal(f.decision().verdict, 'FAIL');
+  });
+  for (const [name, snapshot] of Object.entries({
+    'no test merge yet': { ...pr, merge_commit_sha: null },
+    'base and head do not merge': { ...pr, mergeable: false },
+  })) {
+    await t.test(name + ' stays pending even with a signed receipt', (s) => {
+      const f = fixture(s); f.write('pr.json', JSON.stringify(snapshot));
+      const d = f.decision();
+      assert.equal(d.verdict, 'PENDING');
+      assert.equal(d.merge, null);
+    });
+  }
+  await t.test('a receipt for another test merge fails after retarget', (s) => {
+    const f = fixture(s); f.write('pr.json', JSON.stringify({ ...pr, base: { ...pr.base, sha: 'd'.repeat(40) }, merge_commit_sha: 'f'.repeat(40) }));
+    assert.equal(f.decision().verdict, 'FAIL');
+  });
+  await t.test('the published check names the tested merge', (s) => {
+    const f = fixture(s);
+    const out = f.run(['writes=[]', 'def api(method,path,body=None):', ' if method=="GET": return pr', ' writes.append(body);return {**body,"app":{"id":123},"id":9}',
+      'g.publish(api,*args)', 'print(json.dumps(writes[0]))'].join('\n'));
+    assert.match(out.external_id, new RegExp(merge));
+    assert.match(out.output.summary, new RegExp(merge));
+  });
 });
