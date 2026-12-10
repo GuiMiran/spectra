@@ -39,3 +39,12 @@ The CI rows are judged by `INV-SDD-001 trusted` once this PR targets `main` afte
 ## Spec Kit
 
 `specify-cli` 1.5.1.dev0, same isolated staging clone. `check-prerequisites --require-tasks --include-tasks` passed with `SPECIFY_FEATURE_DIRECTORY` set to this change. The planning commit contains only planning Markdown, and the revalidation amendment was committed before the fix.
+
+## Integration on main (2026-12-10)
+
+- #63 merged as `7cba90a` (merge commit), and the ruleset `INV-SDD-001 main` is active.
+- Rebased onto #66's new head `9562e27` (itself on `main` `7cba90a`). #63's validator, run locally against that head, passes for this change.
+- Merge order: #69 (eligible reviewer), then #66, then #67, then #68.
+- Blockers, recorded on #66:
+  - `INV-SDD-001 trusted` fails to start (`startup_failure`);
+  - the live ruleset has 7 bypass actors.
