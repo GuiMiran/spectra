@@ -229,6 +229,7 @@ test('no tool call changes the workspace, and host paths and environment never l
     env: { ...process.env, SPECTRA_TEST_SECRET: SECRET },
     input: [
       { id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'inv', version: '0' } } },
+      { method: 'notifications/initialized' },
       { id: 2, method: 'tools/list' },
       ...['spectra_spec', 'spectra_invariants', 'spectra_trace_forward', 'spectra_trace_reverse', 'spectra_gaps', 'spectra_evidence', 'spectra_verify_recorded']
         .map((name, index) => ({ id: 10 + index, method: 'tools/call', params: { name, arguments: {} } })),
@@ -240,6 +241,9 @@ test('no tool call changes the workspace, and host paths and environment never l
   assert.equal(run.status, 0, run.stderr);
   const responses = run.stdout.trim().split('\n').map(line => JSON.parse(line));
   assert.equal(responses.length, 12);
+  // The seven tools must actually run (ids 10-16), otherwise the inventory proves nothing.
+  assert.deepEqual(responses.filter(r => r.id >= 10 && r.id <= 16).map(r => r.result && r.result.isError), Array(7).fill(false));
+  assert.equal(responses.find(r => r.id === 2).result.tools.length, 7);
   assert.deepEqual(inventory(root), before, 'file inventory and hashes are unchanged');
   assert.ok(!run.stdout.includes(SECRET), 'environment values are never returned');
   assert.ok(!run.stdout.includes(fs.realpathSync(root)), 'host paths are masked');
