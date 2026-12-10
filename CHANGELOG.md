@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Experimental, opt-in `spectra mcp --root <dir>`: a local stdio MCP server with
+  seven read-only tools for specs, invariants, forward/reverse trace, gaps and
+  recorded evidence (ADR-0026). No writes, commands, network or environment
+  access; evidence responses never report an assurance PASS. Not released.
+- `spectra trace` and `spectra verify` now delegate to `lib/trace/compute.js`,
+  `lib/trace/render.js` and `lib/verification/report.js`; output and
+  `.spectra/12-trace.md` persistence are unchanged (characterization tests).
 - Add a standalone adapter for verifying signed SDD evidence and publishing an exact-commit check. It requires separate commissioning.
 - Keep the SDD gate non-green while required evidence is pending, and reject ambiguous or placeholder release notes.
 - Enforce `INV-SDD-001` on this repository's pull requests: resolvable trace, CI results bound to the
