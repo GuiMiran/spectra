@@ -61,6 +61,22 @@ for a read-only adapter only.
   `assurance` is `FAIL` on any recorded failure or mismatch and `PENDING`
   otherwise. The adapter never returns an assurance `PASS`.
 
+## Residual risks (open, awaiting maintainer acceptance)
+
+- **R1 — test names are disclosed.** `spectra_evidence` returns each result's
+  `test` string from an authorized evidence file, cut to 200 characters but
+  otherwise verbatim. A test name such as `login works for jane.doe@example.com
+  with password=…` reaches the MCP client unchanged. Mitigations not taken here:
+  omit test names, return only a hash, or make them opt-in per server start.
+- **R2 — the scan deadline is cooperative.** The 5 s budget is checked only
+  between directory listings and source files. One listing, one file read (up
+  to 1 MiB) or one match runs to completion, so a scan can overrun the deadline;
+  reproduced with a 1 ms deadline that stopped after 6 ms. Scanning is
+  synchronous: while it runs the server answers nothing, not even `ping`, and
+  `notifications/cancelled` is not honoured. Mitigations not taken here: scan in
+  a worker thread with a hard kill (the static boundary control currently forbids
+  `worker_threads`), or a separate process supervised by the client.
+
 ## Consequences
 
 Agents can query specs, trace, gaps and recorded evidence without being able to

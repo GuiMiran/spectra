@@ -96,6 +96,17 @@ against the persisted trace, exactly as the next `spectra trace` run would.
 A single directory listing is read before its entries are counted, so one
 directory with a very large number of entries is still listed in full once.
 
+## Known residual risks
+
+See ADR-0027, "Residual risks". In short:
+
+- Test names in authorized evidence files are returned as written, up to 200
+  characters. Do not authorize evidence whose test names contain secrets or
+  personal data.
+- The scan time limit is checked between files and directory listings, not
+  during them. A large source tree can block the server for a moment past the
+  limit, and it cannot be cancelled while scanning.
+
 ## Verification
 
 ```bash
