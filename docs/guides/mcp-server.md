@@ -119,5 +119,6 @@ node integration/mcp-sdk-client.mjs --sdk-dir /tmp/mcp-sdk
 The last three commands run the official `@modelcontextprotocol/sdk@1.32.2`
 client, locked by `integration/mcp-sdk/package-lock.json`, as an independent
 client. The `MCP SDK client` workflow (`.github/workflows/mcp-sdk-integration.yml`)
-runs the same steps on every pull request with read-only permissions; the SDK is
-never a dependency of the published package.
+runs the same steps on every pull request with read-only permissions (Node 20
+and 22; a locked SDK dependency requires Node 20), plus `npm run verify` on
+Node 18, 20 and 22. The SDK is never a dependency of the published package.
