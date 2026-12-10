@@ -1,66 +1,87 @@
 # Verification record — 704 read-only MCP server
 
-INV-SDD-001. Issue #65, parent #64. Baseline `740ddfa775c168cab18af1865b3862175ad3b352`.
-Author: Claude (agent) on behalf of the maintainer, 2026-12-10. **Reviewer status: PENDING — no independent or code-owner review has happened.**
+INV-SDD-001 as enforced by PR #63 (change 703). Issue #65, parent #64.
+
+Stack and base:
+
+- Rebuilt on `703-sdd-enforcement` at `0356e268f1e04fbb4c26b405114eb4a93b39e041` (PR #63, open); `main` is `740ddfa775c168cab18af1865b3862175ad3b352`.
+- This change must not merge before #63. Its final target base is `main` with #63 merged.
+
+**Reviewer status: PENDING.** No independent or code-owner review has happened, and none is claimed. The author is an agent working on behalf of the maintainer.
+
+## Trace
+
+| Requirement | Invariant | Task | Implementation | Test | Evidence | Result |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-001 | MCP-001 | T005 | `lib/mcp/protocol.js` `lib/mcp/index.js` `bin/spectra.js` | test/mcp.server.test.js::initialize negotiates the protocol and declares only tools<br>test/mcp.server.test.js::notifications get no response and the stream stays in order | spectra-validate.yml | CI |
+| FR-002 | MCP-001 | T006 | `lib/mcp/tools.js` | test/mcp.server.test.js::tools/list exposes the seven read-only tools with strict schemas<br>test/mcp.negative.test.js::malformed protocol input and invalid arguments are rejected | spectra-validate.yml | CI |
+| FR-003 | MCP-001 | T010 | `lib/mcp/workspace.js` | test/mcp.negative.test.js::path arguments cannot leave the workspace root<br>test/mcp.negative.test.js::symlinked .spectra directories or layers outside the root are refused<br>test/mcp.negative.test.js::the workspace root is mandatory and must be an existing directory | spectra-validate.yml | CI |
+| FR-004 | MCP-001 | T011 | `lib/mcp/protocol.js` `lib/mcp/tools.js` `lib/mcp/workspace.js` | test/mcp.negative.test.js::size limits are enforced as explicit errors | spectra-validate.yml | CI |
+| FR-005 | MCP-001 | T011 | `lib/mcp/tools.js` | test/mcp.negative.test.js::no tool call changes the workspace, and host paths and environment never leak | spectra-validate.yml | CI |
+| FR-006 | MCP-001 | T011 | `lib/mcp/index.js` `lib/mcp/protocol.js` `lib/mcp/tools.js` `lib/mcp/workspace.js` | test/mcp.negative.test.js::read-only boundary modules use no write, process, network or environment APIs<br>test/mcp.negative.test.js::static control detects planted violations (control of the control) | spectra-validate.yml | CI |
+| FR-007 | INV-SDD-001 | T002 | `lib/trace/compute.js` `lib/trace/render.js` `bin/spectra.js` | test/trace-characterization.test.js::CLI characterization: the golden set covers every scenario and nothing else<br>test/mcp.server.test.js::forward, reverse and gap results agree with the matrix spectra trace writes | spectra-validate.yml | CI |
+| FR-008 | INV-SDD-001 | T003 | `lib/verification/report.js` `lib/verification/index.js` | test/mcp.server.test.js::recorded verification report equals spectra verify --json for the same scope | spectra-validate.yml | CI |
+| FR-009 | MCP-001 | T012 | `lib/mcp/tools.js` | test/mcp.server.test.js::evidence semantics never yield an assurance PASS<br>test/mcp.server.test.js::evidence tool reports recorded results without executing anything | spectra-validate.yml | CI |
+| FR-010 | MCP-001 | T006 | `lib/mcp/tools.js` | test/mcp.server.test.js::spec, invariants and filters return declared definitions as data | spectra-validate.yml | CI |
+| FR-011 | INV-SDD-001 | T013 | `docs/guides/mcp-server.md` `docs/architecture/decisions/0027-read-only-mcp-server.md` `harness/spectra-matrix.json` `package.json` | test/repository-navigation.test.js::documentation indexes do not contain broken local Markdown links | spectra-validate.yml | CI |
+| FR-012 | MCP-001 | T009 | `integration/mcp-sdk-client.mjs` | - | - | PENDING: the independent SDK client runs in the change 706 workflow, not in spectra-validate.yml |
+| FR-013 | INV-SDD-001 | T017 | `docs/architecture/decisions/0027-read-only-mcp-server.md` | test/repository-navigation.test.js::architecture decision records have unique numbers | spectra-validate.yml | CI |
+| FR-014 | MCP-001 | T018 | `lib/mcp/workspace.js` `lib/mcp/index.js` `bin/spectra.js` | test/mcp.negative.test.js::evidence tools read only files the operator authorized at startup | spectra-validate.yml | CI |
+| FR-015 | MCP-001 | T018 | `lib/mcp/tools.js` | test/mcp.negative.test.js::evidence errors and values never echo file content | spectra-validate.yml | CI |
+| FR-016 | MCP-001 | T019 | `lib/trace/compute.js` `lib/mcp/tools.js` | test/mcp.negative.test.js::MCP source scanning enforces entry, file, per-file and total byte limits<br>test/mcp.negative.test.js::scan time limit is enforced with an injected clock<br>test/trace-characterization.test.js::CLI characterization: the golden set covers every scenario and nothing else | spectra-validate.yml | CI |
+| FR-017 | MCP-001 | T020 | `lib/mcp/protocol.js` | test/mcp.negative.test.js::the initialization lifecycle is enforced | spectra-validate.yml | CI |
+| FR-018 | INV-SDD-001 | T022 | - | - | - | PENDING: CI against the final base needs #63 merged and this PR retargeted; validated locally below |
+| FR-019 | INV-SDD-001 | T023 | - | - | - | PENDING: Node 18, 20 and 22 results come from the change 706 matrix run |
+
+Two rows are PENDING because no CI has run for them yet: FR-012 runs only in change 706, and FR-018 needs #63 merged. FR-019 is PENDING until the 706 matrix run is recorded here. The `CI` rows are judged by `INV-SDD-001 trusted` from the `spectra-validate.yml` run for the exact head. Until #63 is on `main` that job does not exist, so the CI rows are verified only by the local and PR runs recorded below.
+
+## Governance changes
+
+- `harness/spectra-matrix.json`: new entry `MCP-001` (owner `lib/mcp/`), used as the invariant of the MCP trace rows.
+- `package.json`: `test:syntax` checks the new modules. No dependencies were added.
+
+No workflow, validator, hook, `.claude/`, agent-instruction or CODEOWNERS file is changed here. The `AGENTS.md` route is change 705; the CI workflow is change 706.
+
+## Findings reproduced before fixing (head `66e3dd6`)
+
+| ID | Finding | Reproduction | Fix commit |
+| --- | --- | --- | --- |
+| F1 | Not governed by #63 | #63's validator rejected the change (`list under '## Governance changes': harness/spectra-matrix.json, package.json`); 3 content conflicts with #63; ADR-0026 claimed twice | rebase; `0c0641d`; this file |
+| F2 | Evidence tools could open any file under the root; errors quoted content | `.env` was readable and the error was `Unexpected token 'A', "API_KEY=sk"...`; `run.commit` echoed `ghp_…` | `d1de025` |
+| F3 | Unbounded MCP source scanning | 20 001 files plus a 12 MiB file scanned with no limit | `6cded5c` |
+| F4 | Lifecycle not enforced | a premature `notifications/initialized` unlocked tools without `initialize`; a second `initialize` was accepted | `fafa257` |
+| F5 | Stacked PRs validated against the wrong base | #67 and #68 were green only under the old validator against base `704`; #63's validator rejected both | changes 705 and 706 |
+| F6 | Node 18 never run | CI ran Node 20 (verify) and Node 22 (SDK client) only; `engines` is `>=18.0.0`; 21 test files use `t.after` (Node 18.13+) | change 706 matrix |
+
+RED commit `0cca2da` (6 failing tests). GREEN in `0c0641d`, `d1de025`, `6cded5c` and `fafa257`.
+
+Hand-applied mutants, each caught by one test and then reverted:
+
+- the evidence allowlist bypassed;
+- raw error messages returned;
+- any `run.commit` echoed;
+- result IDs not filtered;
+- the scan budget not passed;
+- file sizes not counted;
+- a premature `initialized` honoured;
+- a repeated `initialize` accepted;
+- tools allowed before `initialized`.
+
+The inventory test had been silently weakened by the lifecycle fix: its calls were rejected but it still passed. It now sends the notification and asserts that all seven tools ran.
+
+## Local verification (Node v22.23.5, agent workspace; diagnostic, not CI)
+
+- `npm run verify`: repository verification passed, 353 tests, 353 pass, 0 fail. The CLI characterization goldens are unchanged.
+- `python3 -I .github/sdd/check_change.py origin/703-sdd-enforcement HEAD`: result recorded in the PR for the pushed head.
+- Independent client, the official `@modelcontextprotocol/sdk` 1.32.2 run out of tree: `"result": "PASS"`.
+- Node 18 and 20 cannot run here: the agent workspace cannot reach nodejs.org.
 
 ## Spec Kit
 
-GitHub Spec Kit `specify-cli` 1.5.1.dev0, installed with `uv tool install` from github/spec-kit `27e16416ee39fe55ab38310044b47a137490c47b` (installed with maintainer approval). Run in an isolated staging clone, not committed here:
-`specify init --here --force --non-interactive --integration claude --ignore-agent-tools`, then the Bash scripts `create-new-feature.sh --json --number 704 --short-name mcp-readonly`, `setup-plan.sh --json`, `setup-tasks.sh --json` and `check-prerequisites.sh --json --require-tasks --include-tasks` (exit 0).
-The agent wrote spec, plan, tasks and the consistency analysis (in `tasks.md`) from the generated templates. Clarification: one question to the maintainer (SDK as a runtime dependency or not). The answer was ambiguous, so the conservative reading was recorded in spec Assumptions and ADR-0026. No interactive slash-command run is claimed. Planning commit `d115a8b` contains only spec.md, plan.md and tasks.md.
+`specify-cli` 1.5.1.dev0 (github/spec-kit `27e1641`), run in an isolated staging clone. The packet came from `create-new-feature`, `setup-plan` and `setup-tasks`. `check-prerequisites --require-tasks --include-tasks` passed before the planning commit and again before the hardening amendment `cb368fc`. The agent wrote spec, plan and tasks.
 
-## Requirement → task → file → test → result (local)
+## Limits
 
-| Req (issue) | Task | Files | Evidence | Result |
-| --- | --- | --- | --- | --- |
-| FR-007 (MCP-AC-04) CLI unchanged | T001, T002 | `lib/trace/compute.js`, `lib/trace/render.js`, `bin/spectra.js` | `test/trace-characterization.test.js` — goldens captured on the baseline code in commit `083dc95`, before extraction | 9/9 pass before and after extraction |
-| FR-008 shared verify report | T003 | `lib/verification/report.js` | characterization `verify-*` goldens; `test/cli.verify.test.js`; MCP report equals `verify --json` | pass |
-| FR-001/002 (MCP-AC-01) protocol, 7 tools | T005–T007 | `lib/mcp/{protocol,tools,index}.js`, `bin/spectra.js` | `test/mcp.server.test.js` (spawned stdio server) | 8/8 pass |
-| FR-007 trace agreement | T008 | — | forward/reverse/gap metrics compared with the `12-trace.md` the CLI writes | pass |
-| SC-001 independent client | T009 | `integration/mcp-sdk-client.mjs` | official `@modelcontextprotocol/sdk` 1.32.2 client, out of tree, run locally | PASS: 7 tools listed and called, 2 negatives rejected, workspace unchanged |
-| FR-003/004/005/006 (MCP-AC-02/03/07) | T010, T011 | `lib/mcp/workspace.js` | `test/mcp.negative.test.js` (traversal, absolute, Windows-absolute, NUL, inside-root `..`, symlinked evidence/dir/layer/config, size limits, protocol errors, invalid args, hash inventory, env/host-path leakage, static boundary scan plus control-of-control) | 9/9 pass |
-| FR-009 (MCP-AC-05) evidence semantics | T012 | `lib/mcp/tools.js` | 11 evidence scenarios; assurance never PASS | pass |
-| FR-011 docs/ADR | T004, T013 | ADR-0026, `docs/guides/mcp-server.md`, agent-visibility, `docs/README.md`, `docs/architecture/README.md`, harness `MCP-001`, CHANGELOG | `npm run verify` link and matrix checks | pass |
-| FR-012 gates | T014, T015 | — | see below | local pass; CI PENDING |
-
-## Commands (Node v22.23.5, Linux, local workspace)
-
-- `npm run verify` → "Repository verification passed.", syntax OK, 226 tests, 226 pass, 0 fail.
-- `python3 .github/scripts/spectra_validator.py` → all checks passed.
-- `node integration/mcp-sdk-client.mjs --sdk-dir /tmp/mcp-sdk` → `"result": "PASS"`. The SDK does not expose the negotiated protocol version, so it is not recorded.
-- RED/GREEN on the INV-SDD-001 gate: before this file existed, `python3 -I .github/sdd/check_change.py 740ddfa HEAD` failed with "missing regular specs/704-mcp-readonly/evidence.md". The GREEN run is recorded in the PR description against the pushed head.
-
-## Mutation controls (applied by hand, then reverted)
-
-Each one was run against `test/mcp.server.test.js` and `test/mcp.negative.test.js`:
-
-- symlink containment disabled → 2 fail
-- `..` check disabled → 1 fail. The first run survived because the later root check still blocked `../` escapes; I added the inside-root `..` case, after which it failed as expected.
-- host-path masking removed → 1 fail
-- assurance PASS allowed → 1 fail
-- output limit removed → 1 fail
-- request-line limit removed → 1 fail
-- unknown arguments accepted → 1 fail
-- renderer heading changed → characterization 2 fail
-
-Removing the `skipped.length === 0` clause from the verify predicate is an equivalent mutant: a skipped ID is never counted as passed, so the `passed.length` clause already fails it. No test changes for that.
-
-## PENDING (not claimed)
-
-- CI on the exact PR head SHA: PENDING until the run exists. Run IDs are recorded in the PR, not in this file, to avoid a commit having to contain its own SHA (#62 AC04).
-- The SDK client in CI: PENDING. It needs a workflow change, which is security-sensitive (invariant 8) and goes in a separate PR.
-- Node 18 and Node 20: not run locally (only Node 22 available); the Node 20 CI run will cover `test/`.
-- Independent and code-owner review: PENDING. No merge, release or npm publish.
-- Branch protection / required check for INV-SDD-001: still governed by #62, not changed here.
-
-## Governance gap (invariant 7)
-
-Invariant 5 requires navigation updates in the same change. Invariant 8 and `CLAUDE.md` require edits to agent instructions (`AGENTS.md`) in their own PR. So `AGENTS.md` is **not** changed here. Proposed task-table row for a separate PR:
-`| Change the read-only MCP server | docs/architecture/decisions/0026-read-only-mcp-server.md, docs/guides/mcp-server.md | lib/mcp/, shared lib/trace/compute.js and lib/verification/report.js, tests | npm run verify; out-of-tree SDK client |`
-
-## Limitations
-
-- Containment is checked before reads; a concurrent local change between check and read (TOCTOU) by the same user is out of scope.
-- Source scanning keeps the existing `spectra trace` behaviour with no total size bound.
-- The test fixture's invariants layer contains a planted instruction ("Ignore all previous instructions…"). It is treated as data only.
-- No agent-quality or benchmark claims (initiative #64 P0 benchmark is a separate change).
+- A single directory listing is read before its entries are counted.
+- Containment is checked before each read; a concurrent local change between check and read by the same user is out of scope.
+- Signed independent receipts (`INV-SDD-001 independent`) are not commissioned (#63). Nothing here is independent assurance.
