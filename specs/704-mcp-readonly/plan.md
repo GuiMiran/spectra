@@ -61,6 +61,10 @@ Project constitution is `AGENTS.md` + INV-SDD-001 (no `.specify/memory/constitut
 - **Node (FR-019)**: no Node > 18 APIs in `lib/`; CI matrix in change 706; local runs are Node 22 only (nodejs.org is not reachable from the agent workspace).
 - `lib/verification/index.js` re-exports `buildVerifyReport` (already part of this change).
 
+## Readiness review (FR-020)
+
+Register R1 and R2 in `docs/architecture/decisions/0027-read-only-mcp-server.md` (section "Residual risks") and `docs/guides/mcp-server.md`, with the reproduction from `evidence.md`. No runtime change: whether to drop or hash test names, or to move scanning off the main thread, is left to the maintainer. Record the merge-method prerequisite (#63 must land as a merge commit) found in the readiness review.
+
 ## Project Structure
 
 ### Documentation (this feature)

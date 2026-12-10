@@ -106,6 +106,8 @@ Each finding was reproduced on head `66e3dd6` before planning (record: `evidence
 - **FR-018** (P1, stacked revalidation): Each PR is validated with #63's validator against its final target base (`main` plus its predecessors), and its evidence names that base SHA.
 - **FR-019** (P2, Node compatibility): Runtime modules use only APIs available in Node 18; `npm run verify` runs on Node 18, 20 and 22 in CI (matrix delivered by change 706) and the observed results are recorded.
 
+- **FR-020** (residual risks, readiness review 2026-12-10): ADR-0027 and the MCP guide register two accepted-pending risks with their reproduction and mitigations: R1, test names from authorized evidence are returned verbatim up to 200 characters and may contain sensitive text; R2, the scan deadline is cooperative, checked only between directory listings and files, and a running scan blocks the server until it ends. Acceptance is a maintainer decision.
+
 ### Key Entities
 
 - **Trace model**: definitions (id, type, description, layer, priority), artifact links, acceptance links, orphans, severities, metrics, iteration comparison with the previous persisted trace.

@@ -48,6 +48,8 @@
 - [x] T022 Validate with #63's validator against `703-sdd-enforcement` and run `npm run verify`; rewrite `evidence.md` in #63's format; record base SHA (FR-018)
 - [ ] T023 Record Node 18/20/22 results from the change-706 matrix run on the stacked head (FR-019)
 
+- [ ] T024 Register residual risks R1 and R2 in ADR-0027 and `docs/guides/mcp-server.md`; record the readiness review and merge-method prerequisite in `evidence.md` (FR-020)
+
 ## Dependencies
 
 T001 → T002/T003 → T004 → T005–T012 → T013 → T014 → T015. T009 depends on T005–T007. T016 → T017 → T018–T020 → T021 → T022 → T023.
