@@ -56,3 +56,34 @@ test('the SDK workflow is read-only, pinned and installs from the lockfile witho
   assert.ok(!/npm (install|i) /.test(yaml), 'never npm install (unlocked)');
   assert.match(yaml, /node integration\/mcp-sdk-client\.mjs --sdk-dir "\$RUNNER_TEMP\/mcp-sdk"/);
 });
+
+const SETUP_NODE = 'actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38';
+
+test('Node compatibility runs npm run verify on Node 18, 20 and 22', () => {
+  const yaml = read(WORKFLOW);
+  const job = yaml.slice(yaml.indexOf('  node-compat:'), yaml.indexOf('  sdk-client:'));
+  assert.ok(job.startsWith('  node-compat:'), 'node-compat job exists before sdk-client');
+  assert.match(job, /name: Node compatibility \(\$\{\{ matrix\.node \}\}\)/);
+  assert.match(job, /node: \[18, 20, 22\]/);
+  assert.match(job, /fail-fast: false/);
+  assert.ok(job.includes(`uses: ${SETUP_NODE}`));
+  assert.match(job, /node-version: \$\{\{ matrix\.node \}\}/);
+  assert.match(job, /run: npm run verify\n/);
+  assert.ok(!/INV-SDD-001|Verify Node contracts|Validate Spectra specs/.test(yaml), 'required check names are not reused');
+});
+
+test('the SDK client runs on Node 20 and 22 with pinned setup-node', () => {
+  const yaml = read(WORKFLOW);
+  const job = yaml.slice(yaml.indexOf('  sdk-client:'));
+  assert.match(job, /node: \[20, 22\]/);
+  assert.ok(job.includes(`uses: ${SETUP_NODE}`));
+  const lock = JSON.parse(read('integration/mcp-sdk/package-lock.json'));
+  assert.equal(lock.packages['node_modules/@hono/node-server'].engines.node, '>=20', 'reason Node 18 is excluded from the SDK job');
+});
+
+test('CODEOWNERS covers the MCP boundary and the shared trace engine', () => {
+  const owners = read('.github/CODEOWNERS').split('\n').map(line => line.trim().split(/\s+/));
+  for (const pattern of ['/lib/mcp/', '/lib/trace/']) {
+    assert.ok(owners.some(([path, owner]) => path === pattern && owner === '@GuiMiran'), `${pattern} must be owned`);
+  }
+});
