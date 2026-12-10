@@ -22,6 +22,7 @@ humans and autonomous agents. Treat this file as the repository entry point.
 | Change Allure ingestion | `docs/architecture/decisions/0012-allure-ingestion.md`, `lib/evidence/allure-aggregator.js` | `lib/evidence/`, CLI adapter, fixtures, gap adapter | `npm run verify` |
 | Change native TRX ingestion | `docs/architecture/decisions/0018-native-trx-ingestion.md`, `docs/guides/trx-ingestion.md` | `lib/evidence/trx-aggregator.js`, bounded XML parser, shared store, CLI and gap adapter | `npm run verify`; negative controls in `test/trx-aggregator.test.js` |
 | Change read-only agent planning | `docs/architecture/decisions/0002-evidence-and-read-only-planning.md`, `lib/agent-runtime/index.js` | `lib/agent-runtime/`, CLI adapter, templates, tests | `npm test` and `npm run test:syntax` |
+| Change the read-only MCP server | `docs/architecture/decisions/0026-read-only-mcp-server.md`, `docs/guides/mcp-server.md` | `lib/mcp/`; shared `lib/trace/compute.js` and `lib/verification/report.js`; tests; no write, process, network or environment access | `npm run verify`; out-of-tree SDK client per `docs/guides/mcp-server.md` |
 | Add an evolution capability | `lib/evolution/contracts.js`, `lib/evolution/components.js`, `templates/evolution.config.json` | A bounded component, contract, test, and ADR when the decision is durable | `npm test` |
 | Change agent-facing specification guidance | `skills/SKILL.md`, `SPECTRA-PROMPT.md`, `layers/12-trace.md` | Prompt, skill, layer reference, example | `spectra init`, `spectra validate`, `spectra trace` in a temporary project |
 | Inspect the modular platform example | `docs/ejemplos/plataforma-modular/README.md` | The relevant core contract or module specification and its trace links | Check the example index and affected trace links |
@@ -38,6 +39,7 @@ humans and autonomous agents. Treat this file as the repository entry point.
 bin/        Stable CLI entry point. Keep it thin: parse arguments and delegate.
 lib/        Dependency-free runtime modules. `lib/evolution/` owns the controlled-evolution domain.
             `lib/verification/` owns recorded evidence; `lib/agent-runtime/` owns bounded read-only planning.
+            `lib/trace/` owns trace computation; `lib/mcp/` owns the opt-in read-only MCP adapter.
             `lib/evaluation/` owns host-adapter experiments; it has no default live provider or production effects.
 test/       Deterministic unit and integration tests for public behaviour.
 evals/      Versioned evaluation scenarios and fixtures; not production runtime state.
