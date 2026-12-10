@@ -32,3 +32,13 @@ Follow-up consistency: AC09–AC13 each have one task and an acceptance row in t
 depend on an independent trust root; the other local controls do not. Existing requirements remain in force.
 
 - [x] T016 Add deterministic RED/GREEN coverage and the signed receipt / exact-head App check adapter in `.github/sdd/trusted_gate.py` and `test/sdd-trusted-gate.test.js`; document commissioning in `docs/guides/sdd-enforcement.md` (AC14). Keep production commissioning pending under T011/T012.
+
+## Commissioning prerequisites
+
+- [ ] T017 Reproduce G05/G06 on `0356e26` and record them in `evidence.md` (AC19, AC20)
+- [ ] T018 RED: merge binding in `test/sdd-trusted-gate.test.js`; mergeSha and retarget tripwire in `test/sdd-change.test.js`; issuer contract in `test/sdd-issuer.test.js` (AC16, AC18, AC19, AC20)
+- [ ] T019 GREEN Actions path: `scripts/sdd-reporter.mjs`, `.github/sdd/ci_evidence.py`, `.github/workflows/sdd-gate.yml`, `.github/workflows/spectra-validate.yml`, `.github/sdd/check_change.py` (AC19, AC20)
+- [ ] T020 GREEN receipt merge binding in `.github/sdd/trusted_gate.py` (AC19)
+- [ ] T021 GREEN protected issuer `.github/sdd/issue_receipt.py` (AC16, AC18)
+- [ ] T022 Runbook `docs/guides/sdd-commissioning.md` with activation sequence, identities, owner-only actions and controlled PR recipes; link from `docs/guides/sdd-enforcement.md` and `docs/README.md`; `harness/spectra-matrix.json` (AC15, AC17, AC21)
+- [ ] T023 `npm run verify`, the validator self-check, evidence and readiness verdict; live commissioning stays PENDING with the owner (AC15–AC21)

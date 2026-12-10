@@ -80,3 +80,17 @@ name to the dedicated App only after commissioning. Update `docs/guides/sdd-enfo
 
 Coverage: signed known-good receipt, missing evidence, missing mandatory result, authorized exemption,
 known failure and invalid metadata; mocked stale/correct API contexts with no live external writes.
+
+### Commissioning prerequisites (AC15–AC21)
+
+Keep the existing design and add only what closes a reproduced gap.
+
+| Gap | Change | Files |
+| --- | --- | --- |
+| G05/G06 Actions path | Reporter records `mergeSha` (`GITHUB_SHA`, the tested merge). `ci_evidence.py` requires it to be a commit whose parents are exactly (base, head). The gate fetches it before verification. `spectra-validate.yml` adds `types: [opened, synchronize, reopened, edited]`, and the validator's tripwire keeps `edited]`. | `scripts/sdd-reporter.mjs`, `.github/sdd/ci_evidence.py`, `.github/workflows/sdd-gate.yml`, `.github/workflows/spectra-validate.yml`, `.github/sdd/check_change.py` |
+| G05 independent path | Receipt schema 2 adds `merge`. `context()` reads `merge_commit_sha`; when it is null or `mergeable` is false the verdict is PENDING. A different merge fails. | `.github/sdd/trusted_gate.py` |
+| G02/G04 issuer | New `issue_receipt.py`. It checks its own checkout revision against the policy and the key file mode and location. It runs `MERGE` (parents) and `SDD-CHANGE` (pinned `check_change.py`, reads Git objects only) itself. `SUITE` is the exit status of an operator-given isolated runner command with a minimal environment, and is omitted when no runner is given, leaving the inventory PENDING. It signs schema-2 receipts with `openssl pkeyutl -sign -rawin`. | `.github/sdd/issue_receipt.py` |
+| G01/G03/G07 | Commissioning runbook: activation sequence, identities, owner-only actions, controlled PR recipes, verdict. | `docs/guides/sdd-commissioning.md`, `docs/guides/sdd-enforcement.md`, `docs/README.md` |
+| Trace | `harness/spectra-matrix.json` `SDD-001` artifacts | `harness/spectra-matrix.json` |
+
+Tests: `test/sdd-trusted-gate.test.js` (merge binding), `test/sdd-change.test.js` (mergeSha and retarget tripwire), new `test/sdd-issuer.test.js` (round trip through the existing adapter, pinned revision, key hygiene, protected inventory, candidate artifacts ignored, wrong merge parents). Synthetic keys and repositories only; no live writes.

@@ -104,3 +104,22 @@ No merge, new PR, protection change or self-approval is part of this follow-up.
 - **AC14**: A controller outside PR execution MUST compare a signed receipt to a fresh GitHub PR snapshot and a protected policy, and publish an App-owned check on that exact head. Repository, PR, base, head, verifier revision and policy digest MUST match. Missing evidence is PENDING, invalid evidence is FAIL, and an entirely inapplicable inventory is EXEMPT but never green for the required check. Wrong, stale or closed PR context MUST cause no write. A policy-approved individual exemption requires its exact reason and cannot replace a mandatory check.
 
 This increment implements and tests an adapter; it does not install a GitHub App or provision an independent signer/runner. It does not activate or alter live settings or repurpose the existing Actions checks.
+
+## Commissioning prerequisites (2026-12-10)
+
+Reproduced on `0356e26` before planning (see `evidence.md`):
+
+- The adapter accepts a receipt as PASS when GitHub reports no test merge, or a different one.
+- `spectra-validate.yml` does not run on `edited`.
+- The CI results record carries no base or tested merge revision.
+- GitHub's workflow-run `pull_requests[]` reports the PR's *current* base and head, so it cannot prove which base a run tested.
+
+- **AC15** (G01): A documented activation sequence MUST take the App-owned `INV-SDD-001 independent` check from installation to a required check pinned to that App, with each owner-only step and its verification command, and without removing existing checks.
+- **AC16** (G02): A protected issuer MUST run from a checkout whose revision equals the policy's `verifierRevision`, evaluate a fixed inventory without executing candidate code in its own process, and sign the receipt with an Ed25519 key that is mode 0600 and lies outside the verifier and candidate trees. The receipt MUST verify with the existing adapter.
+- **AC17** (G03): The runbook MUST define three separate identities (builder, verifier App, human reviewer), their exact permissions, and the observable checks that show the separation, and MUST NOT allow one identity to hold two roles.
+- **AC18** (G04): Candidate-controlled tests, reporters and workflows MUST NOT be able to authorize PASS alone. The issuer refuses a policy whose required inventory lacks the protected checks `MERGE` and `SDD-CHANGE`, never reads candidate-produced result files, and records the candidate suite only from the exit status of an operator-isolated runner.
+- **AC19** (G05): Independent and Actions evidence MUST be bound to the exact head, base and tested merge revision. The receipt binds GitHub's test merge commit, the issuer verifies its parents are exactly (base, head), and the adapter rejects a receipt whose merge differs from the fresh PR snapshot; with no test merge the verdict is PENDING. Actions evidence records the tested merge commit, and the gate verifies its parents.
+- **AC20** (G06): Retargeting MUST produce fresh required results and MUST invalidate earlier ones. `spectra-validate.yml` runs on `edited`, its tripwire keeps that, and evidence whose tested merge has a different base is rejected.
+- **AC21** (G07): Controlled positive and negative PR recipes MUST be prepared with their expected check outcomes. They run only after activation, and negative PRs are never merged.
+
+Live commissioning (installing the App, keys, identities, the ruleset, controlled PRs) stays an owner action and is out of scope for code changes.
