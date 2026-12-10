@@ -94,6 +94,8 @@ PENDING and the trusted job non-green; no exemption can substitute for missing r
 
 ### Commission the independent check (not active in this change)
 
+Step-by-step owner actions, identities, the protected issuer (`.github/sdd/issue_receipt.py`) and controlled pull requests: [commissioning runbook](sdd-commissioning.md).
+
 The adapter in `.github/sdd/trusted_gate.py` is separate from the existing Actions checks.
 Deploy a reviewed revision of it in a protected controller, **not** from a candidate tree.
 Keep its JSON policy in controller-owned configuration: repository, dedicated App ID, pinned verifier
