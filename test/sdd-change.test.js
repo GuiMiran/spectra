@@ -226,8 +226,8 @@ test('gate tampering is rejected', async (t) => {
   await t.test('retarget no longer refreshes CI results', (s) => rejects(build(s, edit(swap(VALIDATE, ', edited', ''))), /spectra-validate/));
   await t.test('test run removed from CI', (s) => rejects(build(s, edit(swap(VALIDATE, 'run: npm run verify', 'run: true'))), /spectra-validate/));
   await t.test('another workflow impersonating the check', (s) => rejects(build(s, edit({ '.github/workflows/fake.yml': 'jobs:\n  x:\n    name: INV-SDD-001\n' })), /fake\.yml/));
-  await t.test('code owner pattern deleted', (s) => rejects(build(s, edit(swap('.github/CODEOWNERS', '/harness/ @GuiMiran\n', ''))), /CODEOWNERS must cover/));
-  await t.test('code owner removed', (s) => rejects(build(s, edit(swap('.github/CODEOWNERS', '/.github/ @GuiMiran', '/.github/'))), /CODEOWNERS/));
+  await t.test('code owner pattern deleted', (s) => rejects(build(s, edit(swap('.github/CODEOWNERS', '/harness/ @GuiMiran @cyber-dogui\n', ''))), /CODEOWNERS must cover/));
+  await t.test('code owner removed', (s) => rejects(build(s, edit(swap('.github/CODEOWNERS', '/.github/ @GuiMiran @cyber-dogui', '/.github/'))), /CODEOWNERS/));
 });
 
 test('CI evidence is bound to the commit, run and results', async (t) => {

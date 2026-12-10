@@ -46,7 +46,7 @@ Use one identity per role. No identity holds two roles, and none is a bypass act
 | --- | --- | --- | --- |
 | Builder | A separate machine account, or a GitHub App such as `spectra-builder`, installed only on this repository | Contents read/write on non-`main` branches; Pull requests read/write | Approve, bypass, hold the issuer key or the verifier token |
 | Verifier | A dedicated GitHub App, e.g. `spectra-sdd-verifier`, installed only on this repository | Checks read/write; Pull requests read; Contents read; Metadata read | Push, approve, run outside the protected runner |
-| Human reviewer | `@GuiMiran` (code owner) | Review and merge | Author or last-push the PR they approve |
+| Human reviewers | `@GuiMiran` and `@cyber-dogui`, both code owners for every protected path (change 707) | Review and merge | Approve a PR they authored or last-pushed |
 
 Observable separation, for each pull request:
 
@@ -58,7 +58,7 @@ gh api repos/GuiMiran/spectra/commits/HEAD_SHA/check-runs \
 gh api repos/GuiMiran/spectra/pulls/N/reviews --jq '.[] | [.user.login,.state,.commit_id] | @tsv'
 ```
 
-Until a builder identity exists, every PR is authored and pushed by `@GuiMiran`, and the ruleset (`require_last_push_approval`) leaves it without an eligible approver. That is the intended blocked state. Do not approve your own PR and do not add a bypass.
+With two code owners, a PR last pushed by one of them (or by an agent session acting as `@GuiMiran`) needs the other's approval. A PR that changes CODEOWNERS itself is judged by the base branch's CODEOWNERS. Until a builder identity exists, every PR is authored and pushed by `@GuiMiran`, and the ruleset (`require_last_push_approval`) leaves it without an eligible approver. That is the intended blocked state. Do not approve your own PR and do not add a bypass.
 
 ## Owner actions (need repository-owner approval)
 
