@@ -47,3 +47,13 @@ Before this change, CI had run this code only on Node 20 (verify) and Node 22 (S
 ## Spec Kit
 
 `specify-cli` 1.5.1.dev0, same isolated staging clone. `check-prerequisites --require-tasks --include-tasks` passed before the planning commit `690fb0f` and before the amendment `92e9694`.
+
+## Integration on main (2026-12-10)
+
+- #63 merged as `7cba90a` (merge commit), and the ruleset `INV-SDD-001 main` is active.
+- Rebased onto #66's new head `9562e27` (itself on `main` `7cba90a`). #63's validator, run locally against that head, passes for this change.
+- Merge order: #69 (eligible reviewer), then #66, then #67, then #68.
+- Blockers, recorded on #66:
+  - `INV-SDD-001 trusted` fails to start (`startup_failure`);
+  - the live ruleset has 7 bypass actors.
+- 706 adds `/lib/mcp/` and `/lib/trace/` to CODEOWNERS with `@GuiMiran` only. After #69 (change 707) merges, those lines also need `@cyber-dogui`, or #69's two-owner test fails. A local merge simulation of main, #69, #66, #67 and #68 resolved that way passes 389/389. This becomes a planned amendment once #69 is on `main`.
