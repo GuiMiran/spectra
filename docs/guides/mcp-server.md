@@ -111,9 +111,14 @@ See ADR-0027, "Residual risks". In short:
 
 ```bash
 node --test test/mcp.server.test.js test/mcp.negative.test.js test/trace-characterization.test.js
-npm install --prefix /tmp/mcp-sdk --ignore-scripts @modelcontextprotocol/sdk@1.32.2
+mkdir -p /tmp/mcp-sdk && cp integration/mcp-sdk/package*.json /tmp/mcp-sdk/
+npm ci --prefix /tmp/mcp-sdk --ignore-scripts
 node integration/mcp-sdk-client.mjs --sdk-dir /tmp/mcp-sdk
 ```
 
-The second pair runs the official SDK client as an independent client; it is
-not yet wired into CI.
+The last three commands run the official `@modelcontextprotocol/sdk@1.32.2`
+client, locked by `integration/mcp-sdk/package-lock.json`, as an independent
+client. The `MCP SDK client` workflow (`.github/workflows/mcp-sdk-integration.yml`)
+runs the same steps on every pull request with read-only permissions (Node 20
+and 22; a locked SDK dependency requires Node 20), plus `npm run verify` on
+Node 18, 20 and 22. The SDK is never a dependency of the published package.

@@ -1,0 +1,53 @@
+name: MCP SDK client
+# Change 706 · runs the official MCP SDK client (lockfile-pinned, out of tree)
+# against the read-only server (ADR-0027), and the repository verification on
+# Node 18, 20 and 22. Read-only; no secrets; no publishing.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  node-compat:
+    name: Node compatibility (${{ matrix.node }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Verify repository and run tests
+        run: npm run verify
+  sdk-client:
+    name: Independent MCP SDK client (${{ matrix.node }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # A locked SDK dependency (@hono/node-server) declares node >=20.
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install locked SDK outside the checkout
+        run: |
+          set -eu
+          node --version
+          mkdir -p "$RUNNER_TEMP/mcp-sdk"
+          cp integration/mcp-sdk/package.json integration/mcp-sdk/package-lock.json "$RUNNER_TEMP/mcp-sdk/"
+          npm ci --prefix "$RUNNER_TEMP/mcp-sdk" --ignore-scripts --no-audit --no-fund
+      - name: Run independent client against the read-only server
+        run: node integration/mcp-sdk-client.mjs --sdk-dir "$RUNNER_TEMP/mcp-sdk"

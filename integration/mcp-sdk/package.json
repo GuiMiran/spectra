@@ -1,0 +1,8 @@
+{
+  "name": "spectra-mcp-sdk-client",
+  "private": true,
+  "description": "Out-of-tree independent MCP client for CI (change 706). Not part of the published package.",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2"
+  }
+}
