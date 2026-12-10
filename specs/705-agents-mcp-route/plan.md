@@ -18,9 +18,13 @@ Markdown and a Node `node:test` assertion. No runtime code or dependencies.
 
 ## Design
 
-Row: `| Change the read-only MCP server | docs/architecture/decisions/0026-read-only-mcp-server.md, docs/guides/mcp-server.md | lib/mcp/; shared lib/trace/compute.js and lib/verification/report.js; tests | npm run verify; out-of-tree SDK client (docs/guides/mcp-server.md) |`, with each path in backticks, placed after the read-only agent planning row.
+Row: `| Change the read-only MCP server | docs/architecture/decisions/0027-read-only-mcp-server.md, docs/guides/mcp-server.md | lib/mcp/; shared lib/trace/compute.js and lib/verification/report.js; tests | npm run verify; out-of-tree SDK client (docs/guides/mcp-server.md) |`, with each path in backticks, placed after the read-only agent planning row.
 
 Directory contract: append "`lib/trace/` owns trace computation; `lib/mcp/` owns the opt-in read-only MCP adapter."
+
+## Revalidation (FR-005)
+
+Rebased on `704-hardened` (on #63 at `0356e26`). The renumbered ADR made the row point at a missing file; `test/repository-navigation.test.js` failed (RED) after the rebase. Fix the row and the test lookup to `0027-read-only-mcp-server.md`, list `AGENTS.md` under `## Governance changes`, and rewrite `evidence.md` in #63's trace format.
 
 ## Project Structure
 

@@ -10,7 +10,7 @@
 
 ## Governing context
 
-- Change 704 added `lib/mcp/`, ADR-0026 and `docs/guides/mcp-server.md`. It deliberately did not edit `AGENTS.md`.
+- Change 704 added `lib/mcp/`, the MCP ADR (renumbered ADR-0027 after PR #63 took ADR-0026) and `docs/guides/mcp-server.md`. It deliberately did not edit `AGENTS.md`.
 - Conflict recorded in `specs/704-mcp-readonly/evidence.md`: invariant 5 asks for navigation updates in the same change, while invariant 8 and `CLAUDE.md` require agent-instruction edits in their own PR with code-owner review (`AGENTS.md @GuiMiran` in CODEOWNERS).
 - This change is that separate PR. It is security-sensitive.
 
@@ -24,7 +24,7 @@ An agent asked to change the MCP server reads the `AGENTS.md` task table and fin
 
 **Acceptance Scenarios**:
 
-1. **Given** `AGENTS.md`, **When** an agent looks for the MCP server, **Then** one row names ADR-0026, `docs/guides/mcp-server.md`, `lib/mcp/` and `npm run verify`.
+1. **Given** `AGENTS.md`, **When** an agent looks for the MCP server, **Then** one row names ADR-0027, `docs/guides/mcp-server.md`, `lib/mcp/` and `npm run verify`.
 2. **Given** the row, **When** its paths are resolved, **Then** they all exist.
 
 ### Edge Cases
@@ -38,6 +38,7 @@ An agent asked to change the MCP server reads the `AGENTS.md` task table and fin
 - **FR-002**: Add `lib/mcp/` and `lib/trace/` ownership to the `lib/` directory contract.
 - **FR-003**: An automated test fails if the row disappears or names a missing path.
 - **FR-004**: No other agent instruction, hook, skill or `.claude/` file changes.
+- **FR-005**: After rebasing on the hardened change 704 (itself on PR #63), the route names `docs/architecture/decisions/0027-read-only-mcp-server.md`, and the change passes #63's validator against its final base.
 
 ## Success Criteria *(mandatory)*
 
