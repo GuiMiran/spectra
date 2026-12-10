@@ -840,6 +840,18 @@ function cmdIngestTrx() {
   }
 }
 
+function cmdMcp() {
+  // stdout carries the MCP protocol only; diagnostics go to stderr.
+  const root = cliOption('--root');
+  try {
+    if (typeof root !== 'string') throw new Error('A workspace root is required: spectra mcp --root <dir>.');
+    require('../lib/mcp').startServer({ root });
+  } catch (error) {
+    process.stderr.write(`spectra mcp: ${error.message}\n`);
+    process.exitCode = 1;
+  }
+}
+
 function cmdHelp() {
   p();
   p(bd(CY, '  SPECTRA') + c(DM, '  ·  Spec-Driven Development for Agentic AI'));
@@ -857,6 +869,7 @@ function cmdHelp() {
   p(`  │  ${bd(GR, 'spectra evolve')}      ${c(DM, 'Run controlled agent evolution against gaps')} │`);
   p(`  │  ${bd(GR, 'spectra evolution-status')} ${c(DM, 'Show active versions and audit health')}   │`);
   p(`  │  ${bd(GR, 'spectra prompt-status')} ${c(DM, 'Show audited active prompt version')}       │`);
+  p(`  │  ${bd(GR, 'spectra mcp --root <dir>')} ${c(DM, 'Read-only MCP server (stdio)')}       │`);
   p(`  │  ${bd(GR, 'spectra --version')}   ${c(DM, 'Show installed version')}                     │`);
   p(c(DM, '  └───────────────────────────────────────────────────────────┘'));
   p();
@@ -889,6 +902,9 @@ switch (command) {
     break;
   case 'verify':
     cmdVerify();
+    break;
+  case 'mcp':
+    cmdMcp();
     break;
   case 'ingest-allure':
     cmdIngestAllure();
