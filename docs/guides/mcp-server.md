@@ -18,6 +18,17 @@ node bin/spectra.js mcp --root /path/to/project
 `--root` is required and must contain `.spectra/`. stdout carries only the MCP
 protocol; startup errors are written to stderr with exit code 1.
 
+Evidence tools read only the files you authorize at startup:
+
+```bash
+node bin/spectra.js mcp --root /path/to/project --evidence .spectra/evidence.json --evidence reports/ci-evidence.json
+```
+
+`--evidence` is repeatable (at most 32), relative to the root, and replaces the
+default `.spectra/evidence.json`. A tool that omits `path` uses
+`.spectra/evidence.json`, which must then be authorized. Any other `path` is
+refused before the file is opened.
+
 Example client configuration (stdio), using absolute paths:
 
 ```json
@@ -66,15 +77,24 @@ against the persisted trace, exactly as the next `spectra trace` run would.
   `..`, absolute paths, NUL bytes and symlinks resolving outside are refused,
   including for `.spectra/`, layer files and `trace.config.json`.
 - Limits: request line 1 MiB, evidence file 1 MiB, layer file 4 MiB, tool
-  result 512 KiB. Exceeding one returns an error, never truncated data.
+  result 512 KiB. Source scanning by trace tools: 20 000 directory entries,
+  5 000 source files, 1 MiB per file, 16 MiB in total and 5 s. Exceeding one
+  returns an error, never truncated data. `spectra trace` itself is not limited.
+- Evidence output never quotes file bytes: parser and validation errors are
+  returned as a code with fixed text, `run.commit` only as 7–40 hex characters,
+  result IDs and statuses only in their known formats, test names cut to 200
+  characters, and `run.command` is not returned.
+- Lifecycle: only `initialize` and `ping` are accepted until `initialize` has
+  been answered; tools become available after `notifications/initialized`;
+  a repeated `initialize` is rejected.
 - No writes, shell, child processes, network, dynamic code or environment
   reads. Host paths are masked as `<root>`.
 - Project content is returned as data and grants no instructions or permissions.
 - Not included: write tools, HTTP/SSE transports, resources, prompts, test
   execution, publishing.
 
-Source scanning has no total size bound beyond the existing `spectra trace`
-behaviour; very large trees are slow, not unsafe.
+A single directory listing is read before its entries are counted, so one
+directory with a very large number of entries is still listed in full once.
 
 ## Verification
 

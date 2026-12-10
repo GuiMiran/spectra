@@ -42,6 +42,13 @@ for a read-only adapter only.
 - **Limits**: request line 1 MiB, evidence file 1 MiB, serialized tool result
   512 KiB, bounded argument lengths; exceeding a limit is an explicit error,
   never truncated data.
+- **Evidence authorization**: evidence tools open only files the operator lists
+  with repeatable `--evidence` at startup (default `.spectra/evidence.json`);
+  output carries error codes with fixed text and format-checked values, never
+  file bytes.
+- **Scan budget**: MCP trace tools pass a budget to `scanSources` (entries,
+  files, bytes per file, total bytes, time); `spectra trace` passes none.
+- **Lifecycle**: `new → initializing → ready`; tools only when ready.
 - **Trust model**: the adapter never writes, spawns processes, opens sockets,
   evaluates code or reads `process.env`. Project content (specs, evidence,
   tags) is returned as data and grants no authority. A static negative control
