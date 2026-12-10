@@ -242,6 +242,31 @@
       "verify": [
         "npm run verify"
       ]
+    },
+    {
+      "id": "SDD-001",
+      "requirement": "INV-SDD-001 rejects changes without prior planning, resolvable trace, commit-bound CI results, declared governance edits or a required changelog entry.",
+      "owner": ".github/sdd/",
+      "artifacts": [
+        ".github/sdd/check_change.py",
+        ".github/sdd/ci_evidence.py",
+        ".github/sdd/trusted_gate.py",
+        ".github/sdd/issue_receipt.py",
+        ".github/workflows/sdd-change.yml",
+        ".github/workflows/sdd-gate.yml",
+        ".github/rulesets/main.json",
+        "scripts/sdd-reporter.mjs",
+        "docs/guides/sdd-enforcement.md",
+        "docs/guides/sdd-commissioning.md"
+      ],
+      "evidence": [
+        "test/sdd-change.test.js",
+        "test/sdd-trusted-gate.test.js",
+        "test/sdd-issuer.test.js"
+      ],
+      "verify": [
+        "npm run verify"
+      ]
     }
   ]
 }

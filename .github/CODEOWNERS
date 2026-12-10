@@ -17,3 +17,10 @@ GEMINI.md @GuiMiran
 /lib/ecosystem/ @GuiMiran
 /docs/guides/adoption-*.md @GuiMiran
 /templates/adoption/ @GuiMiran
+/.claude/ @GuiMiran
+/harness/ @GuiMiran
+/package.json @GuiMiran
+/scripts/verify-repository.js @GuiMiran
+/scripts/sdd-reporter.mjs @GuiMiran
+/docs/sdd-change-policy.md @GuiMiran
+/specs/ @GuiMiran

@@ -28,6 +28,7 @@ humans and autonomous agents. Treat this file as the repository entry point.
 | Design tests for the GastroFlow pilot | `skills/universal-test-architect/SKILL.md`, `docs/guides/gastroflow-agent-test-pilot.md` | Pilot inputs, expected outcomes and evidence references | Follow the pilot guide and record the scope of any executed checks |
 | Add user documentation | `docs/README.md` | The appropriate `docs/` subsection and its index | Check all relative links |
 | Audit repository structure or traceability | `harness/spectra-matrix.json`, `harness/README.md` | Matrix, harness, affected owner and evidence | `npm run verify` |
+| Change the INV-SDD-001 gate | `docs/guides/sdd-enforcement.md`, ADR-0026 | `.github/sdd/`, its workflows and `test/sdd-change.test.js`; security-sensitive (invariant 8) | `node --test test/sdd-change.test.js`, `npm run verify` |
 | Delegate a change, an audit or a consumer adoption to a sub-agent | `CLAUDE.md`, `.claude/agents/`, `.claude/skills/spectra-adopt/SKILL.md` | Security-sensitive (invariant 8): own PR and code-owner review | `npm run verify` (`test/agent-governance.test.js`) |
 | Publish a release | `docs/guides/publishing.md`, `package.json` | Release metadata and release docs | `npm pack --dry-run` |
 

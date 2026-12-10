@@ -3,6 +3,8 @@ name: Spectra Validator
 on:
   pull_request:
     branches: [main]
+    # edited: a retargeted pull request needs fresh results for its new base (INV-SDD-001).
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 
@@ -25,6 +27,20 @@ jobs:
 
       - name: Verify repository and run tests
         run: npm run verify
+
+      - name: Record executed test results for INV-SDD-001
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node --test --test-reporter=./scripts/sdd-reporter.mjs --test-reporter-destination=sdd-evidence.json
+
+      - name: Upload INV-SDD-001 results
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdd-evidence-${{ github.run_attempt }}
+          path: sdd-evidence.json
+          if-no-files-found: error
 
       - name: Assess Stage 2 fixture
         run: npm run stage2:assess -- --input evals/stage2-pass.json

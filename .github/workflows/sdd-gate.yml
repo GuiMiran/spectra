@@ -1,0 +1,64 @@
+name: SDD trusted gate
+# The base branch supplies this workflow and both validators, so a pull request
+# cannot edit its own judge. Pull request objects are fetched, never executed.
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: sdd-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  trusted:
+    name: INV-SDD-001 trusted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the change and its CI evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$HEAD_SHA"
+          python3 -I .github/sdd/check_change.py "$BASE" "$HEAD_SHA"
+
+          in="$RUNNER_TEMP/in"
+          mkdir -p "$in"
+          for _ in $(seq 80); do
+            gh api "repos/$REPO/actions/workflows/spectra-validate.yml/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=1" \
+              --jq '.workflow_runs[0] // empty' > "$in/run.json"
+            if [[ "$(jq -r '.status // empty' "$in/run.json")" == completed ]]; then break; fi
+            sleep 15
+          done
+          if [[ ! -s "$in/run.json" ]]; then
+            echo "::error::INV-SDD-001: no Spectra Validator run exists for $HEAD_SHA. Push a commit to start one."
+            exit 1
+          fi
+          run=$(jq -r .id "$in/run.json")
+          gh api "repos/$REPO/actions/runs/$run/jobs?per_page=100" > "$in/jobs.json"
+          attempt=$(jq -r '[.jobs[] | select(.name == "Verify Node contracts") | .run_attempt][0] // empty' "$in/jobs.json")
+          gh run download "$run" --repo "$REPO" --name "sdd-evidence-$attempt" --dir "$in/artifact"
+          cp "$in/artifact/sdd-evidence.json" "$in/evidence.json"
+          merge=$(jq -r '.mergeSha // empty' "$in/evidence.json")
+          [[ "$merge" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::INV-SDD-001: results name no tested merge commit."; exit 1; }
+          git fetch --no-tags origin "$merge"
+          python3 -I .github/sdd/ci_evidence.py "$REPO" "$BASE" "$HEAD_SHA" "$in" > "$RUNNER_TEMP/sdd-record.json"
+          jq -r '"INV-SDD-001 \(.verdict): `\(.headSha)`, run [\(.runId)](\(.runUrl)) attempt \(.runAttempt), \(.tests) results"' \
+            "$RUNNER_TEMP/sdd-record.json" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdd-record
+          path: ${{ runner.temp }}/sdd-record.json
+          overwrite: true
+      - name: Require completed evidence for the gate
+        run: jq -e '.verdict == "PASS"' "$RUNNER_TEMP/sdd-record.json" > /dev/null
