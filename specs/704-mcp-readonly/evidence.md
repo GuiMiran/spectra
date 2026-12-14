@@ -30,6 +30,10 @@ Base: `main` at `7cba90a0b26ebdee3e992a6a929b41cfec2df25f`. That is the merge co
 | FR-018 | INV-SDD-001 | T022 | - | - | - | PENDING: CI against the final base needs #63 merged and this PR retargeted; validated locally below |
 | FR-019 | INV-SDD-001 | T023 | - | - | - | PENDING: matrix runs in mcp-sdk-integration.yml (change 706), not in spectra-validate.yml |
 | FR-020 | MCP-001 | T024 | `docs/architecture/decisions/0027-read-only-mcp-server.md` `docs/guides/mcp-server.md` | - | - | PENDING: maintainer must accept or reject residual risks R1 and R2 |
+| FR-021 | MCP-001 | T025 | `lib/mcp/protocol.js` | test/mcp.negative.test.js::responses respect stdout backpressure: dispatch pauses until drain | spectra-validate.yml | CI |
+| FR-022 | MCP-001 | T026 | `lib/mcp/tools.js` | test/mcp.negative.test.js::trace configuration errors are content-free at the MCP boundary<br>test/mcp.negative.test.js::missing .spectra, invalid trace config and missing acceptance layer are tool errors | spectra-validate.yml | CI |
+| FR-023 | MCP-001 | T027 | `lib/mcp/tools.js` | test/mcp.negative.test.js::reverse trace matches equivalent spellings of the same file | spectra-validate.yml | CI |
+| FR-024 | MCP-001 | T028 | `lib/mcp/tools.js` | test/mcp.negative.test.js::the result limit applies to the serialized tool result, not only the payload | spectra-validate.yml | CI |
 
 Two rows are PENDING because no CI has run for them yet: FR-012 runs only in change 706, and FR-018 needs #63 merged. FR-019 is PENDING until the 706 matrix run is recorded here. The `CI` rows are judged by `INV-SDD-001 trusted` from the `spectra-validate.yml` run for the exact head. Until #63 is on `main` that job does not exist, so the CI rows are verified only by the local and PR runs recorded below.
 
