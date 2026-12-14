@@ -10,6 +10,9 @@
   `--evidence` at startup; evidence errors never quote file content; trace tools
   scan sources within entry, file, byte and time limits; the MCP initialization
   lifecycle is enforced. `spectra trace` and `spectra verify` are unchanged.
+- `spectra mcp` review fixes: responses respect stdout backpressure; trace
+  configuration errors are content-free; reverse trace accepts equivalent path
+  spellings; the 512 KiB limit covers the complete serialized tool result.
 - `spectra trace` and `spectra verify` now delegate to `lib/trace/compute.js`,
   `lib/trace/render.js` and `lib/verification/report.js`; output and
   `.spectra/12-trace.md` persistence are unchanged (characterization tests).

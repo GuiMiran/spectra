@@ -127,3 +127,19 @@ The inventory test had been silently weakened by the lifecycle fix: its calls we
 - **Blocker: live ruleset deviation.** At 15:11:09 UTC the live ruleset gained 7 bypass actors with `always` mode. The reviewed `.github/rulesets/main.json` says `bypass_actors: []`. While they remain, the required checks and reviews do not protect `main` against those Apps. This change does not use any bypass.
 - **Blocker: reviewer eligibility.** Approval needs a code owner who is not the last pusher. CODEOWNERS lists only `@GuiMiran`, and this branch is pushed as `GuiMiran`. The owner chose to add `@cyber-dogui` to CODEOWNERS in a separate governance PR.
 - The four required checks for the exact head are recorded in the PR once they complete.
+
+## Review fixes (2026-12-14)
+
+The four unresolved Copilot threads on #66 were confirmed and fixed:
+
+| Requirement | Task | File | Test | Local result (diagnostic, not CI) |
+| --- | --- | --- | --- | --- |
+| FR-021 backpressure | T025 | `lib/mcp/protocol.js` | `responses respect stdout backpressure: dispatch pauses until drain` | RED before, GREEN after |
+| FR-022 content-free trace config errors | T026 | `lib/mcp/tools.js` | `trace configuration errors are content-free at the MCP boundary`; updated exact-message assertion | RED before, GREEN after |
+| FR-023 reverse-trace path spellings | T027 | `lib/mcp/tools.js` | `reverse trace matches equivalent spellings of the same file` | RED before, GREEN after |
+| FR-024 serialized result limit | T028 | `lib/mcp/tools.js` | `the result limit applies to the serialized tool result, not only the payload` | RED before, GREEN after |
+
+- RED: with `lib/mcp/` reverted, `node --test test/mcp.negative.test.js` failed 5 tests (the 4 new ones plus the updated message assertion).
+- GREEN: `npm run verify` passed on Node v22, 384/384. CI results for the pushed head are recorded in the PR.
+- The required `INV-SDD-001 trusted` check has not run on this branch: every `SDD trusted gate` run ends in `startup_failure` before creating a job. Its cause is outside this change.
+- Reviewer status: pending.

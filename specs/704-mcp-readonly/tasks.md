@@ -61,3 +61,10 @@ T001 → T002/T003 → T004 → T005–T012 → T013 → T014 → T015. T009 dep
 - Coverage gap accepted: CI execution of the SDK client needs a workflow change (invariant 8) → PENDING, separate PR.
 - Ambiguity resolved in clarification: SDK runtime dependency rejected.
 - No task alters evaluators, hooks, `.claude/`, workflows or release configuration.
+
+## Review fixes (Copilot review threads on #66, 2026-12-14)
+
+- [x] T025 RED: backpressure test in `test/mcp.negative.test.js`; GREEN: `lib/mcp/protocol.js` pending queue, input pause and `drain` resume (FR-021)
+- [x] T026 RED: content-free trace-configuration test, existing exact-message assertion now expects the fixed text; GREEN: `lib/mcp/tools.js` `SOURCE_ROOTS_ERROR` (FR-022)
+- [x] T027 RED: equivalent-spelling test for `spectra_trace_reverse`; GREEN: `lib/mcp/tools.js` compares the normalized relative path (FR-023)
+- [x] T028 RED: serialized-result limit test with a payload between 256 and 512 KiB; GREEN: `lib/mcp/tools.js` measures the complete result (FR-024)

@@ -15,6 +15,9 @@ const test = require('node:test');
 
 const { startServer } = require('../lib/mcp');
 const { createWorkspace } = require('../lib/mcp/workspace');
+const { MAX_RESULT_BYTES, SOURCE_ROOTS_ERROR } = require('../lib/mcp/tools');
+const { readSpecifications } = require('../lib/trace/compute');
+const { Writable } = require('node:stream');
 
 const ROOT = path.join(__dirname, '..');
 const CLI = path.join(ROOT, 'bin', 'spectra.js');
@@ -162,7 +165,7 @@ test('missing .spectra, invalid trace config and missing acceptance layer are to
   const b = sandbox(t);
   fs.writeFileSync(path.join(b.root, '.spectra', 'trace.config.json'), '{"schemaVersion":2}');
   const s2 = session(b.root);
-  assert.equal(toolError(s2.call('spectra_trace_forward', {})), '.spectra/trace.config.json must declare schemaVersion 1.');
+  assert.equal(toolError(s2.call('spectra_trace_forward', {})), SOURCE_ROOTS_ERROR);
   s2.close();
 
   const c = sandbox(t);
@@ -428,4 +431,71 @@ test('the initialization lifecycle is enforced', t => {
   send({ method: 'notifications/initialized' });
   assert.equal(request('tools/list').result.tools.length, 7);
   assert.equal(request('initialize', init).error.code, -32600, 'initialize after ready is rejected');
+});
+
+// ── Review fixes (change 704, FR-021..FR-024) ──────────────────────────────
+
+test('responses respect stdout backpressure: dispatch pauses until drain', t => {
+  const { root } = sandbox(t);
+  const input = new PassThrough();
+  const written = [];
+  const callbacks = [];
+  // highWaterMark 1: every write reports backpressure until its callback runs.
+  const output = new Writable({ highWaterMark: 1, write(chunk, _enc, done) { written.push(chunk.toString('utf8')); callbacks.push(done); } });
+  const server = startServer({ root, input, output });
+  t.after(() => server.close());
+  const pings = Array.from({ length: 50 }, (_, i) => JSON.stringify({ jsonrpc: '2.0', id: i + 1, method: 'ping' })).join('\n');
+  input.write(`${pings}\n`);
+  assert.equal(written.length, 1, 'only one response is written while the client is not reading');
+  assert.equal(input.isPaused(), true, 'input is paused under backpressure');
+  for (let guard = 0; callbacks.length && guard < 200; guard += 1) callbacks.shift()();
+  const ids = written.join('').split('\n').filter(Boolean).map(line => JSON.parse(line).id);
+  assert.deepEqual(ids, Array.from({ length: 50 }, (_, i) => i + 1), 'all requests are answered in order after drain');
+  assert.equal(input.isPaused(), false, 'input resumes once the queue is empty');
+});
+
+test('trace configuration errors are content-free at the MCP boundary', t => {
+  const { root } = sandbox(t);
+  fs.writeFileSync(path.join(root, '.spectra', 'trace.config.json'), JSON.stringify({ schemaVersion: 1, [SECRET]: true, sourceRoots: [`/abs/${SECRET}`] }));
+  const s = session(root);
+  t.after(s.close);
+  for (const tool of ['spectra_trace_forward', 'spectra_trace_reverse', 'spectra_gaps', 'spectra_invariants']) {
+    const text = toolError(s.call(tool, {}));
+    assert.equal(text, SOURCE_ROOTS_ERROR, tool);
+    assert.ok(!text.includes(SECRET) && !text.includes(fs.realpathSync(root)), `${tool} leaks configuration content`);
+  }
+});
+
+test('reverse trace matches equivalent spellings of the same file', t => {
+  const { root } = sandbox(t);
+  const s = session(root);
+  t.after(s.close);
+  const rows = file => JSON.parse(s.call('spectra_trace_reverse', { file }).result.content[0].text);
+  const expected = rows('src/utils/legacy.go');
+  assert.deepEqual(expected.orphans.map(row => row.spec), ['BR-999']);
+  for (const spelling of ['./src/utils/legacy.go', 'src//utils/legacy.go', 'src/utils/./legacy.go']) {
+    assert.deepEqual(rows(spelling), expected, spelling);
+  }
+  assert.ok(rows('src/billing/invoice.py').traced.length > 0);
+  assert.deepEqual(rows('./src/billing/invoice.py').traced, rows('src/billing/invoice.py').traced);
+});
+
+test('the result limit applies to the serialized tool result, not only the payload', t => {
+  const { root } = sandbox(t);
+  const rows = [];
+  for (const type of ['BR', 'US']) {
+    for (let n = 0; n < 1000; n += 1) rows.push(`| ${type}-${String(n).padStart(3, '0')} | ${'a long description of the rule '.repeat(3)} | MUST |`);
+  }
+  fs.writeFileSync(path.join(root, '.spectra', '03-business-rules.md'), rows.join('\n'));
+  // Precondition: the payload alone is under the limit, but twice it is over.
+  const specs = readSpecifications(path.join(root, '.spectra'));
+  const definitions = specs.specIds.map(id => ({ id, type: specs.specMap[id].type, description: specs.specMap[id].desc, layer: specs.specMap[id].layer, priority: specs.specMap[id].priority }));
+  const payloadBytes = Buffer.byteLength(JSON.stringify({ definitions }), 'utf8');
+  assert.ok(payloadBytes < MAX_RESULT_BYTES && payloadBytes * 2 > MAX_RESULT_BYTES, `fixture payload ${payloadBytes} bytes`);
+  const s = session(root);
+  t.after(s.close);
+  assert.match(toolError(s.call('spectra_spec', {})), /Result exceeds 524288 bytes/);
+  const small = s.call('spectra_spec', { id: 'BR-001' });
+  assert.equal(small.result.isError, false);
+  assert.ok(Buffer.byteLength(JSON.stringify(small.result), 'utf8') <= MAX_RESULT_BYTES);
 });
