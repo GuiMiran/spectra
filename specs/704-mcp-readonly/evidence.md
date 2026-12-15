@@ -27,7 +27,7 @@ Base: `main` at `7cba90a0b26ebdee3e992a6a929b41cfec2df25f`. That is the merge co
 | FR-015 | MCP-001 | T018 | `lib/mcp/tools.js` | test/mcp.negative.test.js::evidence errors and values never echo file content | spectra-validate.yml | CI |
 | FR-016 | MCP-001 | T019 | `lib/trace/compute.js` `lib/mcp/tools.js` | test/mcp.negative.test.js::MCP source scanning enforces entry, file, per-file and total byte limits<br>test/mcp.negative.test.js::scan time limit is enforced with an injected clock<br>test/trace-characterization.test.js::CLI characterization: the golden set covers every scenario and nothing else | spectra-validate.yml | CI |
 | FR-017 | MCP-001 | T020 | `lib/mcp/protocol.js` | test/mcp.negative.test.js::the initialization lifecycle is enforced | spectra-validate.yml | CI |
-| FR-018 | INV-SDD-001 | T022 | - | - | - | PENDING: CI against the final base needs #63 merged and this PR retargeted; validated locally below |
+| FR-018 | INV-SDD-001 | T022 | `specs/704-mcp-readonly/evidence.md` | test/sdd-change.test.js::a valid change is accepted after merging a newer main | spectra-validate.yml | CI |
 | FR-019 | INV-SDD-001 | T023 | - | - | - | PENDING: matrix runs in mcp-sdk-integration.yml (change 706), not in spectra-validate.yml |
 | FR-020 | MCP-001 | T024 | `docs/architecture/decisions/0027-read-only-mcp-server.md` `docs/guides/mcp-server.md` | - | - | PENDING: maintainer must accept or reject residual risks R1 and R2 |
 | FR-021 | MCP-001 | T025 | `lib/mcp/protocol.js` | test/mcp.negative.test.js::responses respect stdout backpressure: dispatch pauses until drain | spectra-validate.yml | CI |
@@ -145,6 +145,10 @@ The four unresolved Copilot threads on #66 were confirmed and fixed:
 | FR-023 reverse-trace path spellings | T027 | `lib/mcp/tools.js` | `reverse trace matches equivalent spellings of the same file` | RED before, GREEN after |
 | FR-024 serialized result limit | T028 | `lib/mcp/tools.js` | `the result limit applies to the serialized tool result, not only the payload` | RED before, GREEN after |
 
+
+## Final-base revalidation (2026-12-15)
+
+PR #66 targets `main` at `7cba90a0b26ebdee3e992a6a929b41cfec2df25f`. For head `6ed1543`, the [planning check](https://github.com/GuiMiran/spectra/actions/runs/49530981532) passed and the [trusted gate](https://github.com/GuiMiran/spectra/actions/runs/49530981518) accepted the tested merge parents and results from [Spectra Validator](https://github.com/GuiMiran/spectra/actions/runs/49530981551). The overall trusted verdict remained pending because unresolved trace rows still require evidence or review.
 - RED: with `lib/mcp/` reverted, `node --test test/mcp.negative.test.js` failed 5 tests (the 4 new ones plus the updated message assertion).
 - GREEN: `npm run verify` passed on Node v22, 384/384. CI results for the pushed head are recorded in the PR.
 - The required `INV-SDD-001 trusted` check has not run on this branch: every `SDD trusted gate` run ends in `startup_failure` before creating a job. Its cause is outside this change.
