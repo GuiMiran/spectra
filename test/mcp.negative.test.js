@@ -342,10 +342,11 @@ test('evidence errors and values never echo file content', t => {
       { id: 'db-PASSWORD-SECRET', status: 'passed' },
     ],
   }));
+  const privateTestName = 'PRIVATE-RECORDED-TEST-NAME';
   write('valid.json', JSON.stringify({
     schemaVersion: 1,
     run: { commit: 'ghp_TOKENVALUE0001', command: 'API_KEY=1 npm test' },
-    results: [{ id: 'tok-SECRET-1', status: 'passed', test: `t${'y'.repeat(1000)}` }, { id: 'AC-001', status: 'passed', test: 'ok' }],
+    results: [{ id: 'tok-SECRET-1', status: 'passed', test: `t${'y'.repeat(1000)}` }, { id: 'AC-001', status: 'passed', test: privateTestName }],
   }));
   const files = ['raw.json', 'trailing.json', 'values.json', 'valid.json'].map(name => `.spectra/${name}`);
   const s = session(root, { evidence: files });
@@ -354,6 +355,8 @@ test('evidence errors and values never echo file content', t => {
     const evidence = s.call('spectra_evidence', { path: file });
     const verify = s.call('spectra_verify_recorded', { path: file, require: ['AC-001'], expectedCommit: '1'.repeat(40) });
     assertNoLeak(evidence, `evidence ${file}`);
+    assert.ok(!JSON.stringify(evidence).includes(privateTestName), file);
+    assert.ok(!JSON.stringify(verify).includes(privateTestName), file);
     assertNoLeak(verify, `verify ${file}`);
     for (const error of evidence.result.structuredContent.errors) {
       assert.match(error.code, /^[A-Z_]+$/);
@@ -366,7 +369,7 @@ test('evidence errors and values never echo file content', t => {
   const valid = s.call('spectra_evidence', { path: '.spectra/valid.json' }).result.structuredContent;
   assert.equal(valid.run.commit, null);
   assert.equal(valid.run.command, undefined, 'run.command is not returned');
-  assert.ok(valid.results.every(result => result.test === null || result.test.length <= 200));
+  assert.deepEqual(valid.results.map(result => result.test), [null, null]);
   const verify = s.call('spectra_verify_recorded', { path: '.spectra/valid.json', require: ['AC-001'], expectedCommit: '1'.repeat(40) }).result.structuredContent;
   assert.equal(verify.recordedCommit, null);
   assert.equal(verify.provenance, 'PENDING');

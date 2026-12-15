@@ -82,8 +82,8 @@ against the persisted trace, exactly as the next `spectra trace` run would.
   returns an error, never truncated data. `spectra trace` itself is not limited.
 - Evidence output never quotes file bytes: parser and validation errors are
   returned as a code with fixed text, `run.commit` only as 7–40 hex characters,
-  result IDs and statuses only in their known formats, test names cut to 200
-  characters, and `run.command` is not returned.
+  result IDs and statuses only in their known formats, `test` always `null`,
+  and `run.command` is not returned.
 - Lifecycle: only `initialize` and `ping` are accepted until `initialize` has
   been answered; tools become available after `notifications/initialized`;
   a repeated `initialize` is rejected.
@@ -100,12 +100,10 @@ directory with a very large number of entries is still listed in full once.
 
 See ADR-0027, "Residual risks". In short:
 
-- Test names in authorized evidence files are returned as written, up to 200
-  characters. Do not authorize evidence whose test names contain secrets or
-  personal data.
-- The scan time limit is checked between files and directory listings, not
-  during them. A large source tree can block the server for a moment past the
-  limit, and it cannot be cancelled while scanning.
+The scan deadline is cooperative and is accepted only for the local pilot with
+bounded repositories. A large scan can block the server beyond the deadline,
+and the current scan cannot be cancelled. Broader use requires a separate
+decision and an interruptible scan.
 
 ## Verification
 

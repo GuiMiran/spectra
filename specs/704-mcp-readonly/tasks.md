@@ -52,7 +52,7 @@
 - [x] T022 Validate with #63's validator against `703-sdd-enforcement` and run `npm run verify`; rewrite `evidence.md` in #63's format; record base SHA (FR-018)
 - [x] T023 Record Node 18/20/22 results from the change-706 matrix run on the stacked head (FR-019)
 
-- [x] T024 Register residual risks R1 and R2 in ADR-0027 and `docs/guides/mcp-server.md`; record the readiness review and merge-method prerequisite in `evidence.md` (FR-020)
+- [x] T024 Mitigate R1 in `lib/mcp/tools.js` and record the local-pilot-only acceptance of R2 in `docs/architecture/decisions/0027-read-only-mcp-server.md`, `docs/guides/mcp-server.md` and `evidence.md` (FR-020).
 
 ## Dependencies
 

@@ -37,7 +37,7 @@ Base: `main` at `7cba90a0b26ebdee3e992a6a929b41cfec2df25f`. That is the merge co
 | FR-017 | MCP-001 | T020 | `lib/mcp/protocol.js` | test/mcp.negative.test.js::the initialization lifecycle is enforced | spectra-validate.yml | CI |
 | FR-018 | INV-SDD-001 | T022 | `specs/704-mcp-readonly/evidence.md` | test/sdd-change.test.js::a valid change is accepted after merging a newer main | spectra-validate.yml | CI |
 | FR-019 | INV-SDD-001 | T023 | - | - | - | PENDING: matrix runs in mcp-sdk-integration.yml (change 706), not in spectra-validate.yml |
-| FR-020 | MCP-001 | T024 | `docs/architecture/decisions/0027-read-only-mcp-server.md` `docs/guides/mcp-server.md` | - | - | PENDING: maintainer must accept or reject residual risks R1 and R2 |
+| FR-020 | MCP-001 | T024 | `lib/mcp/tools.js` `docs/architecture/decisions/0027-read-only-mcp-server.md` `docs/guides/mcp-server.md` | test/mcp.negative.test.js::evidence errors and values never echo file content<br>test/mcp.negative.test.js::scan time limit is enforced with an injected clock | spectra-validate.yml | CI |
 | FR-021 | MCP-001 | T025 | `lib/mcp/protocol.js` | test/mcp.negative.test.js::responses respect stdout backpressure: dispatch pauses until drain | spectra-validate.yml | CI |
 | FR-022 | MCP-001 | T026 | `lib/mcp/tools.js` | test/mcp.negative.test.js::trace configuration errors are content-free at the MCP boundary<br>test/mcp.negative.test.js::missing .spectra, invalid trace config and missing acceptance layer are tool errors | spectra-validate.yml | CI |
 | FR-023 | MCP-001 | T027 | `lib/mcp/tools.js` | test/mcp.negative.test.js::reverse trace matches equivalent spellings of the same file | spectra-validate.yml | CI |
@@ -77,6 +77,8 @@ Under the merge-commit route, the whole chain was simulated:
 
 - R1: a test name containing `password=…` is returned verbatim.
 - R2: a 1 ms deadline stopped only after 6 ms, with 4 clock reads.
+
+Maintainer decision, 2026-12-15: redact recorded test names to mitigate R1. Accept R2 only for the local pilot with bounded repositories. Wider use requires a separate decision and an interruptible scan.
 
 Both stay open until the maintainer decides.
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Redact recorded test names in MCP evidence responses while preserving result IDs and statuses.
 - Preserve fixture bytes and emit portable trace paths on Windows. The SDD
   tests use an isolated Git configuration file instead of the null device.
 - Experimental, opt-in `spectra mcp --root <dir>`: a local stdio MCP server with
