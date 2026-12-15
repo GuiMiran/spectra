@@ -104,7 +104,7 @@ Each finding was reproduced on head `66e3dd6` before planning (record: `evidence
 - **FR-016** (P1, bounded scanning): MCP trace tools scan sources with limits on directory entries visited, source files, bytes per file, total bytes and elapsed time, and fail with an explicit limit error; `spectra trace` keeps its unbounded behaviour and byte-identical goldens.
 - **FR-017** (P1, lifecycle): Only `initialize` and `ping` are accepted before a successful `initialize`; `notifications/initialized` is honoured only after it; tools require both; a second `initialize` is rejected.
 - **FR-018** (P1, stacked revalidation): Each PR is validated with #63's validator against its final target base (`main` plus its predecessors), and its evidence names that base SHA.
-- **FR-019** (P2, Node compatibility): Runtime modules use only APIs available in Node 18; `npm run verify` runs on Node 18, 20 and 22 in CI (matrix delivered by change 706) and the observed results are recorded.
+- **FR-019** (P2, Node compatibility): Runtime modules use only APIs available in Node 18; `npm run verify` runs on Node 18, 20 and 22 in Spectra Validator on the same tested merge, and a successful run requires all three jobs to pass.
 
 - **FR-020** (residual risks): MCP evidence responses must hide recorded test names (R1). The maintainer accepts the cooperative scan deadline (R2) only for the local pilot with bounded repositories. ADR-0027 and the MCP guide document the scope and limitations.
 - **FR-021** (P1, review fix, backpressure): When stdout reports backpressure, the server stops dispatching requests, pauses input and resumes after `drain`; pending requests are answered in order.

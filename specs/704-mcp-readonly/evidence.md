@@ -8,7 +8,7 @@ INV-SDD-001 as enforced by PR #63 (change 703). Issue #65, parent #64.
 - FR-012: independent, lockfile-pinned SDK client on [Node 20](https://github.com/GuiMiran/spectra/actions/runs/48578828283/job/149266597375) and [Node 22](https://github.com/GuiMiran/spectra/actions/runs/48578828283/job/149266596623).
 - FR-019: repository verification and tests on [Node 18](https://github.com/GuiMiran/spectra/actions/runs/48578828283/job/149266597050), [Node 20](https://github.com/GuiMiran/spectra/actions/runs/48578828283/job/149266597380) and [Node 22](https://github.com/GuiMiran/spectra/actions/runs/48578828283/job/149266597475).
 
-The tested 706 head diverges from PR #66 at `f213717` and lacks six commits from that revision. Rerun 706 with the updated #66 revision integrated for current-head results. These jobs ran in a separate workflow; the trusted gate still requires `spectra-validate.yml` evidence for the exact head, so FR-012 and FR-019 stay pending in its trace table.
+Those 706 runs are supporting evidence. The SDK and Node compatibility jobs now run in `spectra-validate.yml` for PR #66. Node 20 records the actual SDK test in the gate artifact; Node 18 and 22 are required for overall workflow success, and Node 22 also runs the SDK client.
 
 Base: `main` at `7cba90a0b26ebdee3e992a6a929b41cfec2df25f`. That is the merge commit of PR #63 (change 703), with parents `740ddfa` and `5f5a9bb`. This change was rebased onto it on 2026-12-10. Earlier SHAs quoted below come from before the rebase; the change content is unchanged.
 
@@ -29,14 +29,14 @@ Base: `main` at `7cba90a0b26ebdee3e992a6a929b41cfec2df25f`. That is the merge co
 | FR-009 | MCP-001 | T012 | `lib/mcp/tools.js` | test/mcp.server.test.js::evidence semantics never yield an assurance PASS<br>test/mcp.server.test.js::evidence tool reports recorded results without executing anything | spectra-validate.yml | CI |
 | FR-010 | MCP-001 | T006 | `lib/mcp/tools.js` | test/mcp.server.test.js::spec, invariants and filters return declared definitions as data | spectra-validate.yml | CI |
 | FR-011 | INV-SDD-001 | T013 | `docs/guides/mcp-server.md` `docs/architecture/decisions/0027-read-only-mcp-server.md` `harness/spectra-matrix.json` `package.json` | test/repository-navigation.test.js::documentation indexes do not contain broken local Markdown links | spectra-validate.yml | CI |
-| FR-012 | MCP-001 | T009 | `integration/mcp-sdk-client.mjs` | - | - | PENDING: the independent SDK client runs in the change 706 workflow, not in spectra-validate.yml |
+| FR-012 | MCP-001 | T030 | `integration/mcp-sdk-client.mjs` `.github/workflows/spectra-validate.yml` `integration/mcp-sdk/package.json` `integration/mcp-sdk/package-lock.json` | test/mcp-validator-ci.test.js::independent MCP SDK client runs against the tested merge | spectra-validate.yml | CI |
 | FR-013 | INV-SDD-001 | T017 | `docs/architecture/decisions/0027-read-only-mcp-server.md` | test/repository-navigation.test.js::architecture decision records have unique numbers | spectra-validate.yml | CI |
 | FR-014 | MCP-001 | T018 | `lib/mcp/workspace.js` `lib/mcp/index.js` `bin/spectra.js` | test/mcp.negative.test.js::evidence tools read only files the operator authorized at startup | spectra-validate.yml | CI |
 | FR-015 | MCP-001 | T018 | `lib/mcp/tools.js` | test/mcp.negative.test.js::evidence errors and values never echo file content | spectra-validate.yml | CI |
 | FR-016 | MCP-001 | T019 | `lib/trace/compute.js` `lib/mcp/tools.js` | test/mcp.negative.test.js::MCP source scanning enforces entry, file, per-file and total byte limits<br>test/mcp.negative.test.js::scan time limit is enforced with an injected clock<br>test/trace-characterization.test.js::CLI characterization: the golden set covers every scenario and nothing else | spectra-validate.yml | CI |
 | FR-017 | MCP-001 | T020 | `lib/mcp/protocol.js` | test/mcp.negative.test.js::the initialization lifecycle is enforced | spectra-validate.yml | CI |
 | FR-018 | INV-SDD-001 | T022 | `specs/704-mcp-readonly/evidence.md` | test/sdd-change.test.js::a valid change is accepted after merging a newer main | spectra-validate.yml | CI |
-| FR-019 | INV-SDD-001 | T023 | - | - | - | PENDING: matrix runs in mcp-sdk-integration.yml (change 706), not in spectra-validate.yml |
+| FR-019 | INV-SDD-001 | T030 | `.github/workflows/spectra-validate.yml` | test/mcp-validator-ci.test.js::Spectra Validator runs repository verification on Node 18, 20 and 22 | spectra-validate.yml | CI |
 | FR-020 | MCP-001 | T024 | `lib/mcp/tools.js` `docs/architecture/decisions/0027-read-only-mcp-server.md` `docs/guides/mcp-server.md` | test/mcp.negative.test.js::evidence errors and values never echo file content<br>test/mcp.negative.test.js::scan time limit is enforced with an injected clock | spectra-validate.yml | CI |
 | FR-021 | MCP-001 | T025 | `lib/mcp/protocol.js` | test/mcp.negative.test.js::responses respect stdout backpressure: dispatch pauses until drain | spectra-validate.yml | CI |
 | FR-022 | MCP-001 | T026 | `lib/mcp/tools.js` | test/mcp.negative.test.js::trace configuration errors are content-free at the MCP boundary<br>test/mcp.negative.test.js::missing .spectra, invalid trace config and missing acceptance layer are tool errors | spectra-validate.yml | CI |
@@ -45,7 +45,7 @@ Base: `main` at `7cba90a0b26ebdee3e992a6a929b41cfec2df25f`. That is the merge co
 | FR-025 | INV-SDD-001 | T029 | `.gitattributes` `bin/spectra.js` `lib/mcp/tools.js` `lib/mcp/workspace.js` `lib/trace/compute.js` `lib/trace/source-roots.js` `specs/708-windows-verification/spec.md` `specs/708-windows-verification/plan.md` `specs/708-windows-verification/tasks.md` `specs/708-windows-verification/evidence.md` | test/a1-projection.test.js::projects original byte-pinned recorded evidence deterministically without scoring or authority<br>test/mcp.server.test.js::forward, reverse and gap results agree with the matrix spectra trace writes<br>test/mcp.negative.test.js::reverse trace matches equivalent spellings of the same file<br>test/sdd-change.test.js::a valid change is accepted | spectra-validate.yml | CI |
 
 
-Two rows are PENDING because no CI has run for them yet: FR-012 runs only in change 706, and FR-018 needs #63 merged. FR-019 is PENDING until the 706 matrix run is recorded here. The `CI` rows are judged by `INV-SDD-001 trusted` from the `spectra-validate.yml` run for the exact head. Until #63 is on `main` that job does not exist, so the CI rows are verified only by the local and PR runs recorded below.
+The `CI` rows are judged by `INV-SDD-001 trusted` from the `spectra-validate.yml` run for the exact head. Earlier reproductions below are historical.
 
 ## Readiness review (2026-12-10)
 
@@ -87,7 +87,7 @@ Both stay open until the maintainer decides.
 - `harness/spectra-matrix.json`: new entry `MCP-001` (owner `lib/mcp/`), used as the invariant of the MCP trace rows.
 - `package.json`: `test:syntax` checks the new modules. No dependencies were added.
 
-No workflow, validator, hook, `.claude/`, agent-instruction or CODEOWNERS file is changed here. The `AGENTS.md` route is change 705; the CI workflow is change 706.
+- `.github/workflows/spectra-validate.yml`: brings the SDK and matrix from 706 into the workflow that supplies exact-HEAD evidence. Preserves the required job names, reporter and read-only permissions. Code-owner review is required; reviewer status is pending.
 
 ## Findings reproduced before fixing (head `66e3dd6`)
 

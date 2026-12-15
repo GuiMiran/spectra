@@ -4,6 +4,8 @@
 
 - [x] T029 Apply FR-025 in `.gitattributes`, `bin/spectra.js`, `lib/mcp/tools.js`, `lib/mcp/workspace.js`, `lib/trace/compute.js` and `lib/trace/source-roots.js`. Follow the supporting packet in `specs/708-windows-verification/spec.md`, `specs/708-windows-verification/plan.md`, `specs/708-windows-verification/tasks.md` and `specs/708-windows-verification/evidence.md`.
 
+- [x] T030 Deliver FR-012 and FR-019 in `.github/workflows/spectra-validate.yml`. Reuse `integration/mcp-sdk/package.json` and `integration/mcp-sdk/package-lock.json` from change 706 and record the real SDK execution in the Node 20 evidence job via `test/mcp-validator-ci.test.js`.
+
 **Input**: `specs/704-mcp-readonly/spec.md`, `plan.md`
 
 **Format**: `[ID] [P?] [Story] Description (requirements)`
