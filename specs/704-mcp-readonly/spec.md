@@ -111,6 +111,7 @@ Each finding was reproduced on head `66e3dd6` before planning (record: `evidence
 - **FR-022** (P1, review fix, content-free trace configuration errors): Trace-configuration errors at the MCP boundary are a fixed message that quotes no path, key or file content; `spectra trace` keeps its diagnostics.
 - **FR-023** (P2, review fix, reverse-trace paths): `spectra_trace_reverse` filters on the normalized root-relative path, so `./a/b`, `a//b` and `a/./b` match `a/b`.
 - **FR-024** (P2, review fix, result limit): The 512 KiB limit applies to the serialized tool result, which carries the payload as text and as `structuredContent`.
+- **FR-025** (P2, portability): Preserve the bytes of versioned text fixtures on Windows, emit portable relative trace paths, and run the Windows-compatible verification suite with isolated Git configuration.
 
 ### Key Entities
 

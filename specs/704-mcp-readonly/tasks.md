@@ -1,5 +1,9 @@
 # Tasks: SPECTRA MCP Server — read-only MVP
 
+## Native Windows verification
+
+- [x] T029 Apply FR-025 in `.gitattributes`, `bin/spectra.js`, `lib/mcp/tools.js`, `lib/mcp/workspace.js`, `lib/trace/compute.js` and `lib/trace/source-roots.js`. Follow the supporting packet in `specs/708-windows-verification/spec.md`, `specs/708-windows-verification/plan.md`, `specs/708-windows-verification/tasks.md` and `specs/708-windows-verification/evidence.md`.
+
 **Input**: `specs/704-mcp-readonly/spec.md`, `plan.md`
 
 **Format**: `[ID] [P?] [Story] Description (requirements)`
