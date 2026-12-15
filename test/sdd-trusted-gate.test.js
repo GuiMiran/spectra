@@ -1,13 +1,22 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const { createHash, generateKeyPairSync, sign } = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const adapter = path.join(__dirname, '../.github/sdd/trusted_gate.py');
+const python = process.platform === 'win32' ? 'python' : 'python3';
+const env = { ...process.env };
+if (process.platform === 'win32') {
+  const execPath = execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim();
+  const gitBin = path.join(path.dirname(path.dirname(execPath)), 'bin');
+  if (fs.existsSync(path.join(gitBin, 'openssl.exe'))) {
+    env.Path = [process.env.Path || process.env.PATH, gitBin].join(path.delimiter);
+  }
+}
 const head = 'a'.repeat(40);
 const base = 'b'.repeat(40);
 const revision = 'c'.repeat(40);
@@ -45,7 +54,7 @@ function fixture(t) {
     'pr=json.loads((d/"pr.json").read_text()); args=(p,63,d/"receipt.json",d/"receipt.sig",1800000000)',
   ].join('\n');
   const run = (tail) => {
-    const res = spawnSync('python3', ['-I', '-c', code+'\n'+tail, adapter, dir], { encoding: 'utf8' });
+    const res = spawnSync(python, ['-I', '-c', code+'\n'+tail, adapter, dir], { encoding: 'utf8', env });
     assert.equal(res.status, 0, res.stderr);
     return JSON.parse(res.stdout);
   };

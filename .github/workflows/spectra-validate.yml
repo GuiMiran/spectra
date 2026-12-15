@@ -15,15 +15,26 @@ jobs:
   node-verify:
     name: Verify Node contracts
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: 20
+
+      - name: Install locked SDK outside the checkout
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/mcp-sdk"
+          cp integration/mcp-sdk/package.json integration/mcp-sdk/package-lock.json "$RUNNER_TEMP/mcp-sdk/"
+          npm ci --prefix "$RUNNER_TEMP/mcp-sdk" --ignore-scripts --no-audit --no-fund
+          printf 'SPECTRA_SDK_DIR=%s\n' "$RUNNER_TEMP/mcp-sdk" >> "$GITHUB_ENV"
 
       - name: Verify repository and run tests
         run: npm run verify
@@ -72,6 +83,34 @@ jobs:
 
       - name: Audit retired Azure DevOps YAML tasks
         run: npm run audit:azure-tasks -- .
+
+  node-compat:
+    name: Node compatibility (${{ matrix.node }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 22]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Verify repository and run tests
+        run: |
+          npm run verify
+      # The locked SDK requires Node >=20; Node 20 runs it in node-verify.
+      - name: Install locked SDK and run independent client on Node 22
+        if: matrix.node == 22
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/mcp-sdk"
+          cp integration/mcp-sdk/package.json integration/mcp-sdk/package-lock.json "$RUNNER_TEMP/mcp-sdk/"
+          npm ci --prefix "$RUNNER_TEMP/mcp-sdk" --ignore-scripts --no-audit --no-fund
+          node integration/mcp-sdk-client.mjs --sdk-dir "$RUNNER_TEMP/mcp-sdk"
 
   spectra-validate:
     name: Validate Spectra specs

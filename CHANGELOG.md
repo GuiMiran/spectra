@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Redact recorded test names in MCP evidence responses while preserving result IDs and statuses.
+- Preserve fixture bytes and emit portable trace paths on Windows. The SDD
+  tests use an isolated Git configuration file instead of the null device.
+- Experimental, opt-in `spectra mcp --root <dir>`: a local stdio MCP server with
+  seven read-only tools for specs, invariants, forward/reverse trace, gaps and
+  recorded evidence (ADR-0027). No writes, commands, network or environment
+  access; evidence responses never report an assurance PASS. Not released.
+- `spectra mcp` hardening: evidence files must be authorized with repeatable
+  `--evidence` at startup; evidence errors never quote file content; trace tools
+  scan sources within entry, file, byte and time limits; the MCP initialization
+  lifecycle is enforced. `spectra trace` and `spectra verify` are unchanged.
+- `spectra mcp` review fixes: responses respect stdout backpressure; trace
+  configuration errors are content-free; reverse trace accepts equivalent path
+  spellings; the 512 KiB limit covers the complete serialized tool result.
+- `spectra trace` and `spectra verify` now delegate to `lib/trace/compute.js`,
+  `lib/trace/render.js` and `lib/verification/report.js`; output and
+  `.spectra/12-trace.md` persistence are unchanged (characterization tests).
 - Add a standalone adapter for verifying signed SDD evidence and publishing an exact-commit check. It requires separate commissioning.
 - Keep the SDD gate non-green while required evidence is pending, and reject ambiguous or placeholder release notes.
 - Enforce `INV-SDD-001` on this repository's pull requests: resolvable trace, CI results bound to the

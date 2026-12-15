@@ -267,6 +267,14 @@
       "verify": [
         "npm run verify"
       ]
+    },
+    {
+      "id": "MCP-001",
+      "requirement": "The opt-in MCP server is read-only and confined to its workspace root; trace tools reuse the CLI trace computation without persisting, and evidence responses never report an assurance PASS.",
+      "owner": "lib/mcp/",
+      "artifacts": ["lib/mcp/index.js", "lib/mcp/protocol.js", "lib/mcp/tools.js", "lib/mcp/workspace.js", "lib/trace/compute.js", "lib/trace/render.js", "lib/verification/report.js", "docs/architecture/decisions/0027-read-only-mcp-server.md", "docs/guides/mcp-server.md", "integration/mcp-sdk-client.mjs"],
+      "evidence": ["test/mcp.server.test.js", "test/mcp.negative.test.js", "test/trace-characterization.test.js"],
+      "verify": ["npm run verify", "node integration/mcp-sdk-client.mjs --sdk-dir <out-of-tree @modelcontextprotocol/sdk 1.32.2> (not in CI yet)"]
     }
   ]
 }

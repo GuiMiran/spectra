@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "run": { "command": "pytest", "commit": "1111111111111111111111111111111111111111", "executedAt": "2026-12-01T10:00:00Z" },
+  "results": [
+    { "id": "AC-001", "status": "passed", "test": "test_total" },
+    { "id": "AC-002", "status": "passed", "test": "test_freeze" },
+    { "id": "AC-003", "status": "failed", "test": "test_unique" }
+  ]
+}

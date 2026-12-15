@@ -53,11 +53,14 @@ Actúas como experto en Spec-Driven Development usando Spectra.
 
 ### 3. Como MCP Server
 
-Este repositorio no publica actualmente un servidor MCP. No configures
-`@spectra/mcp-server`: ese paquete no forma parte de SPECTRA. Una integración
-futura debería comenzar con herramientas de solo lectura para consultar specs,
-trazas y evidencia, y requerirá una decisión de arquitectura y límites de
-permisos separados.
+Existe un servidor MCP local, experimental y de solo lectura:
+`spectra mcp --root <dir>` (stdio). Consulta specs, invariantes, traza
+bidireccional, gaps y evidencia registrada; no escribe, no ejecuta comandos y
+nunca certifica comportamiento. Solo está disponible desde una copia del
+código fuente hasta que un mantenedor apruebe una release; no configures
+`@spectra/mcp-server`, que no forma parte de SPECTRA. Ver
+[servidor MCP de solo lectura](mcp-server.md) y
+[ADR-0027](../architecture/decisions/0027-read-only-mcp-server.md).
 
 ### 4. En Instrucciones Globales de Copilot
 

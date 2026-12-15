@@ -1,0 +1,5 @@
+{
+  "status": 1,
+  "stdout": "\n\u001b[1m\u001b[35m  SPECTRA-TRACE  —  Building traceability matrix...\u001b[0m\n\n\u001b[33m  ⚠  No .spectra/ directory found. Run: spectra init\u001b[0m\n\n",
+  "stderr": ""
+}

@@ -39,6 +39,7 @@ and change rules are in [`../AGENTS.md`](../AGENTS.md).
 
 - [Quickstart](guides/quickstart.md) — select an adoption route and scaffold the canonical `.spectra/` layers.
 - [Agent visibility](guides/agent-visibility.md) — expose Spectra instructions to agent runtimes.
+- [Read-only MCP server](guides/mcp-server.md) — experimental local stdio server for specs, trace, gaps and recorded evidence; unreleased.
 - [OpenSpec integration](guides/openspec-integration.md)
 - [npm availability](guides/npm-availability.md)
 - [Publishing](guides/publishing.md)

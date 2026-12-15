@@ -1,0 +1,5 @@
+{
+  "status": 1,
+  "stdout": "{\n  \"success\": false,\n  \"mode\": \"recorded-evidence-only\",\n  \"requiredSource\": \"<ROOT>/.spectra/11-acceptance-criteria.md\",\n  \"evidenceFile\": \"<ROOT>/.spectra/evidence.json\",\n  \"state\": \"valid\",\n  \"required\": [\n    \"AC-001\",\n    \"AC-002\",\n    \"AC-003\"\n  ],\n  \"passed\": [\n    \"AC-001\",\n    \"AC-002\"\n  ],\n  \"failed\": [\n    \"AC-003\"\n  ],\n  \"skipped\": [],\n  \"missing\": [],\n  \"counts\": {\n    \"requested\": 3,\n    \"present\": 3,\n    \"passed\": 2,\n    \"failed\": 1,\n    \"skipped\": 0,\n    \"missing\": 0,\n    \"passedCoverage\": 0.6666666666666666\n  },\n  \"errors\": []\n}\n",
+  "stderr": ""
+}

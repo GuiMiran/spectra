@@ -1,0 +1,5 @@
+{
+  "status": 1,
+  "stdout": "\n\u001b[1m\u001b[35m  SPECTRA-TRACE  —  Building traceability matrix...\u001b[0m\n\n  \u001b[90mFound\u001b[0m \u001b[1m\u001b[97m9\u001b[0m \u001b[90mdefinitions across layers 00–11\u001b[0m · \u001b[1m\u001b[97m6\u001b[0m \u001b[90mtraceable specs\u001b[0m\n\n\u001b[31m  ❌  .spectra/trace.config.json must declare schemaVersion 1.\u001b[0m\n\n",
+  "stderr": ""
+}
