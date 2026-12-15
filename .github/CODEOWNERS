@@ -9,6 +9,8 @@ GEMINI.md @GuiMiran
 /agents/ @GuiMiran
 /docs/prompts/ @GuiMiran
 /lib/verification/ @GuiMiran
+/lib/mcp/ @GuiMiran
+/lib/trace/ @GuiMiran
 /lib/evaluation/ @GuiMiran
 /lib/evolution/prompt-evolution.js @GuiMiran
 /evals/ @GuiMiran
