@@ -182,7 +182,7 @@ test('recorded verification report equals spectra verify --json for the same sco
     const args = ['verify', '--json', ...(scope.length ? ['--require', scope.join(',')] : [])];
     const cli = JSON.parse(childProcess.spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: 'utf8' }).stdout);
     const real = fs.realpathSync(root);
-    const relative = value => (value === 'explicit' ? value : path.relative(real, value));
+    const relative = value => (value === 'explicit' ? value : path.relative(real, value).split(path.sep).join('/'));
     assert.deepEqual(mcp.report, { ...cli, requiredSource: relative(cli.requiredSource), evidenceFile: relative(cli.evidenceFile) });
   }
 });

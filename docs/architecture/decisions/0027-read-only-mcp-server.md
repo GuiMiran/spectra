@@ -61,7 +61,7 @@ for a read-only adapter only.
   `assurance` is `FAIL` on any recorded failure or mismatch and `PENDING`
   otherwise. The adapter never returns an assurance `PASS`.
 
-## Residual risks (open, awaiting maintainer acceptance)
+## Residual risks and pilot decision
 
 - **R1 — test names are disclosed.** `spectra_evidence` returns each result's
   `test` string from an authorized evidence file, cut to 200 characters but
@@ -76,6 +76,11 @@ for a read-only adapter only.
   `notifications/cancelled` is not honoured. Mitigations not taken here: scan in
   a worker thread with a hard kill (the static boundary control currently forbids
   `worker_threads`), or a separate process supervised by the client.
+
+The maintainer decision of 2026-12-15 supersedes the original risk descriptions above:
+
+- **R1 — mitigated.** The MCP response retains the `test` field as `null` and never returns a recorded test name.
+- **R2 — accepted only for the local pilot.** Use bounded local repositories. Broader use requires a separate decision and a scan that can be interrupted.
 
 ## Consequences
 

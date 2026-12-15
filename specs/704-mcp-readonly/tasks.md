@@ -1,5 +1,9 @@
 # Tasks: SPECTRA MCP Server — read-only MVP
 
+## Native Windows verification
+
+- [x] T029 Apply FR-025 in `.gitattributes`, `bin/spectra.js`, `lib/mcp/tools.js`, `lib/mcp/workspace.js`, `lib/trace/compute.js` and `lib/trace/source-roots.js`. Follow the supporting packet in `specs/708-windows-verification/spec.md`, `specs/708-windows-verification/plan.md`, `specs/708-windows-verification/tasks.md` and `specs/708-windows-verification/evidence.md`.
+
 **Input**: `specs/704-mcp-readonly/spec.md`, `plan.md`
 
 **Format**: `[ID] [P?] [Story] Description (requirements)`
@@ -48,7 +52,7 @@
 - [x] T022 Validate with #63's validator against `703-sdd-enforcement` and run `npm run verify`; rewrite `evidence.md` in #63's format; record base SHA (FR-018)
 - [x] T023 Record Node 18/20/22 results from the change-706 matrix run on the stacked head (FR-019)
 
-- [x] T024 Register residual risks R1 and R2 in ADR-0027 and `docs/guides/mcp-server.md`; record the readiness review and merge-method prerequisite in `evidence.md` (FR-020)
+- [x] T024 Mitigate R1 in `lib/mcp/tools.js` and record the local-pilot-only acceptance of R2 in `docs/architecture/decisions/0027-read-only-mcp-server.md`, `docs/guides/mcp-server.md` and `evidence.md` (FR-020).
 
 ## Dependencies
 
@@ -61,3 +65,10 @@ T001 → T002/T003 → T004 → T005–T012 → T013 → T014 → T015. T009 dep
 - Coverage gap accepted: CI execution of the SDK client needs a workflow change (invariant 8) → PENDING, separate PR.
 - Ambiguity resolved in clarification: SDK runtime dependency rejected.
 - No task alters evaluators, hooks, `.claude/`, workflows or release configuration.
+
+## Review fixes (Copilot review threads on #66, 2026-12-14)
+
+- [x] T025 RED: backpressure test in `test/mcp.negative.test.js`; GREEN: `lib/mcp/protocol.js` pending queue, input pause and `drain` resume (FR-021)
+- [x] T026 RED: content-free trace-configuration test, existing exact-message assertion now expects the fixed text; GREEN: `lib/mcp/tools.js` `SOURCE_ROOTS_ERROR` (FR-022)
+- [x] T027 RED: equivalent-spelling test for `spectra_trace_reverse`; GREEN: `lib/mcp/tools.js` compares the normalized relative path (FR-023)
+- [x] T028 RED: serialized-result limit test with a payload between 256 and 512 KiB; GREEN: `lib/mcp/tools.js` measures the complete result (FR-024)

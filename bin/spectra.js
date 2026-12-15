@@ -744,7 +744,7 @@ function cmdVerify() {
       p();
       p(bd(CY, '  SPECTRA VERIFY'));
       p();
-      p(`  Evidence file    ${c(DM, path.relative(process.cwd(), result.file))}`);
+      p(`  Evidence file    ${c(DM, path.relative(process.cwd(), result.file).split(path.sep).join('/'))}`);
       p(`  Required IDs     ${bd(WH, String(requiredIds.length))} (${explicitIds.length ? 'explicit scope' : 'acceptance layer'})`);
       p(`  Passed           ${bd(result.passed.length === requiredIds.length ? GR : YL, String(result.passed.length))}`);
       p(`  Failed           ${bd(result.failed.length ? RD : GR, String(result.failed.length))}`);

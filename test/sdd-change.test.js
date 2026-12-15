@@ -7,6 +7,7 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const test = require('node:test');
 
 const ROOT = path.join(__dirname, '..');
@@ -50,25 +51,41 @@ const impl = () => ({
 function repo(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sdd-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const env = { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' };
+  const config = path.join(dir, '.git', 'test-global-config');
+  fs.mkdirSync(path.dirname(config));
+  fs.writeFileSync(config, '');
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: config, GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' };
+  execFileSync('git', ['config', '--file', config, '--add', 'safe.directory', fs.realpathSync(dir).split(path.sep).join('/')], { env });
   const git = (...a) => execFileSync('git', a, { cwd: dir, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   const commit = (files) => {
+    const symlinks = [];
     for (const [p, body] of Object.entries(files)) {
       const file = path.join(dir, p);
       fs.rmSync(file, { force: true });
       if (body === null) continue;
       fs.mkdirSync(path.dirname(file), { recursive: true });
-      if (typeof body === 'object') fs.symlinkSync(body.link, file);
-      else fs.writeFileSync(file, body);
+      if (typeof body === 'object') {
+        fs.writeFileSync(file, body.link);
+        symlinks.push(p);
+      } else fs.writeFileSync(file, body);
     }
     git('add', '-A');
+    for (const p of symlinks) {
+      const blob = git('hash-object', '-w', '--no-filters', '--', p);
+      git('update-index', '--cacheinfo', `120000,${blob},${p}`);
+    }
     git('commit', '-q', '--allow-empty', '-m', 'c');
     return git('rev-parse', 'HEAD');
   };
   git('init', '-q', '-b', 'main');
   return { dir, git, commit, base: commit(baseFiles()) };
 }
-const run = (dir, script, ...args) => spawnSync('python3', ['-I', script, ...args], { cwd: dir, encoding: 'utf8' });
+const python = process.platform === 'win32' ? 'python' : 'python3';
+const run = (dir, script, ...args) => {
+  const config = path.join(dir, '.git', 'test-global-config');
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: config, GIT_CONFIG_NOSYSTEM: '1' };
+  return spawnSync(python, ['-I', script, ...args], { cwd: dir, encoding: 'utf8', env });
+};
 const build = (t, { plan = {}, work = {} } = {}) => {
   const r = repo(t);
   r.commit({ ...planning(), ...plan });
@@ -312,7 +329,8 @@ test('the CI reporter records executed results and their provenance', (t) => {
   fs.writeFileSync(path.join(dir, 'a.test.js'), "const t=require('node:test');t('ok',()=>{});t('bad',()=>{throw 1});t('later',{skip:true},()=>{});");
   const env = { ...process.env, HEAD_SHA: 'abc', GITHUB_SHA: 'def', GITHUB_RUN_ID: '7', GITHUB_RUN_ATTEMPT: '1' };
   delete env.NODE_TEST_CONTEXT;
-  const out = spawnSync(process.execPath, ['--test', `--test-reporter=${path.join(ROOT, 'scripts/sdd-reporter.mjs')}`, '--test-reporter-destination=stdout', 'a.test.js'], { cwd: dir, env, encoding: 'utf8' });
+  const reporter = pathToFileURL(path.join(ROOT, 'scripts/sdd-reporter.mjs')).href;
+  const out = spawnSync(process.execPath, ['--test', `--test-reporter=${reporter}`, '--test-reporter-destination=stdout', 'a.test.js'], { cwd: dir, env, encoding: 'utf8' });
   const record = JSON.parse(out.stdout);
   assert.deepEqual([record.headSha, record.mergeSha, record.runId, record.runAttempt], ['abc', 'def', '7', '1']);
   const status = Object.fromEntries(record.results.map((x) => [`${x.file}::${x.name}`, x.status]));
