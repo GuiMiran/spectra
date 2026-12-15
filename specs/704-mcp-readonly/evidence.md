@@ -1,6 +1,14 @@
 # Verification record — 704 read-only MCP server
 
 INV-SDD-001 as enforced by PR #63 (change 703). Issue #65, parent #64.
+## Complementary CI evidence from change 706
+
+[PR #68](https://github.com/GuiMiran/spectra/pull/68) ran [MCP SDK client workflow 48578828283](https://github.com/GuiMiran/spectra/actions/runs/48578828283) at `958c13cf1c4b234a87e18c43de4343057ed8c153`. All five jobs passed:
+
+- FR-012: independent, lockfile-pinned SDK client on [Node 20](https://github.com/GuiMiran/spectra/actions/runs/48578828283/job/149266597375) and [Node 22](https://github.com/GuiMiran/spectra/actions/runs/48578828283/job/149266596623).
+- FR-019: repository verification and tests on [Node 18](https://github.com/GuiMiran/spectra/actions/runs/48578828283/job/149266597050), [Node 20](https://github.com/GuiMiran/spectra/actions/runs/48578828283/job/149266597380) and [Node 22](https://github.com/GuiMiran/spectra/actions/runs/48578828283/job/149266597475).
+
+The tested 706 head diverges from PR #66 at `f213717` and lacks six commits from that revision. Rerun 706 with the updated #66 revision integrated for current-head results. These jobs ran in a separate workflow; the trusted gate still requires `spectra-validate.yml` evidence for the exact head, so FR-012 and FR-019 stay pending in its trace table.
 
 Base: `main` at `7cba90a0b26ebdee3e992a6a929b41cfec2df25f`. That is the merge commit of PR #63 (change 703), with parents `740ddfa` and `5f5a9bb`. This change was rebased onto it on 2026-12-10. Earlier SHAs quoted below come from before the rebase; the change content is unchanged.
 
