@@ -100,7 +100,8 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - name: Verify repository and run tests
-        run: npm run verify
+        run: |
+          npm run verify
       # The locked SDK requires Node >=20; Node 20 runs it in node-verify.
       - name: Install locked SDK and run independent client on Node 22
         if: matrix.node == 22

@@ -17,7 +17,8 @@ test('Spectra Validator runs repository verification on Node 18, 20 and 22', () 
   assert.match(primary, /run: npm run verify\b/);
   assert.match(primary, /--test-reporter=\.\/scripts\/sdd-reporter\.mjs/);
   assert.match(matrix, /node: \[18, 22\]/);
-  assert.match(matrix, /run: npm run verify\b/);
+  assert.match(matrix, /run: \|\r?\n\s+npm run verify\b/);
+  assert.equal((workflow.match(/run: npm run verify\b/g) || []).length, 1, 'keep the gate marker unique to the required job');
 });
 
 test('independent MCP SDK client runs against the tested merge', {
