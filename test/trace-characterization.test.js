@@ -36,7 +36,14 @@ function copyFixture() {
 
 function normalize(text, root) {
   const today = new Date().toISOString().split('T')[0];
-  return text.split(fs.realpathSync(root)).join('<ROOT>').split(root).join('<ROOT>').split(today).join('<TODAY>');
+  const roots = [fs.realpathSync(root), root];
+  const rootForms = roots.flatMap(value => [value, JSON.stringify(value).slice(1, -1)]);
+  let normalized = text;
+  for (const rootForm of rootForms) normalized = normalized.split(rootForm).join('<ROOT>');
+  if (path.sep === '\\') {
+    normalized = normalized.replace(/<ROOT>(?:\\+[^\s"'<>|]+)+/g, value => value.replace(/\\+/g, '/'));
+  }
+  return normalized.split(today).join('<TODAY>');
 }
 
 function capture(name) {

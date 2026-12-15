@@ -19,10 +19,16 @@ const F = 'specs/900-demo/';
 const T1 = 'adds two numbers';
 const repoName = 'example/spectra';
 const real = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
-const env = { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' };
+const python = process.platform === 'win32' ? 'python' : 'python3';
+// Python reports Windows file permissions without the POSIX 0600 semantics required by the issuer.
+const requiresPosixKey = { skip: process.platform === 'win32' && 'issuer requires POSIX private-key permissions' };
 
 function gitRepo(dir) {
-  fs.mkdirSync(dir, { recursive: true });
+  const config = path.join(dir, '.git', 'test-global-config');
+  fs.mkdirSync(path.dirname(config), { recursive: true });
+  fs.writeFileSync(config, '');
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: config, GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' };
+  execFileSync('git', ['config', '--file', config, '--add', 'safe.directory', fs.realpathSync(dir).split(path.sep).join('/')], { env });
   const git = (...a) => execFileSync('git', a, { cwd: dir, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   const commit = (files) => {
     for (const [p, body] of Object.entries(files)) {
@@ -37,7 +43,7 @@ function gitRepo(dir) {
     return git('rev-parse', 'HEAD');
   };
   git('init', '-q', '-b', 'main');
-  return { dir, git, commit };
+  return { dir, git, commit, env };
 }
 
 // A candidate repository holding a valid INV-SDD-001 change (same shape as test/sdd-change.test.js).
@@ -74,6 +80,7 @@ function setup(t, options = {}) {
   const revision = verifier.commit(Object.fromEntries(['check_change.py', 'trusted_gate.py', 'issue_receipt.py']
     .filter((f) => fs.existsSync(path.join(SDD, f))).map((f) => [`.github/sdd/${f}`, fs.readFileSync(path.join(SDD, f), 'utf8')])));
   const cand = candidate(root, options.candidate);
+  verifier.git('config', '--global', '--add', 'safe.directory', fs.realpathSync(cand.dir).split(path.sep).join('/'));
   const { publicKey, privateKey } = generateKeyPairSync('ed25519');
   const keyDir = path.join(root, 'protected');
   fs.mkdirSync(keyDir, { mode: 0o700 });
@@ -86,17 +93,17 @@ function setup(t, options = {}) {
     base: { ref: 'main', sha: cand.base, repo: { full_name: repoName } }, head: { sha: cand.head } };
   fs.writeFileSync(path.join(keyDir, 'pr.json'), JSON.stringify(pr));
   const out = path.join(root, 'out');
-  const issue = ({ suite = [process.execPath, '--test'], keyPath = key, extraEnv = {} } = {}) => spawnSync('python3', ['-I',
+  const issue = ({ suite = [process.execPath, '--test'], keyPath = key, extraEnv = {} } = {}) => spawnSync(python, ['-I',
     path.join(verifier.dir, '.github/sdd/issue_receipt.py'), '--policy', path.join(keyDir, 'policy.json'), '--key', keyPath,
     '--repo-dir', cand.dir, '--pr-json', path.join(keyDir, 'pr.json'), '--run-id', 'issuer-1', '--out', out,
-    ...(suite ? ['--suite-cmd', JSON.stringify(suite)] : [])], { encoding: 'utf8', env: { ...process.env, ...extraEnv } });
+    ...(suite ? ['--suite-cmd', JSON.stringify(suite)] : [])], { encoding: 'utf8', env: { ...verifier.env, ...extraEnv } });
   // Verify the issued receipt with the verifier's own adapter against the same PR snapshot.
   const decide = () => {
     const code = ['import importlib.util,json,pathlib,sys,time', 'sys.dont_write_bytecode=True',
       's=importlib.util.spec_from_file_location("gate",sys.argv[1]);g=importlib.util.module_from_spec(s);s.loader.exec_module(g)',
       'd=pathlib.Path(sys.argv[2]);o=pathlib.Path(sys.argv[3]);p=g.load_policy(d/"policy.json");pr=json.loads((d/"pr.json").read_text())',
       'print(json.dumps(g.decide(pr,p,63,o/"receipt.json",o/"receipt.sig",int(time.time()))))'].join('\n');
-    const res = spawnSync('python3', ['-I', '-c', code, path.join(verifier.dir, '.github/sdd/trusted_gate.py'), keyDir, out], { encoding: 'utf8' });
+    const res = spawnSync(python, ['-I', '-c', code, path.join(verifier.dir, '.github/sdd/trusted_gate.py'), keyDir, out], { encoding: 'utf8' });
     assert.equal(res.status, 0, res.stderr);
     return JSON.parse(res.stdout);
   };
@@ -104,7 +111,7 @@ function setup(t, options = {}) {
   return { root, cand, key, keyDir, out, issue, decide, receipt, verifier };
 }
 
-test('the issuer signs a receipt the adapter verifies for the exact head, base and merge', (t) => {
+test('the issuer signs a receipt the adapter verifies for the exact head, base and merge', requiresPosixKey, (t) => {
   const s = setup(t);
   const res = s.issue();
   assert.equal(res.status, 0, res.stderr);
@@ -114,7 +121,7 @@ test('the issuer signs a receipt the adapter verifies for the exact head, base a
   assert.equal(s.decide().verdict, 'PASS');
 });
 
-test('without an isolated suite runner the inventory stays pending', (t) => {
+test('without an isolated suite runner the inventory stays pending', requiresPosixKey, (t) => {
   const s = setup(t);
   assert.equal(s.issue({ suite: null }).status, 0);
   assert.deepEqual(s.receipt().results.map((x) => x.id), ['MERGE', 'SDD-CHANGE']);
@@ -153,7 +160,7 @@ test('the issuer refuses to run outside its pinned revision or with an exposed k
   });
 });
 
-test('candidate-controlled material cannot authorize a pass', async (t) => {
+test('candidate-controlled material cannot authorize a pass', requiresPosixKey, async (t) => {
   await t.test('a failing suite fails even when the candidate ships passing reports', (s) => {
     const x = setup(s, { candidate: { testBody: `const test=require('node:test');test('${T1}', () => { throw new Error('no'); });\n`, extra: {
       'sdd-evidence.json': JSON.stringify({ schemaVersion: 1, results: [{ file: 'test/sum.test.js', name: T1, status: 'pass' }] }),
@@ -178,13 +185,13 @@ test('candidate-controlled material cannot authorize a pass', async (t) => {
 });
 
 test('the issuer verifies the tested merge revision', async (t) => {
-  await t.test('a test merge with the wrong parents fails', (s) => {
+  await t.test('a test merge with the wrong parents fails', requiresPosixKey, (s) => {
     const x = setup(s, { merge: (c) => c.git('commit-tree', `${c.head}^{tree}`, '-p', c.head, '-p', c.base, '-m', 'swapped') });
     assert.equal(x.issue().status, 0);
     assert.deepEqual(x.receipt().results[0], { id: 'MERGE', verdict: 'FAIL' });
     assert.equal(x.decide().verdict, 'FAIL');
   });
-  await t.test('a missing test merge issues nothing', (s) => {
+  await t.test('a missing test merge issues nothing', requiresPosixKey, (s) => {
     const x = setup(s, { merge: () => null });
     const res = x.issue();
     assert.equal(res.status, 2);

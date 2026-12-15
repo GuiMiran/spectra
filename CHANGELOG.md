@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preserve fixture bytes and emit portable trace paths on Windows. The SDD
+  tests use an isolated Git configuration file instead of the null device.
 - Experimental, opt-in `spectra mcp --root <dir>`: a local stdio MCP server with
   seven read-only tools for specs, invariants, forward/reverse trace, gaps and
   recorded evidence (ADR-0027). No writes, commands, network or environment

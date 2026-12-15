@@ -381,6 +381,9 @@ function sourceTree(root, count, { bytes = 0, ext = 'py' } = {}) {
 }
 
 test('MCP source scanning enforces entry, file, per-file and total byte limits', t => {
+  // Exercise each count and byte limit independently of filesystem speed.
+  // The wall-clock limit is tested separately with an advancing clock.
+  t.mock.method(Date, 'now', () => 0);
   const cases = [
     ['source files', root => sourceTree(root, 5001), /source file limit \(5000\)/],
     ['directory entries', root => sourceTree(root, 20001, { ext: 'txt' }), /directory entry limit \(20000\)/],
