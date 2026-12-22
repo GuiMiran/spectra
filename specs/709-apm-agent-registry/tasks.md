@@ -1,0 +1,17 @@
+# Tasks: APM Agent Registry v1
+
+## US1 — Inventory (P1)
+- [ ] T001 [US1] Write negative and inventory tests in test/apm-registry.test.js (AC01–AC03).
+- [ ] T002 [US1] Implement bounded Registry and Profile fields from data-model.md in lib/ecosystem/apm-registry.js (AC02, AC03).
+- [ ] T003 [US1] Populate docs/ecosystem/apm-public-registry.v1.json with observed public profiles and provenance (AC01).
+
+## US2 — Discovery (P2)
+- [ ] T004 [US2] Test exact matching, overlap, gap and local overlay adapter in test/apm-registry.test.js (AC04).
+- [ ] T005 [US2] Implement read-only candidate query in lib/ecosystem/apm-registry.js and scripts/apm-registry.js (AC03, AC04).
+
+## Polish and evidence
+- [ ] T006 Document scope and ownership in docs/ecosystem/APM-REGISTRY.md, docs/ecosystem/AGENT-ARCHITECTURE.md, docs/ecosystem/README.md, docs/architecture/README.md, docs/architecture/decisions/0028-apm-registry.md and CHANGELOG.md (AC05).
+- [ ] T007 Extend harness/spectra-matrix.json with additive APM-001 and run focused tests, npm run verify and base SDD validator; record evidence in evidence.md (AC05).
+
+## Dependencies
+T001 precedes T002/T003; T004 precedes T005. T006 and T007 follow both stories. MVP is US1; US2 is independently testable using a validated snapshot. Documentation and independent test construction may proceed in parallel; do not parallelize mutations on the same files.
