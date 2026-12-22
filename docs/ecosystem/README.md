@@ -63,6 +63,7 @@ See [version policy](version-policy.md). Commits can change without a version bu
 - [Architecture](GUIDO-ECOSYSTEM.md) and [responsibilities](RESPONSIBILITY-MAP.md)
 - [Cross-component contracts](COMPONENT-CONTRACTS.md)
 - [ADR-0022](../architecture/decisions/0022-ecosystem-governance-hub.md)
+- [APM registry and discovery](APM-REGISTRY.md)
 - [Agent architecture](AGENT-ARCHITECTURE.md) and [autonomy model](AUTONOMY-MODEL.md)
 - [Workspace policy](WORKSPACE-POLICY.md) and [security plan](SECURITY-REMEDIATION-PLAN.md)
 - [Cross-repository backlog](../planning/ecosystem-backlog.md)

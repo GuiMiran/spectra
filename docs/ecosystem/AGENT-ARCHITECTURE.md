@@ -1,7 +1,7 @@
 # Dynamic agent architecture
 
-Status: design boundary. This document does not create an agent runtime or an
-APM implementation.
+Status: design boundary with a proposed read-only APM profile registry v1.
+See [registry guide](APM-REGISTRY.md). This is not an agent runtime.
 
 ## Principle
 
@@ -15,8 +15,9 @@ exists, and finally produces an approved execution plan.
 
 ## APM responsibility inside SPECTRA
 
-APM is a future SPECTRA module, not a sixth repository. Its initial role is
-registry and discovery only:
+APM belongs to SPECTRA, not a sixth repository. Its initial role is
+registry and discovery only; v1 implements a metadata subset, not the full
+future AgentManifest:
 
 - agent manifest;
 - capability identifiers;
@@ -44,4 +45,5 @@ it has a prompt or a descriptive file.
 SPECTRA has safe declarative specialist selection and read-only planning.
 Pipeline and Runtime contain prompts and Markdown profiles. Neither is a
 reusable, evaluated agent package nor evidence of execution. The first
-implementation must therefore remain A1 and proposal-only.
+implementation remains A1 and proposal-only. The v1 registry catalogs pinned
+profile metadata; it never grants permissions or validates execution.
