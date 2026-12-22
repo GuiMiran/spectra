@@ -46,6 +46,13 @@ visibility. Identity and repository/path collisions fail closed. Maximum
 1024 records; private JSON input is limited to 1 MiB. No model version or
 profile version is invented if one was not established.
 
+## Public catalog
+
+[Agent Farm](../agents/index.html) is a static presentation of this exact
+public registry. It supports search, filters and comparison of declared tags;
+comparison is not compatibility, qualification, lineage or execution. No
+private overlay or action endpoint is exposed.
+
 ## Next step
 Review tags and evaluate selected profiles with independent evidence, then
 bind approved capabilities through Runtime's own policy. The future full

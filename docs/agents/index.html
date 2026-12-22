@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore public SPECTRA–GUIDO agent profiles, declared capabilities and their evidence status.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Agent Farm · SPECTRA / GUIDO</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header><nav class="shell"><a class="brand" href="../"><span class="mark" aria-hidden="true">✳</span> SPECTRA <span class="slash">/</span> GUIDO</a><a href="../ecosystem/APM-REGISTRY.md">APM documentation ↗</a></nav></header>
+<main class="shell">
+<section class="hero">
+<div><p class="eyebrow">PUBLIC AGENT REGISTRY</p><h1>Agent Farm<span>.</span></h1><p class="lead">Discover the capabilities of the GUIDO ecosystem, inspect their origins, and compare what each profile declares.</p></div>
+<aside class="notice"><strong>Research environment · A1</strong><p>Profiles are not independently evaluated or verified as running agents. This is a read-only registry, not an execution environment.</p></aside>
+</section>
+<div class="metrics" aria-label="Public snapshot metrics">
+<div><span>Public profiles</span><strong id="profiles">—</strong></div><div><span>Declared skills</span><strong id="capabilities">—</strong></div><div><span>Repositories</span><strong id="repositories">—</strong></div><div><span>Evaluated</span><strong id="evaluated">—</strong></div><div><span>Runtime verified</span><strong id="runtimeVerified">—</strong></div>
+</div>
+<section aria-labelledby="catalog-title" class="catalog">
+<div class="section-title"><h2 id="catalog-title">Explore the registry</h2><p id="results" role="status" aria-live="polite">Loading public snapshot…</p></div>
+<noscript><p>JavaScript is required to browse and compare this static public snapshot.</p></noscript>
+<div id="controls" class="filters" hidden>
+<label>Search<input type="search" id="query" placeholder="Profile or capability"></label>
+<label>Repository<select id="repository"><option value="">All repositories</option></select></label>
+<label>Capability<select id="capability"><option value="">All capabilities</option></select></label>
+<button id="reset" type="button">Reset</button>
+</div>
+<div class="profiles" id="cards"></div>
+</section>
+<section class="compare panel" aria-labelledby="compare-title">
+<div class="section-title"><h2 id="compare-title">Capability comparison</h2></div>
+<p>Explore shared and complementary labels. Similarity does not establish interoperability, qualification or authorization.</p>
+<div class="pair"><label>First profile<select id="compare-a" disabled><option value="">Choose a profile</option></select></label><label>Second profile<select id="compare-b" disabled><option value="">Choose a profile</option></select></label></div>
+<div id="comparison" aria-live="polite" class="comparison-output">Choose two distinct profiles to compare declared tags.</div>
+</section>
+<section class="research panel"><h2>Research: from profiles to evidence</h2><p>Agent inheritance and Mother Agents are research concepts, not features of this catalog. Before considering further research, each capability needs independent assessment, provenance and documented limitations. This portal neither creates descendants nor grants new skills or permissions.</p><a href="../ecosystem/AGENT-ARCHITECTURE.md">Read the agent architecture ↗</a></section>
+</main><footer class="shell"><span>GUIDO · SPECTRA</span><span>Public snapshot · <a href="../ecosystem/apm-public-registry.v1.json">source JSON</a></span></footer>
+</body></html>
