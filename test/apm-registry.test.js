@@ -44,7 +44,6 @@ test('rejects malformed, duplicate or authority-granting metadata', () => {
     r => { r.profiles[0].capabilities = ['development', 'development']; },
     r => { r.profiles.push(copy(r.profiles[0])); },
     r => { r.profiles.push({ ...copy(r.profiles[0]), id: 'other-id' }); },
-    r => { r.profiles = Array(1025).fill(r.profiles[0]); },
     r => { r.command = 'not-executed'; },
   ]) {
     const bad = copy(snapshot);
@@ -105,5 +104,102 @@ test('local CLI reads explicit overlay and reports a gap without writing', () =>
       assert.equal(bad.stdout,'');
       assert.doesNotMatch(bad.stderr,/synthetic-private-profile/);
     }
+  } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+});
+
+test('repository names allow initial punctuation but reject dot segments', () => {
+  for (const repository of ['Example/.github','Example/_private','Example/-tools']) {
+    const data = overlay();
+    data.profiles[0].repository = repository;
+    assert.equal(combineRegistries(snapshot,data).counts.total,22);
+    assert.ok(discover(snapshot,'development',data).candidates.some(p=>p.repository===repository));
+  }
+  for (const repository of ['Example/.','Example/..','Example/../x','Example/','Example/a b']) {
+    const data = overlay();
+    data.profiles[0].repository = repository;
+    assert.throws(()=>validateRegistry(data),/Invalid APM/);
+  }
+});
+
+test('sparse capability arrays are rejected without normalizing holes', () => {
+  for (const capabilities of [new Array(1), ['development', , 'testing']]) {
+    const data = overlay();
+    data.profiles[0].capabilities = capabilities;
+    assert.throws(()=>validateRegistry(data),/Invalid APM/);
+  }
+});
+
+function distinctRegistry(visibility, count) {
+  const marker = visibility.toLowerCase();
+  return { schemaVersion:1, visibility, profiles:Array.from({length:count},(_,i)=>({
+    ...copy(snapshot.profiles[0]),id:marker+'-synthetic-'+i,
+    repository:'Example/synthetic',path:'agents/'+marker+'-'+i+'.md',
+  })) };
+}
+
+test('standalone registry accepts 1024 distinct records and rejects 1025', () => {
+  for (const visibility of ['PUBLIC','PRIVATE']) {
+    assert.equal(validateRegistry(distinctRegistry(visibility,1024)).profiles.length,1024);
+    assert.throws(()=>validateRegistry(distinctRegistry(visibility,1025)),/Invalid APM/);
+  }
+});
+
+test('combined registries enforce the 1024 total independent of uniqueness', () => {
+  const pub=distinctRegistry('PUBLIC',512);
+  const priv=distinctRegistry('PRIVATE',512);
+  assert.deepEqual(combineRegistries(pub,priv).counts,{public:512,private:512,total:1024});
+  const excess=distinctRegistry('PRIVATE',513);
+  assert.equal(validateRegistry(excess).profiles.length,513);
+  assert.throws(()=>combineRegistries(pub,excess),/Invalid APM/);
+});
+
+function assertOverlayRejected(file) {
+  const script=path.join(__dirname,'../scripts/apm-registry.js');
+  const result=spawnSync(process.execPath,[script,'--overlay',file],{encoding:'utf8',timeout:10000});
+  assert.equal(result.error,undefined);
+  assert.equal(result.status,1);
+  assert.equal(result.stdout,'');
+  assert.equal(result.stderr,'APM registry: invalid argument, snapshot or unreadable local overlay.\n');
+  assert.ok(!result.stderr.includes(file));
+  assert.doesNotMatch(result.stderr,/synthetic-private-profile/);
+}
+
+test('overlay CLI rejects oversized malformed non-private and non-regular input without disclosure', () => {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'spectra-apm-review-'));
+  try {
+    const file=path.join(dir,'private-marker.json');
+    const json=JSON.stringify(overlay());
+    const limit=1048576;
+    fs.writeFileSync(file,json+' '.repeat(limit-Buffer.byteLength(json)));
+    const script=path.join(__dirname,'../scripts/apm-registry.js');
+    const valid=spawnSync(process.execPath,[script,'--overlay',file],{encoding:'utf8',timeout:10000});
+    assert.equal(valid.status,0,valid.stderr);
+    assert.equal(JSON.parse(valid.stdout).counts.total,22);
+    fs.appendFileSync(file,' ');
+    assert.equal(fs.statSync(file).size,limit+1);
+    assertOverlayRejected(file);
+    fs.writeFileSync(file,'{"id":"synthetic-private-profile",');
+    assertOverlayRejected(file);
+    fs.writeFileSync(file,JSON.stringify({...overlay(),visibility:'PUBLIC'}));
+    assertOverlayRejected(file);
+    fs.writeFileSync(file,JSON.stringify({...overlay(),schemaVersion:2}));
+    assertOverlayRejected(file);
+    assertOverlayRejected(dir);
+  } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+});
+
+test('overlay CLI rejects a symlink to a valid private file without disclosure', t => {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'spectra-apm-symlink-'));
+  try {
+    const file=path.join(dir,'private-marker.json'), link=path.join(dir,'link.json');
+    fs.writeFileSync(file,JSON.stringify(overlay()));
+    try { fs.symlinkSync(file,link,'file'); }
+    catch (error) {
+      if (process.platform==='win32' && ['EPERM','EACCES','ENOTSUP'].includes(error.code)) {
+        t.skip('Windows runner lacks symlink creation privilege'); return;
+      }
+      throw error;
+    }
+    assertOverlayRejected(link);
   } finally { fs.rmSync(dir,{recursive:true,force:true}); }
 });

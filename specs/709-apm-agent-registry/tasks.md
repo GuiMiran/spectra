@@ -17,7 +17,7 @@
 T001 precedes T002/T003; T004 precedes T005. T006 and T007 follow both stories. MVP is US1; US2 is independently testable using a validated snapshot. Documentation and independent test construction may proceed in parallel; do not parallelize mutations on the same files.
 
 ## Review follow-up (after PR #76 review)
-- [ ] T008 Add red tests for valid repository names and sparse capability arrays (AC02).
-- [ ] T009 Correct repository validation and dense capability validation (AC02).
-- [ ] T010 Protect standalone/combined size boundaries with unique fixtures, and CLI private-overlay rejection with synthetic files (AC02, AC03).
-- [ ] T011 Rerun narrow/full checks and base SDD validator; record new evidence, retain original observation and await independent review (AC05).
+- [x] T008 Add red tests for valid repository names and sparse capability arrays (AC02).
+- [x] T009 Correct repository validation and dense capability validation (AC02).
+- [x] T010 Protect standalone/combined size boundaries with unique fixtures, and CLI private-overlay rejection with synthetic files (AC02, AC03).
+- [x] T011 Rerun narrow/full checks and base SDD validator; record new evidence, retain original observation and await independent review (AC05).
