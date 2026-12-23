@@ -66,6 +66,10 @@ and change rules are in [`../AGENTS.md`](../AGENTS.md).
 - [Product backlog](planning/product-backlog.md) — evidence-first roadmap for the product and delivery pipeline.
 - [Ecosystem backlog](planning/ecosystem-backlog.md) — future cross-repository work and completed delivery history.
 
+## Proposals (RFC)
+
+- [RFC 0001 · SADP](rfcs/0001-sadp.md) — draft governance profile that ties agent messages to a specification, a criterion and evidence; not implemented.
+
 ## GUIDO ecosystem
 
 Start at the [central governance hub](ecosystem/README.md) for component
