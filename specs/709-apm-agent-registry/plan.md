@@ -22,3 +22,13 @@ AGENTS.md invariants 1–8 and INV-SDD-001 at cd3b55db2b48df75720f2e675b9a0859a3
 
 ## Research and design
 See [research](research.md), [data model](data-model.md), [quickstart](quickstart.md). No runtime integration; existing public CLI unchanged. Tests use synthetic overlay records only. Review after design: no new authority, private paths stay outside repository, exact candidate matching no promotion.
+
+## Review follow-up (PR #76, 2026-12-23)
+Preserve prior planning history and amend this in-flight feature, not a second
+change ID. Reproduce the two reported validation bugs in
+`test/apm-registry.test.js`, then correct `lib/ecosystem/apm-registry.js`.
+Exercise distinct 1024/1025 standalone and combined snapshots; test overlay
+input rejection with synthetic files only, including symlinks where the OS
+permits creation. Keep generic errors and unchanged input data; no authority
+or private data. Record focused and full checks in evidence.md, and rerun the
+trusted base checker; obtain renewed independent review before integration.

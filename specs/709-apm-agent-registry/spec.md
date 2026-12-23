@@ -40,3 +40,14 @@ Profile metadata, observed source revision, registry snapshot, capability query.
 
 ## Assumptions and clarifications
 The larger inventory includes privately hosted sources, kept outside the public repository. This change uses no credentials, model calls, scheduler, agent creation, external discovery, genealogy, recombination, or runtime integration. The 6 evolution templates are explicitly out of the census. A1 proposal-only boundaries remain unchanged. No unresolved clarification blocks this scope.
+
+## Review clarification — 2026-12-23
+PR #76 review refines AC02 and AC03, without changing scope. Repository name
+segments may start with a dot, underscore or hyphen; the special segments
+`.` and `..` are invalid. A capability array must contain a valid distinct
+token at every index, including when called directly from JavaScript. At 1024
+distinct records the snapshot and combined registry are accepted; at 1025 they
+are rejected independently of uniqueness. The overlay CLI accepts only
+regular files containing valid PRIVATE JSON no larger than 1 MiB. On malformed,
+wrong-visibility, oversized, directory or symbolic-link input, return nonzero,
+no stdout and a generic message that discloses no file path or contents.
