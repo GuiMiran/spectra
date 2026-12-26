@@ -28,5 +28,5 @@ T001 precedes T002/T003; T004 precedes T005. T006 and T007 follow both stories. 
 - [x] T014 Rerun narrow/full checks and base SDD validator; record new evidence and await independent review (AC05).
 
 ## Review follow-up (after PR #76 Windows overlay-test finding)
-- [ ] T015 Make overlay success-path tests in test/apm-registry.test.js follow no-follow availability, and assert fail-closed rejection when unsupported (AC03).
-- [ ] T016 Rerun narrow/full checks and base SDD validator; record new evidence and await independent review (AC05).
+- [x] T015 Make overlay success-path tests in test/apm-registry.test.js follow no-follow availability, and assert fail-closed rejection when unsupported (AC03).
+- [x] T016 Rerun narrow/full checks and base SDD validator; record new evidence and await independent review (AC05).

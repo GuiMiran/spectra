@@ -1,7 +1,7 @@
 # Evidence — change 709
 
 GitHub Spec Kit CLI 1.5.1 installed from official revision 76b80b5f439b7413978c2b28c752a09f92918b3e.
-Local Codex skills integration initialized; specification, clarification scan, plan, tasks and read-only consistency analysis completed before implementation. The generated integration scaffolding remains local, not part of this proposal. Applicable baseline: cd3b55db2b48df75720f2e675b9a0859a3fb7e45; AGENTS.md invariants 1–8, INV-SDD-001, ADR-0022, AGENT-ARCHITECTURE and AUTONOMY-MODEL. No unresolved specification conflict found; the scope remains A1. 5/5 acceptance IDs mapped to 14 completed tasks.
+Local Codex skills integration initialized; specification, clarification scan, plan, tasks and read-only consistency analysis completed before implementation. The generated integration scaffolding remains local, not part of this proposal. Applicable baseline: cd3b55db2b48df75720f2e675b9a0859a3fb7e45; AGENTS.md invariants 1–8, INV-SDD-001, ADR-0022, AGENT-ARCHITECTURE and AUTONOMY-MODEL. No unresolved specification conflict found; the scope remains A1. 5/5 acceptance IDs mapped to 16 completed tasks.
 
 | Requirement | Invariant | Task | Implementation | Test | Evidence | Result |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -15,6 +15,7 @@ Local Codex skills integration initialized; specification, clarification scan, p
 | AC02 | APM-001 | T010 | `lib/ecosystem/apm-registry.js` | test/apm-registry.test.js::standalone registry accepts 1024 distinct records and rejects 1025<br>test/apm-registry.test.js::combined registries enforce the 1024 total independent of uniqueness | spectra-validate.yml | CI |
 | AC03 | APM-001 | T010 | `scripts/apm-registry.js` | test/apm-registry.test.js::overlay CLI rejects oversized malformed non-private and non-regular input without disclosure<br>test/apm-registry.test.js::overlay CLI rejects a symlink to a valid private file without disclosure | spectra-validate.yml | CI |
 | AC03 | APM-001 | T013 | `scripts/apm-registry.js` | test/apm-registry.test.js::overlay CLI rejects a symlink substituted immediately before open | spectra-validate.yml | CI |
+| AC03 | APM-001 | T015 | `scripts/apm-registry.js` | test/apm-registry.test.js::overlay CLI accepts a regular private file only when no-follow open is supported<br>test/apm-registry.test.js::local CLI reads explicit overlay and reports a gap without writing | spectra-validate.yml | CI |
 
 ## Diagnostic local results (not CI or independent evidence)
 - The new test suite initially failed because the registry module did not yet exist.
@@ -36,6 +37,11 @@ Local Codex skills integration initialized; specification, clarification scan, p
 - Red: `overlay CLI rejects a symlink substituted immediately before open` failed (exit 0 and target metadata emitted). Green: 12/12 focused tests passed after no-follow open.
 - `npm run verify`: 398 total, 397 pass, 1 skipped (out-of-tree independent SDK client), 0 failed. `.github/scripts/spectra_validator.py` passed. Overlay open fails closed when no-follow is unavailable. Synthetic files only; no real private overlay data.
 - All results remain local diagnostics; exact-head CI and independent owner review must be renewed. PR #78 remains stacked on `a7e26d5` and does not use the overlay CLI.
+
+## Review follow-up — 2026-12-26 Windows overlay tests
+- PR #76 finding at `ef363511971794209b1cd9a3a5bb7f7361b30033`: overlay success-path tests assumed a regular overlay always succeeds, while `readOverlay` fail-closes when `O_NOFOLLOW` is unavailable. Planning amendment `9d8acd7` preceded the test correction. Fail-closed policy unchanged.
+- Focused tests: 13/13 passed on Linux with no-follow support. A disposable copy with no-follow forced unavailable also passed 13/13, asserting generic rejection of a regular overlay.
+- Results remain local diagnostics; exact-head CI and independent owner review must be renewed.
 
 ## Governance changes
 - `harness/spectra-matrix.json`: additive APM-001 requirement, evidence and artefact binding. No existing checks, workflows or policies weakened.

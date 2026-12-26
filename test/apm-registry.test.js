@@ -13,6 +13,7 @@ const overlay = () => ({ schemaVersion: 1, visibility: 'PRIVATE', profiles: [{
   ...copy(snapshot.profiles[0]), id: 'synthetic-private-profile',
   repository: 'Example/private', path: 'agents/profile.md', capabilities: ['development'],
 }] });
+const nofollowSupported = Boolean(fs.constants.O_NOFOLLOW);
 
 test('public snapshot contains 21 distinct pinned declarative profiles', () => {
   const validated = validateRegistry(snapshot);
@@ -91,8 +92,15 @@ test('local CLI reads explicit overlay and reports a gap without writing', () =>
     const script = path.join(__dirname,'../scripts/apm-registry.js');
     const run = (...args) => spawnSync(process.execPath, [script,...args], { encoding: 'utf8' });
     const good = run('--overlay',file,'--capability','development');
-    assert.equal(good.status, 0, good.stderr);
-    assert.equal(JSON.parse(good.stdout).counts.total, 22);
+    if (nofollowSupported) {
+      assert.equal(good.status, 0, good.stderr);
+      assert.equal(JSON.parse(good.stdout).counts.total, 22);
+    } else {
+      assert.notEqual(good.status, 0);
+      assert.equal(good.stdout, '');
+      assert.equal(good.stderr, 'APM registry: invalid argument, snapshot or unreadable local overlay.\n');
+      assert.doesNotMatch(good.stderr, /synthetic-private-profile/);
+    }
     assert.deepEqual(fs.readFileSync(file), before);
     assert.deepEqual(fs.readdirSync(dir), ['overlay.json']);
     const gap = run('--capability','missing');
@@ -173,8 +181,12 @@ test('overlay CLI rejects oversized malformed non-private and non-regular input 
     fs.writeFileSync(file,json+' '.repeat(limit-Buffer.byteLength(json)));
     const script=path.join(__dirname,'../scripts/apm-registry.js');
     const valid=spawnSync(process.execPath,[script,'--overlay',file],{encoding:'utf8',timeout:10000});
-    assert.equal(valid.status,0,valid.stderr);
-    assert.equal(JSON.parse(valid.stdout).counts.total,22);
+    if (nofollowSupported) {
+      assert.equal(valid.status,0,valid.stderr);
+      assert.equal(JSON.parse(valid.stdout).counts.total,22);
+    } else {
+      assertOverlayRejected(file);
+    }
     fs.appendFileSync(file,' ');
     assert.equal(fs.statSync(file).size,limit+1);
     assertOverlayRejected(file);
@@ -243,5 +255,21 @@ test('overlay CLI rejects a symlink substituted immediately before open', t => {
     assert.ok(!result.stderr.includes(file));
     assert.ok(!result.stdout.includes('swapped-secret-profile'));
     assert.doesNotMatch(result.stderr,/swapped-secret-profile|synthetic-private-profile/);
+  } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+});
+
+test('overlay CLI accepts a regular private file only when no-follow open is supported', () => {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'spectra-apm-nofollow-'));
+  try {
+    const file=path.join(dir,'overlay.json');
+    fs.writeFileSync(file,JSON.stringify(overlay()));
+    const script=path.join(__dirname,'../scripts/apm-registry.js');
+    const result=spawnSync(process.execPath,[script,'--overlay',file],{encoding:'utf8',timeout:10000});
+    if (nofollowSupported) {
+      assert.equal(result.status,0,result.stderr);
+      assert.equal(JSON.parse(result.stdout).counts.total,22);
+    } else {
+      assertOverlayRejected(file);
+    }
   } finally { fs.rmSync(dir,{recursive:true,force:true}); }
 });
