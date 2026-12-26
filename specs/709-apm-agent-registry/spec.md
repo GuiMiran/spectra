@@ -60,3 +60,9 @@ open itself must refuse to follow a symbolic link. If the platform cannot
 open a path without following links, the overlay read fails closed. Rejected
 input still returns nonzero, no stdout and a generic message that discloses
 no file path or contents.
+
+## Review clarification — 2026-12-26 Windows overlay tests
+The overlay success-path tests must follow the same fail-closed rule. When
+no-follow open is available, a regular PRIVATE overlay succeeds. When it is
+unavailable, that same regular overlay is rejected with the generic error
+and no stdout.

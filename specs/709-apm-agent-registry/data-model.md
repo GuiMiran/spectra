@@ -11,4 +11,5 @@ file, at most 1 MiB, and must validate as PRIVATE JSON.
 
 Review clarification: the overlay open itself must refuse a symbolic link,
 including a link substituted after an earlier path check. Platforms that
-cannot open without following links reject the overlay.
+cannot open without following links reject the overlay. Overlay success-path
+tests follow that same availability rule.

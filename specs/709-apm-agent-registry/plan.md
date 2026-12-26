@@ -43,3 +43,9 @@ when that no-follow open is unavailable. Keep generic errors; no authority,
 network, writes or private data. Record focused and full checks in
 evidence.md, and rerun the trusted base checker; obtain renewed independent
 review before integration.
+
+## Review follow-up (PR #76, 2026-12-26 Windows overlay tests)
+Keep the fail-closed overlay policy. Update `test/apm-registry.test.js` so
+success-path overlay assertions run only when no-follow open is available,
+and so a regular overlay is asserted rejected when that support is absent.
+No new authority, network, writes or private data.
