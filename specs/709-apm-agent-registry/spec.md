@@ -51,3 +51,12 @@ are rejected independently of uniqueness. The overlay CLI accepts only
 regular files containing valid PRIVATE JSON no larger than 1 MiB. On malformed,
 wrong-visibility, oversized, directory or symbolic-link input, return nonzero,
 no stdout and a generic message that discloses no file path or contents.
+
+## Review clarification — 2026-12-26
+PR #76 remaining review finding refines AC03, without changing scope. The
+overlay CLI must not follow a symbolic link that replaces a previously
+regular overlay path between an earlier check and the subsequent open. The
+open itself must refuse to follow a symbolic link. If the platform cannot
+open a path without following links, the overlay read fails closed. Rejected
+input still returns nonzero, no stdout and a generic message that discloses
+no file path or contents.

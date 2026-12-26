@@ -32,3 +32,14 @@ input rejection with synthetic files only, including symlinks where the OS
 permits creation. Keep generic errors and unchanged input data; no authority
 or private data. Record focused and full checks in evidence.md, and rerun the
 trusted base checker; obtain renewed independent review before integration.
+
+## Review follow-up (PR #76, 2026-12-26)
+Preserve prior planning history and amend this in-flight feature, not a second
+change ID. Reproduce the remaining overlay race in `test/apm-registry.test.js`:
+a regular overlay path that is replaced by a symbolic link immediately before
+open must not emit the target metadata. Correct `scripts/apm-registry.js` so
+the overlay open itself refuses to follow a symbolic link, and fail closed
+when that no-follow open is unavailable. Keep generic errors; no authority,
+network, writes or private data. Record focused and full checks in
+evidence.md, and rerun the trusted base checker; obtain renewed independent
+review before integration.

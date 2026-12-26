@@ -8,3 +8,7 @@ and hyphen, including initial punctuation; reject the segments `.` and `..`.
 Capability arrays are dense; the 1024-profile maximum applies to both an
 individual registry and the combined view. CLI overlay input is a regular
 file, at most 1 MiB, and must validate as PRIVATE JSON.
+
+Review clarification: the overlay open itself must refuse a symbolic link,
+including a link substituted after an earlier path check. Platforms that
+cannot open without following links reject the overlay.
