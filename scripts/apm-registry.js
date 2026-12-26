@@ -5,8 +5,9 @@ const registry = require('../docs/ecosystem/apm-public-registry.v1.json');
 const { combineRegistries, discover } = require('../lib/ecosystem/apm-registry');
 
 function readOverlay(file) {
-  if (!fs.lstatSync(file).isFile()) throw new Error('Invalid overlay');
-  const fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NONBLOCK || 0));
+  const nofollow = fs.constants.O_NOFOLLOW;
+  if (!nofollow) throw new Error('Invalid overlay');
+  const fd = fs.openSync(file, fs.constants.O_RDONLY | nofollow | (fs.constants.O_NONBLOCK || 0));
   try {
     const stat = fs.fstatSync(fd);
     if (!stat.isFile() || stat.size > 1048576) throw new Error('Invalid overlay');

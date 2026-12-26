@@ -203,3 +203,45 @@ test('overlay CLI rejects a symlink to a valid private file without disclosure',
     assertOverlayRejected(link);
   } finally { fs.rmSync(dir,{recursive:true,force:true}); }
 });
+
+test('overlay CLI rejects a symlink substituted immediately before open', t => {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'spectra-apm-race-'));
+  try {
+    const file=path.join(dir,'overlay.json'), target=path.join(dir,'secret.json');
+    const secret=overlay();
+    secret.profiles[0].id='swapped-secret-profile';
+    fs.writeFileSync(file,JSON.stringify(overlay()));
+    fs.writeFileSync(target,JSON.stringify(secret));
+    try { fs.symlinkSync(target,path.join(dir,'probe-link.json'),'file'); fs.unlinkSync(path.join(dir,'probe-link.json')); }
+    catch (error) {
+      if (process.platform==='win32' && ['EPERM','EACCES','ENOTSUP'].includes(error.code)) {
+        t.skip('Windows runner lacks symlink creation privilege'); return;
+      }
+      throw error;
+    }
+    const script=path.join(__dirname,'../scripts/apm-registry.js');
+    const helper=`
+      const fs=require('node:fs');
+      const file=${JSON.stringify(file)};
+      const target=${JSON.stringify(target)};
+      const orig=fs.openSync;
+      fs.openSync=function(pathname, flags, mode) {
+        if (pathname===file) {
+          try { fs.unlinkSync(file); } catch {}
+          fs.symlinkSync(target, file);
+        }
+        return orig.call(fs, pathname, flags, mode);
+      };
+      process.argv=[process.execPath, ${JSON.stringify(script)}, '--overlay', file];
+      require(${JSON.stringify(script)});
+    `;
+    const result=spawnSync(process.execPath,['-e',helper],{encoding:'utf8',timeout:10000});
+    assert.equal(result.error,undefined);
+    assert.equal(result.status,1);
+    assert.equal(result.stdout,'');
+    assert.equal(result.stderr,'APM registry: invalid argument, snapshot or unreadable local overlay.\n');
+    assert.ok(!result.stderr.includes(file));
+    assert.ok(!result.stdout.includes('swapped-secret-profile'));
+    assert.doesNotMatch(result.stderr,/swapped-secret-profile|synthetic-private-profile/);
+  } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+});
