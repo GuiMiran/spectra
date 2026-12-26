@@ -1,7 +1,7 @@
 # Evidence — change 709
 
 GitHub Spec Kit CLI 1.5.1 installed from official revision 76b80b5f439b7413978c2b28c752a09f92918b3e.
-Local Codex skills integration initialized; specification, clarification scan, plan, tasks and read-only consistency analysis completed before implementation. The generated integration scaffolding remains local, not part of this proposal. Applicable baseline: cd3b55db2b48df75720f2e675b9a0859a3fb7e45; AGENTS.md invariants 1–8, INV-SDD-001, ADR-0022, AGENT-ARCHITECTURE and AUTONOMY-MODEL. No unresolved specification conflict found; the scope remains A1. 5/5 acceptance IDs mapped to 11 completed tasks.
+Local Codex skills integration initialized; specification, clarification scan, plan, tasks and read-only consistency analysis completed before implementation. The generated integration scaffolding remains local, not part of this proposal. Applicable baseline: cd3b55db2b48df75720f2e675b9a0859a3fb7e45; AGENTS.md invariants 1–8, INV-SDD-001, ADR-0022, AGENT-ARCHITECTURE and AUTONOMY-MODEL. No unresolved specification conflict found; the scope remains A1. 5/5 acceptance IDs mapped to 14 completed tasks.
 
 | Requirement | Invariant | Task | Implementation | Test | Evidence | Result |
 | --- | --- | --- | --- | --- | --- | --- |
