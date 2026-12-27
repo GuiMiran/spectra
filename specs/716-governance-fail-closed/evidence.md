@@ -19,6 +19,8 @@ Independent reviewer pending. CI rows refer to exact-head CI evidence, not local
 | FR-004 | AGENT-GOV-001 | T011 | `harness/agent-instructions-audit.js` | test/agent-instructions-audit.test.js::review G02 fence with trailing info text cannot close a block<br>test/agent-instructions-audit.test.js::review G02 valid closing fence preserves following operative route | spectra-validate.yml | CI |
 | FR-005 | README-001 | T012 | `harness/readme-audit.js` | test/readme-audit.test.js::review G04 Spanish README must independently mention current MCP<br>test/readme-audit.test.js::review G04 Spanish future-only wording fails despite current link<br>test/readme-audit.test.js::review G04 Spanish current guide is accepted and diagnostic mode reports drift | spectra-validate.yml | CI |
 
+| FR-005 | README-001 | T014 | `harness/readme-audit.js` | test/readme-audit.test.js::review G04 Spanish stale claims cannot hide after filenames or long clauses<br>test/readme-audit.test.js::review G04 Spanish paragraph scope accepts unrelated roadmap and hidden comments | spectra-validate.yml | CI |
+
 ## Governance changes
 - `.claude/agents/spectra-builder.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
 - `.claude/commands/harnes.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
@@ -49,3 +51,6 @@ Independent reviewer pending. CI rows refer to exact-head CI evidence, not local
 
 ## Review follow-up — PR #84
 - Reviewed head `8bc4fc41b4ca42a53901f4e9b190c99ec1060417`: Cursor Bugbot identified G02 fake fenced closers and G04 asymmetric Spanish MCP checks. RED: 19 narrow tests, 4 failed as expected, 15 passed. GREEN: 19/19 narrow tests. Full local `npm run verify`: 442 tests, 441 passed, 1 skipped, 0 failed. SPECTRA validator: 2 passed, 0 warnings, 0 errors (examples absent, example check skipped). Unified audits: both passed. Fresh exact-head CI and independent review remain required. No authority or branch protection expanded.
+
+## Second review follow-up — PR #84
+- Reviewed head `d2663e141737ca09de97876f0b99575ab51eeb1e`: Bugbot G04 identified a period/length blind spot in the Spanish drift check. RED: 11 narrow tests, 9 passed, 2 failed as expected; GREEN: 11/11 narrow tests, including mutations of the real README paragraph, long/soft-wrapped claims, marker before MCP, unrelated roadmap and hidden comment cases. Full local `npm run verify`: 444 tests, 443 passed, 1 SDK integration test skipped because SPECTRA_SDK_DIR is absent, 0 failed. SPECTRA validator: 2 passed, 0 warnings, 0 errors (examples absent). Unified audits: both passed. The previous PR head recorded 442/442 passing on GitHub (including SDK); fresh exact-head CI and refreshed independent review are still required. Paragraph lint remains conservative, not a general natural-language evaluator; no change to permissions or rules.

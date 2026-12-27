@@ -74,3 +74,33 @@ test('review G04 Spanish current guide is accepted and diagnostic mode reports d
   assert.equal(diagnostic.migrated,false);
   assert.ok(diagnostic.advisories.some(f=>f.includes('README.es.md')));
 });
+
+test('review G04 Spanish stale claims cannot hide after filenames or long clauses', () => {
+  const current = fs.readFileSync(path.join(__dirname, '../README.es.md'), 'utf8')
+    .split(/\r?\n/).find(line => line.startsWith('El servidor MCP local de solo lectura'));
+  assert.ok(current);
+  const claims = [
+    current + ' Se trata de una integración futura.',
+    'El servidor MCP (`node bin/spectra.js mcp`) es una integración futura.',
+    'El servidor MCP ' + 'con documentación revisada y controles de solo lectura '.repeat(5) + 'es una integración futura. [Guía](docs/guides/mcp-server.md)',
+    'El servidor MCP [guía](docs/guides/mcp-server.md)\nse publicará próximamente.',
+    'La integración futura del servidor MCP se describe en [guía](docs/guides/mcp-server.md).',
+  ];
+  for (const claim of claims) {
+    // The fixture contains the MCP guide but not every live README target.
+    const normalized = claim.replace(/\[guía MCP\]/g, '[Guía]');
+    const report = spanishReview(normalized);
+    assert.ok(report.failures.some(f => f.includes('README.es.md still describes MCP as a future integration')), normalized + '\n' + JSON.stringify(report));
+    assert.equal(report.migrated, false);
+  }
+});
+
+test('review G04 Spanish paragraph scope accepts unrelated roadmap and hidden comments', () => {
+  const current = 'El servidor MCP funciona: [Guía](docs/guides/mcp-server.md).';
+  assert.equal(spanishReview(current + '\n\nLa interfaz de informes tendrá una integración futura.').ok, true);
+  assert.equal(spanishReview(current + '\n\n<!-- El servidor MCP es una integración futura. -->').ok, true);
+  const diagnostic = spanishReview(current + ' Es una integración futura.', { strict: false });
+  assert.equal(diagnostic.ok, true);
+  assert.equal(diagnostic.migrated, false);
+  assert.ok(diagnostic.advisories.some(f => f.includes('future integration')));
+});

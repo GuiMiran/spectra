@@ -38,3 +38,6 @@ INV-SDD-001 first commit spec/plan/tasks only; subsequent tests before fix, trac
 
 ### Review follow-up at 8bc4fc41
 Bugbot G02 showed fake closing fences with trailing info text could expose fenced routes. Require a matching delimiter, sufficient length and whitespace-only suffix for closing. Bugbot G04 showed Spanish documentation could omit its own MCP route. Require a current MCP reference independently in both languages and reject concrete legacy/future-only wording. Preserve the existing strict/advisory distinction and structural scope; no new authority or broader parser.
+
+### Review follow-up at d2663e14
+Bugbot G04 identified a length and punctuation bypass in the Spanish future-claim detector. Define the bounded diagnostic unit as a Markdown paragraph (blank-line delimited, with soft wraps joined). Within a paragraph mentioning MCP, reject the existing explicit future/unavailable markers without an arbitrary length limit or a period delimiter; independent paragraphs can describe unrelated roadmap items. Ignore HTML comments consistently. This is a conservative structural lint, not semantic interpretation; keep independent current references and strict/advisory modes. Exercise the real README paragraph, long/soft-wrapped claims and unrelated roadmap paragraphs.

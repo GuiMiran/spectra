@@ -21,3 +21,5 @@ Dependencies: T001→T002→T003/T005/T007 (different test regions; execute sequ
 - [x] T011 [US2] Reproduce fake fenced closers in test/agent-instructions-audit.test.js, then repair harness/agent-instructions-audit.js and repeat valid fence cases.
 - [x] T012 [US3] Reproduce missing/stale Spanish MCP instructions in test/readme-audit.test.js, then repair harness/readme-audit.js with symmetric positive references and explicit stale wording checks.
 - [x] T013 Run narrow and full repository verification and base SDD check; update evidence.md. Await fresh independent review.
+- [x] T014 [US3] Reproduce punctuation/length and soft-wrap bypasses in Spanish MCP paragraph and ensure unrelated roadmap paragraph does not trigger; harden paragraph-based stale claim detection (FR-005).
+- [x] T015 Run narrow/full verification and exact base check; record evidence (FR-006). Obtain refreshed review for the new head.

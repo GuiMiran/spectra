@@ -23,15 +23,25 @@ function markdownLinks(root, relativePath) {
     .map(target => path.relative(root, path.resolve(path.dirname(file), target)));
 }
 
+function visibleMarkdown(text) {
+  return text.replace(/<!--[\s\S]*?(?:-->|$)/g, '');
+}
+
 function hasMcpReference(text) {
-  const visible = text.replace(/<!--[\s\S]*?(?:-->|$)/g, '');
+  const visible = visibleMarkdown(text);
   return /\bspectra(?:\.js)?[ \t]+mcp\b/i.test(visible) || /\bmcp-server\.md\b/i.test(visible);
 }
 
 function collectDrift(english, spanish) {
   const drift = [];
   const englishFuture = /MCP server is a future integration/i;
-  const spanishFuture = /MCP[^.\r\n]{0,100}(?:integraci[oó]n futura|futura integraci[oó]n|pr[oó]ximamente|pendiente de implementaci[oó]n|todav[ií]a no (?:est[aá] disponible|existe))/i;
+  const spanishFuture = /(?:integraci[oó]n\s+futura|futura\s+integraci[oó]n|pr[oó]ximamente|pendiente\s+de\s+implementaci[oó]n|todav[ií]a\s+no\s+(?:est[aá]\s+disponible|existe))/i;
+  // Conservative paragraph-scoped lint, not natural-language inference.
+  // Filenames, punctuation and soft wraps do not delimit the MCP claim.
+  const spanishParagraphs = visibleMarkdown(spanish).split(/\r?\n[ \t]*\r?\n/);
+  const spanishStale = spanishParagraphs.some(paragraph =>
+    /\bMCP\b/i.test(paragraph) && (spanishFuture.test(paragraph) || englishFuture.test(paragraph))
+  );
   if (englishFuture.test(english)) {
     drift.push('README.md still describes the MCP server as a future integration.');
   }
@@ -41,7 +51,7 @@ function collectDrift(english, spanish) {
   if (!hasMcpReference(spanish)) {
     drift.push('README.es.md does not mention the local read-only spectra mcp server or its guide.');
   }
-  if (englishFuture.test(spanish) || spanishFuture.test(spanish)) {
+  if (spanishStale) {
     drift.push('README.es.md still describes MCP as a future integration.');
   }
   if (/@spectra-framework\/mcp-server/.test(spanish)) {
