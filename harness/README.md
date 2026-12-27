@@ -19,7 +19,7 @@ Two deterministic audits also live here:
   operative route targets are structural checks; actual remote owner eligibility,
   merge restrictions and semantic governance still require independent review.
 - `harness/readme-audit.js` checks README structure and relative links as a hard
-  gate. Contract drift now fails the default runner and repository gate. Explicit API option `strict: false` is for historical diagnostics only, never the default or CI.
+  gate. Its read-only Markdown projection uses the pinned [Markdown-it distribution and notices](vendor/markdown-it-NOTICES.md) to distinguish actual comments from literal code, escaped syntax and rendered text. The parser is used only in the Harness; no package installation or HTML rendering is required. The MCP drift rule is conservative block-level lint, not semantic validation; ambiguous raw HTML cannot supply positive contract evidence. Contract drift now fails the default runner and repository gate. Explicit API option `strict: false` is for historical diagnostics only, never the default or CI.
 
 Run both audits with:
 

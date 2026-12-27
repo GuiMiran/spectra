@@ -21,6 +21,9 @@ Independent reviewer pending. CI rows refer to exact-head CI evidence, not local
 
 | FR-005 | README-001 | T014 | `harness/readme-audit.js` | test/readme-audit.test.js::review G04 Spanish stale claims cannot hide after filenames or long clauses<br>test/readme-audit.test.js::review G04 Spanish paragraph scope accepts unrelated roadmap and hidden comments | spectra-validate.yml | CI |
 
+| FR-005 | README-001 | T016 | `test/readme-audit.test.js` | test/readme-audit.test.js::review G04 visible stale MCP survives inline code<br>test/readme-audit.test.js::review G04 visible stale MCP survives escaped opener<br>test/readme-audit.test.js::review G04 visible stale MCP survives fenced code<br>test/readme-audit.test.js::review G04 visible stale MCP survives formatting and entities | spectra-validate.yml | CI |
+| FR-005 | README-001 | T017 | `harness/readme-markdown.js`, `harness/readme-audit.js`, `harness/vendor/markdown-it-14.1.1.cjs`, `harness/vendor/markdown-it-NOTICES.md`, `harness/spectra-matrix.json`, `harness/README.md`, `docs/architecture/decisions/0029-readme-markdown-audit.md`, `docs/architecture/README.md` | test/readme-audit.test.js::README Markdown parser matches the pinned upstream distribution<br>test/readme-audit.test.js::review G04 real comments are not evidence and not visible claims<br>test/readme-audit.test.js::review G04 parsed links support reference links and reject missing targets<br>test/readme-audit.test.js::review G04 structured English stale claims and reference checks match Spanish<br>test/readme-audit.test.js::review G04 table row retains the MCP subject and stale status across cells | spectra-validate.yml | CI |
+
 ## Governance changes
 - `.claude/agents/spectra-builder.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
 - `.claude/commands/harnes.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
@@ -44,6 +47,10 @@ Independent reviewer pending. CI rows refer to exact-head CI evidence, not local
 - `test/fixtures/harness-audits/readme-fail/AGENTS.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
 - `test/fixtures/harness-audits/readme-pass/AGENTS.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
 
+- `harness/readme-markdown.js`: bounded lexer projection replacing raw comment stripping; protected audit; independent review required.
+- `harness/vendor/markdown-it-14.1.1.cjs`: unmodified upstream npm distribution with SHA-256 verified; new protected third-party executable; independent review required.
+- `harness/vendor/markdown-it-NOTICES.md`: source integrity, pin, provenance and upstream license notices; independent review required.
+
 ## Diagnostic evidence and limits
 - A2 RED: 5 failing new tests on the original proposal; GREEN: 14/14 narrow tests including G01–G05.
 - Full local `npm run verify`: 437 tests, 436 passed, 1 skipped, 0 failed on Node 24.24.0. Validator: 2 passed, 0 warnings, 0 errors. Unified audit: both passed with migrated contract. These are local diagnostics recorded separately from CI. No active agent qualification, merge or release authorization. No remote owner permission or semantic prose claims inferred from structural lint. Observed active GitHub ruleset 29202741 requires codeowner/last push review, resolved threads and 4 status checks, no bypass actors; reviewer must check eligibility and actual head.
@@ -54,3 +61,6 @@ Independent reviewer pending. CI rows refer to exact-head CI evidence, not local
 
 ## Second review follow-up — PR #84
 - Reviewed head `d2663e141737ca09de97876f0b99575ab51eeb1e`: Bugbot G04 identified a period/length blind spot in the Spanish drift check. RED: 11 narrow tests, 9 passed, 2 failed as expected; GREEN: 11/11 narrow tests, including mutations of the real README paragraph, long/soft-wrapped claims, marker before MCP, unrelated roadmap and hidden comment cases. Full local `npm run verify`: 444 tests, 443 passed, 1 SDK integration test skipped because SPECTRA_SDK_DIR is absent, 0 failed. SPECTRA validator: 2 passed, 0 warnings, 0 errors (examples absent). Unified audits: both passed. The previous PR head recorded 442/442 passing on GitHub (including SDK); fresh exact-head CI and refreshed independent review are still required. Paragraph lint remains conservative, not a general natural-language evaluator; no change to permissions or rules.
+
+## Third review follow-up — PR #84
+- Reviewed head `8d8eeb65ec51f877bdf3e7b728a4ff289847e6dc`: Bugbot G04 identified that raw comment stripping removes visible literals. RED: 22 narrow tests, 14 passed, 8 failed as expected; GREEN after expanded cases: 25/25 narrow tests. All 458 repository tests passed with 0 skipped and 0 failed on Node 24.24.0, using the existing locked independent SDK installed outside the checkout with `npm ci --ignore-scripts`. Both unified audits and repository validator passed (2 passed, 0 warnings, 0 errors; absent examples not validated). Vendor archive SHA-512 verified against npm registry integrity; bundle SHA-256 verified against its copied bytes and regression test. The scope is a pinned offline repository-only Markdown lexer and conservative block-level diagnostic, not HTML rendering or general semantic verification. Fresh exact-head CI and independent review remain required; no merge or protection changes.

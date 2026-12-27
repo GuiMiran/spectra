@@ -1,0 +1,113 @@
+'use strict';
+
+const MarkdownIt = require('./vendor/markdown-it-14.1.1.cjs');
+
+// Parse repository Markdown as data only. No rendering, plugins or network.
+const parser = MarkdownIt({ html: true, linkify: false, typographer: false });
+
+function commentRemainder(content) {
+  const start = content.match(/^\s*<!--/);
+  if (!start) return content;
+  const end = content.indexOf('-->', start[0].length);
+  // An incomplete or ambiguous HTML token is not safe to discard.
+  return end < 0 ? content : content.slice(end + 3);
+}
+
+function inlineProjection(tokens) {
+  const result = { text: '', destinations: [], rawHtml: [] };
+
+  function collect(items) {
+    for (const token of items) {
+      switch (token.type) {
+        case 'text':
+        case 'code_inline':
+          // Text/escape/entity tokens are already decoded by the parser;
+          // code content is literal, even if it looks like an HTML comment.
+          result.text += token.content;
+          break;
+        case 'softbreak':
+        case 'hardbreak':
+          result.text += '\n';
+          break;
+        case 'html_inline': {
+          const remainder = commentRemainder(token.content);
+          if (remainder.trim()) result.rawHtml.push(remainder);
+          break;
+        }
+        case 'link_open': {
+          const href = token.attrGet('href');
+          if (href !== null) result.destinations.push(href);
+          break;
+        }
+        case 'image': {
+          const src = token.attrGet('src');
+          if (src !== null) result.destinations.push(src);
+          if (token.children) collect(token.children);
+          else result.text += token.content;
+          break;
+        }
+        default:
+          if (token.children) collect(token.children);
+          else if (token.content) result.text += token.content;
+          break;
+      }
+    }
+  }
+
+  collect(tokens);
+  return result;
+}
+
+function diagnosticText(text, destinations, rawHtml) {
+  return [text, ...destinations, ...rawHtml.map(value => parser.utils.unescapeAll(value))].join(' ');
+}
+
+function projectMarkdown(source) {
+  const blocks = [];
+  const destinations = [];
+  let tableRow = null;
+
+  function addBlock(block) {
+    if (tableRow) {
+      tableRow.reference += ' ' + block.reference;
+      tableRow.diagnostic += ' ' + block.diagnostic;
+    } else blocks.push(block);
+  }
+
+  for (const token of parser.parse(source, {})) {
+    if (token.type === 'tr_open') {
+      tableRow = { reference: '', diagnostic: '' };
+    } else if (token.type === 'tr_close') {
+      if (tableRow) blocks.push(tableRow);
+      tableRow = null;
+    } else if (token.type === 'inline') {
+      const projection = inlineProjection(token.children || []);
+      destinations.push(...projection.destinations);
+      addBlock({
+        // Only actual visible text/code and parsed destinations may supply
+        // evidence of the current contract, never raw HTML attributes.
+        reference: [projection.text, ...projection.destinations].join(' '),
+        diagnostic: diagnosticText(projection.text, projection.destinations, projection.rawHtml),
+      });
+    } else if (token.type === 'fence' || token.type === 'code_block') {
+      // Code examples are visible in a README, unlike in agent policy routes.
+      blocks.push({ reference: token.content, diagnostic: token.content });
+    } else if (token.type === 'html_block') {
+      const remainder = commentRemainder(token.content);
+      if (!remainder.trim()) continue;
+      // Only a lexer-confirmed leading complete comment is removed. Raw HTML
+      // beyond it cannot prove the current contract. Retain the content for
+      // conservative stale-claim diagnostics, plus projected inline text to
+      // catch words split by tags. This is not a general HTML renderer.
+      const inline = inlineProjection(parser.parseInline(remainder, {})[0].children || []);
+      blocks.push({
+        reference: '',
+        diagnostic: diagnosticText(inline.text, inline.destinations, [remainder, ...inline.rawHtml]),
+      });
+    }
+  }
+
+  return { blocks, destinations };
+}
+
+module.exports = { projectMarkdown };

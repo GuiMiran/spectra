@@ -23,3 +23,6 @@ Dependencies: T001→T002→T003/T005/T007 (different test regions; execute sequ
 - [x] T013 Run narrow and full repository verification and base SDD check; update evidence.md. Await fresh independent review.
 - [x] T014 [US3] Reproduce punctuation/length and soft-wrap bypasses in Spanish MCP paragraph and ensure unrelated roadmap paragraph does not trigger; harden paragraph-based stale claim detection (FR-005).
 - [x] T015 Run narrow/full verification and exact base check; record evidence (FR-006). Obtain refreshed review for the new head.
+- [x] T016 [US3] Reproduce literal-comment hiding in README with inline code, fenced/indented code, escaped syntax and HTML entities; add block/format/link and hidden-comment cases (FR-005).
+- [x] T017 Vendor and verify pinned Markdown-it parser with license notices in harness/vendor/markdown-it-14.1.1.cjs and harness/vendor/markdown-it-NOTICES.md; implement projected Markdown tokens in harness/readme-markdown.js; migrate harness/readme-audit.js; document and trace via harness/README.md and harness/spectra-matrix.json (FR-005/006).
+- [x] T018 Execute narrow/full checks, exact base SDD verification and record evidence; fresh CI/review required (FR-006).

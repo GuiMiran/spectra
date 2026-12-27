@@ -104,3 +104,67 @@ test('review G04 Spanish paragraph scope accepts unrelated roadmap and hidden co
   assert.equal(diagnostic.migrated, false);
   assert.ok(diagnostic.advisories.some(f => f.includes('future integration')));
 });
+
+const validMcp = 'Servidor MCP actual: [Guía](docs/guides/mcp-server.md).';
+const staleMcp = 'MCP es una integración futura.';
+const literalCases = [
+  ['review G04 visible stale MCP survives inline code', '`<!-- ' + staleMcp + ' -->`'],
+  ['review G04 visible stale MCP survives escaped opener', '\\<!-- ' + staleMcp + ' -->'],
+  ['review G04 visible stale MCP survives entity opener', '&lt;!-- ' + staleMcp + ' --&gt;'],
+  ['review G04 visible stale MCP survives fenced code', '\x60\x60\x60md\n<!-- ' + staleMcp + ' -->\n\x60\x60\x60'],
+  ['review G04 visible stale MCP survives indented code', '    <!-- ' + staleMcp + ' -->'],
+  ['review G04 visible stale MCP survives unclosed inline literal', '`<!--` ' + staleMcp],
+  ['review G04 visible stale MCP survives formatting and entities', '**M&#67;P** es una **integración** futura.'],
+  ['review G04 visible stale MCP survives split text across a comment', 'M<!-- actual comment -->CP es una integración futura.'],
+  ['review G04 visible stale MCP survives visible raw HTML remainder', '<!-- actual comment --> ' + staleMcp],
+];
+for (const [name, literal] of literalCases) {
+  test(name, () => {
+    const report = spanishReview(validMcp + '\n\n' + literal);
+    assert.ok(report.failures.some(f => f.includes('README.es.md still describes MCP as a future integration')), JSON.stringify(report));
+    assert.equal(report.migrated, false);
+  });
+}
+
+test('review G04 real comments are not evidence and not visible claims', () => {
+  assert.equal(spanishReview(validMcp + '\n\n<!-- ' + staleMcp + ' -->').ok, true);
+  assert.equal(spanishReview(validMcp + '\n\n<!-- [missing](docs/missing.md) -->').ok, true);
+  assert.equal(spanishReview('<!-- spectra mcp -->').ok, false);
+  assert.equal(spanishReview('<div title="spectra mcp">Documentación</div>').ok, false);
+});
+
+test('review G04 parsed links support reference links and reject missing targets', () => {
+  assert.equal(spanishReview('Servidor MCP: [Guía][mcp].\n\n[mcp]: docs/guides/mcp-server.md').ok, true);
+  const report = spanishReview(validMcp + '\n\n[No existe][missing]\n\n[missing]: docs/missing.md');
+  assert.ok(report.failures.some(f => f.includes('docs/missing.md')));
+  assert.equal(spanishReview(validMcp + '\n\n`[ejemplo](docs/missing.md)`').ok, true);
+});
+
+test('README Markdown parser matches the pinned upstream distribution', () => {
+  const crypto = require('node:crypto');
+  const bytes = fs.readFileSync(path.join(__dirname, '../harness/vendor/markdown-it-14.1.1.cjs'));
+  assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),
+    'c833317a56b17b17cc1910f3b7004447573487cd1fed4c1bcef90afbcbf5c234');
+});
+
+test('review G04 structured English stale claims and reference checks match Spanish', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spectra-readme-en-review-'));
+  try {
+    fs.cpSync(fixture('readme-pass'), root, { recursive: true });
+    const english = path.join(root, 'README.md');
+    const base = fs.readFileSync(english, 'utf8');
+    fs.writeFileSync(english, base + '\n\n`<!-- MCP server is a future integration. -->`\n');
+    assert.ok(auditReadme(root).failures.some(f => f.includes('README.md still describes')));
+    fs.writeFileSync(english, base + '\n\n<!-- MCP server is a future integration. -->\n');
+    assert.equal(auditReadme(root).ok, true);
+    fs.writeFileSync(english, '# SPECTRA\n\nAGENTS.md and harness use .spectra/.\n\n<!-- spectra mcp -->\n');
+    assert.ok(auditReadme(root).failures.some(f => f.includes('README.md does not mention')));
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('review G04 table row retains the MCP subject and stale status across cells', () => {
+  const table = '| Servicio | Estado |\n| --- | --- |\n| MCP | integración futura |';
+  assert.ok(spanishReview(validMcp + '\n\n' + table).failures.some(f => f.includes('README.es.md still describes MCP')));
+  const independentRows = '| Servicio | Estado |\n| --- | --- |\n| MCP | Disponible |\n| Informes | integración futura |';
+  assert.equal(spanishReview(validMcp + '\n\n' + independentRows).ok, true);
+});
