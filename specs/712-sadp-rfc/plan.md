@@ -7,10 +7,11 @@ Baseline: `main` at cd3b55d. Governing rule: INV-SDD-001.
 2. Link it from `docs/README.md`.
 3. Record evidence. The index link is checked by `test/repository-navigation.test.js`.
 4. Add `test/sadp-rfc.test.js` so AC02 and AC03 have CI results instead of PENDING rows. The AC02 tests
-   check that the RFC contains the statements that requirement names, including replay rejection and
-   evidence bound to the submitted result. The AC03 test checks the changed-file scope against the
-   allow-list in `spec.md`, and falls back to repository invariants when a shallow clone cannot name
-   the merge-base. Whether the framing and sources are sound stays with human review.
+   check that the RFC contains the statements that requirement names, including replay rejection keyed
+   by `source` + `id`, evidence bound to the submitted result, the verifier record, and `REJECTED`
+   versus `PENDING`. The AC03 test fails closed unless it can name the merge-base and every changed
+   path is on the allow-list in `spec.md`. Whether the framing and sources are sound stays with human
+   review.
 
 No ADR: an RFC in draft is a proposal, not a durable decision.
 No changelog entry: nothing a package consumer can call changes.

@@ -63,8 +63,10 @@ function changedPaths() {
     }
   }
 
-  if (process.env.GITHUB_ACTIONS === 'true') {
-    git(['fetch', '--no-tags', '--depth=100', 'origin', 'main']);
+  const shallow = git(['rev-parse', '--is-shallow-repository']);
+  if (shallow.status === 0 && shallow.stdout.trim() === 'true') {
+    git(['fetch', '--no-tags', '--unshallow', 'origin']);
+    git(['fetch', '--no-tags', 'origin', 'main']);
     const mergeBase = git(['merge-base', 'origin/main', 'HEAD']);
     if (mergeBase.status === 0) {
       const names = namesFromDiff(mergeBase.stdout.trim());
@@ -114,10 +116,24 @@ test('SADP RFC presents itself as a profile, credits prior work and states its l
 test('SADP RFC requires replay rejection and binds evidence to the submitted result', () => {
   const rules = section(rfc(), 'Rules');
   assert.match(rules, /SADP-R05[\s\S]*MUST reject a replayed envelope, a duplicate envelope/);
-  assert.match(rules, /message whose `id` was already processed or is not fresh/);
+  assert.match(rules, /`source` \+ `id` pair was already processed or is not fresh/);
+  assert.match(rules, /Deduplication MUST use that pair, not `id` alone/);
+  assert.match(rules, /SADP-R08[\s\S]*`sadpcriterion` MUST be a criterion authorized by the specification and revision named in `sadpspec`/);
   assert.match(rules, /SADP-R08[\s\S]*content digest, commit or result identifier/);
   assert.match(rules, /Evidence produced for one result MUST NOT be reused to accept a different result/);
   assert.match(rules, /SADP-R09[\s\S]*exact submitted message or result, the named specification revision and the named criterion/);
+  assert.match(rules, /The verdict is recorded by the verifier, not carried as a sender claim in the result message/);
+});
+
+test('SADP RFC records the verifier verdict and defines REJECTED separately from PENDING', () => {
+  const source = rfc();
+  const rules = section(source, 'Rules');
+  assert.match(rules, /`REJECTED` MUST be used when readable, fresh evidence bound to the submitted result shows that the named criterion was not met/);
+  assert.match(rules, /`PENDING` MUST be used when evidence is missing, unreadable, stale, or not bound to the submitted result/);
+  assert.match(rules, /Missing evidence is `PENDING`, never `ACCEPTED` and never `REJECTED`/);
+  assert.match(source, /^### Verifier record$/m);
+  assert.match(source, /The result message does not carry the verdict/);
+  assert.match(source, /That record MUST bind the verdict to the message `source` and `id`, `sadpdigest`, `sadpspec`,/);
 });
 
 test('SADP change stays within documentation, specs/712-sadp-rfc and test/sadp-rfc.test.js', () => {
@@ -127,14 +143,13 @@ test('SADP change stays within documentation, specs/712-sadp-rfc and test/sadp-r
   );
 
   const changed = changedPaths();
-  if (changed) {
-    const unexpected = changed.filter(file => !ALLOWED.some(pattern => pattern.test(file)));
-    assert.deepEqual(
-      unexpected,
-      [],
-      `AC03 allows only docs/README.md, docs/rfcs/0001-sadp.md, specs/712-sadp-rfc/ and test/sadp-rfc.test.js; unexpected: ${unexpected.join(', ')}`,
-    );
-  }
+  assert.ok(changed, 'AC03 requires a complete changed-file list against the merge-base');
+  const unexpected = changed.filter(file => !ALLOWED.some(pattern => pattern.test(file)));
+  assert.deepEqual(
+    unexpected,
+    [],
+    `AC03 allows only docs/README.md, docs/rfcs/0001-sadp.md, specs/712-sadp-rfc/ and test/sadp-rfc.test.js; unexpected: ${unexpected.join(', ')}`,
+  );
 
   assertRuntimeSurfaceHasNoSadpImplementation();
 });

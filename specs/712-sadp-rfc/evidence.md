@@ -3,7 +3,7 @@
 | Requirement | Invariant | Task | Implementation | Test | Evidence | Result |
 | --- | --- | --- | --- | --- | --- | --- |
 | AC01 | INV-SDD-001 | T002 | `docs/README.md`, `docs/rfcs/0001-sadp.md` | test/repository-navigation.test.js::documentation indexes do not contain broken local Markdown links | spectra-validate.yml | CI |
-| AC02 | INV-SDD-001 | T001 | `docs/rfcs/0001-sadp.md`, `test/sadp-rfc.test.js` | test/sadp-rfc.test.js::SADP RFC presents itself as a profile, credits prior work and states its limits<br>test/sadp-rfc.test.js::SADP RFC requires replay rejection and binds evidence to the submitted result | spectra-validate.yml | CI |
+| AC02 | INV-SDD-001 | T001 | `docs/rfcs/0001-sadp.md`, `test/sadp-rfc.test.js` | test/sadp-rfc.test.js::SADP RFC presents itself as a profile, credits prior work and states its limits<br>test/sadp-rfc.test.js::SADP RFC requires replay rejection and binds evidence to the submitted result<br>test/sadp-rfc.test.js::SADP RFC records the verifier verdict and defines REJECTED separately from PENDING | spectra-validate.yml | CI |
 | AC03 | INV-SDD-001 | T003 | `docs/README.md`, `docs/rfcs/0001-sadp.md`, `test/sadp-rfc.test.js` | test/sadp-rfc.test.js::SADP change stays within documentation, specs/712-sadp-rfc and test/sadp-rfc.test.js | spectra-validate.yml | CI |
 
 ## Local run
@@ -12,17 +12,19 @@
 After adding `test/sadp-rfc.test.js`, `npm run verify` on Linux with Node 24: 388 tests, 387 passed, 0 failed, 1 skipped. Diagnostic only; CI decides.
 After merging `origin/main` at `f76a5b5`, `npm run verify` on Linux with Node 22: 401 tests, 400 passed, 0 failed, 1 skipped. Diagnostic only; CI decides.
 After merging `origin/main` at `5cea8d7` and addressing the Copilot review, `npm run verify` on Linux with Node 22: 412 tests, 411 passed, 0 failed, 1 skipped. Diagnostic only; CI decides.
+After addressing the remaining review threads, `npm run verify` on Linux with Node 22: 413 tests, 412 passed, 0 failed, 1 skipped. Diagnostic only; CI decides.
 
 ## Limitations
 
 - The automated tests cover the index link and check that the RFC contains the statements AC02
   names: that it is a profile, credits FIPA ACL, CloudEvents and A2A, disclaims novelty, states its limits,
-  requires replay rejection, and binds evidence to the submitted result. They do not judge whether the
-  framing is sound or the sources are accurate, and they do not check external links. That review stays
-  with the reviewer.
-- AC03 is checked by `test/sadp-rfc.test.js`. When Git can name the merge-base, the test fails if the
-  change includes any path outside `docs/rfcs/0001-sadp.md`, `docs/README.md`, `specs/712-sadp-rfc/` and
-  `test/sadp-rfc.test.js`. In a shallow clone that cannot name the merge-base, the test still checks that
+  requires replay rejection keyed by `source` + `id`, binds evidence to the submitted result, requires
+  `sadpcriterion` to be authorized by `sadpspec`, records the verdict in a verifier record, and defines
+  `REJECTED` separately from `PENDING`. They do not judge whether the framing is sound or the sources
+  are accurate, and they do not check external links. That review stays with the reviewer.
+- AC03 is checked by `test/sadp-rfc.test.js`. The test fails closed unless Git can name the merge-base
+  and every changed path is inside `docs/rfcs/0001-sadp.md`, `docs/README.md`, `specs/712-sadp-rfc/` and
+  `test/sadp-rfc.test.js`. A shallow clone is unshallowed before that check. The test also checks that
   `package.json`, `bin/spectra.js` and the runtime directories add no SADP implementation. The RFC
   sentence that the change adds no command, schema, layer or permission remains a documentation claim.
 - Spec Kit process gap, disclosed and not rewritten: `docs/sdd-change-policy.md` requires Spec Kit
