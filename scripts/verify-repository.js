@@ -2,6 +2,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { auditAgentInstructions } = require('../harness/agent-instructions-audit');
+const { auditReadme } = require('../harness/readme-audit');
 
 const ROOT = path.join(__dirname, '..');
 const ROOT_MARKDOWN = new Set([
@@ -81,12 +83,22 @@ function verifyRepository() {
     }
   }
 
+  const agentAudit = auditAgentInstructions(ROOT);
+  failures.push(...agentAudit.failures);
+
+  const readmeAudit = auditReadme(ROOT, { strict: false });
+  failures.push(...readmeAudit.failures);
+  verifyRepository.advisories = readmeAudit.advisories;
+
   if (failures.length > 0) throw new Error(`Repository verification failed:\n- ${failures.join('\n- ')}`);
 }
 
 if (require.main === module) {
   try {
     verifyRepository();
+    for (const advisory of verifyRepository.advisories || []) {
+      process.stdout.write(`README audit advisory: ${advisory}\n`);
+    }
     process.stdout.write('Repository verification passed.\n');
   } catch (error) {
     process.stderr.write(`${error.message}\n`);

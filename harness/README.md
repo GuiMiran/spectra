@@ -11,6 +11,22 @@ evidence artefacts, and one or more verification commands. The harness validates
 the schema, duplicate identifiers, referenced paths, local documentation links,
 and the minimal root-document policy.
 
+Two deterministic audits also live here:
+
+- `harness/agent-instructions-audit.js` checks agent navigation, companion
+  governance files and consumer `.spectra/` references. It is a hard gate in
+  `scripts/verify-repository.js`.
+- `harness/readme-audit.js` checks README structure and relative links as a hard
+  gate. Contract drift that still exists before a README migration is reported
+  as advisory unless `--strict` is used or the README text is already migrated.
+
+Run both audits with:
+
+```bash
+node harness/run-audits.js
+node harness/run-audits.js --strict
+```
+
 Run the complete repository check with:
 
 ```bash

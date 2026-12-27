@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Align consumer agent prompts and `SPECTRA-PROMPT.md` with the CLI `.spectra/` layout, including `00-vision.md` instead of `specs/00-index.md`.
+
 - Add the public Agent Farm catalog for browsing pinned APM profile metadata and comparing declared capability tags without executing agents.
 
 - Harden APM validation after review: accept safe punctuation in repository names, reject sparse capability arrays, and exercise exact registry and local overlay boundaries.
