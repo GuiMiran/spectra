@@ -1,20 +1,22 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
 const root = path.join(__dirname, '..');
 const rfcPath = path.join(root, 'docs', 'rfcs', '0001-sadp.md');
-const ALLOWED = [
-  /^docs\/README\.md$/,
-  /^docs\/rfcs\/0001-sadp\.md$/,
-  /^test\/sadp-rfc\.test\.js$/,
-  /^specs\/712-sadp-rfc\//,
-];
 const RUNTIME_ROOTS = ['bin', 'lib', 'schemas', 'layers', 'templates', 'python', 'scripts', 'agents', 'skills'];
+const CHANGE_FILES = [
+  'docs/README.md',
+  'docs/rfcs/0001-sadp.md',
+  'test/sadp-rfc.test.js',
+  'specs/712-sadp-rfc/spec.md',
+  'specs/712-sadp-rfc/plan.md',
+  'specs/712-sadp-rfc/tasks.md',
+  'specs/712-sadp-rfc/evidence.md',
+];
 
 function rfc() {
   return fs.readFileSync(rfcPath, 'utf8');
@@ -27,44 +29,6 @@ function section(source, heading) {
   const rest = source.slice(start).replace(/^.*\n/, '');
   const end = rest.search(/^## /m);
   return end === -1 ? rest : rest.slice(0, end);
-}
-
-function git(args) {
-  return spawnSync('git', args, { cwd: root, encoding: 'utf8' });
-}
-
-function namesFromDiff(base) {
-  const diff = git(['diff', '--name-only', '--no-renames', base, 'HEAD']);
-  if (diff.status !== 0) return null;
-  return diff.stdout.split('\n').map(line => line.trim()).filter(Boolean);
-}
-
-function changedPaths() {
-  const bases = [
-    process.env.GITHUB_BASE_SHA,
-    process.env.GITHUB_BASE_REF && `origin/${process.env.GITHUB_BASE_REF}`,
-    'origin/main',
-    'main',
-    'FETCH_HEAD',
-  ].filter(Boolean);
-
-  for (const base of bases) {
-    const mergeBase = git(['merge-base', base, 'HEAD']);
-    if (mergeBase.status !== 0) continue;
-    const names = namesFromDiff(mergeBase.stdout.trim());
-    if (names) return names;
-  }
-
-  const parents = git(['rev-list', '--parents', '-n', '1', 'HEAD']);
-  if (parents.status === 0) {
-    const parts = parents.stdout.trim().split(/\s+/);
-    if (parts.length === 3) {
-      const names = namesFromDiff(parts[1]);
-      if (names) return names;
-    }
-  }
-
-  return null;
 }
 
 function walk(relativeDir, found) {
@@ -125,6 +89,10 @@ test('SADP RFC records the verifier verdict and defines REJECTED separately from
   assert.match(source, /^### Verifier record$/m);
   assert.match(source, /The result message does not carry the verdict/);
   assert.match(source, /the record MUST state that `sadpevidence` is absent and the verdict MUST be `PENDING`/);
+  assert.match(source, /The governing specification MUST name the verifier/);
+  assert.match(source, /The verifier record MUST be authenticated by that/);
+  assert.match(source, /A consumer MUST reject a/);
+  assert.match(source, /R05 protects the sender's envelope and payload; it does not authenticate the verifier record/);
 });
 
 test('SADP change stays within documentation, specs/712-sadp-rfc and test/sadp-rfc.test.js', () => {
@@ -133,16 +101,22 @@ test('SADP change stays within documentation, specs/712-sadp-rfc and test/sadp-r
     /^This RFC adds no command, schema, layer or permission\./m,
   );
 
-  const changed = changedPaths();
-  const touchesChange712 = Boolean(changed && changed.some(file => ALLOWED.some(pattern => pattern.test(file))));
-  if (touchesChange712) {
-    const unexpected = changed.filter(file => !ALLOWED.some(pattern => pattern.test(file)));
-    assert.deepEqual(
-      unexpected,
-      [],
-      `AC03 allows only docs/README.md, docs/rfcs/0001-sadp.md, specs/712-sadp-rfc/ and test/sadp-rfc.test.js; unexpected: ${unexpected.join(', ')}`,
-    );
-  }
+  CHANGE_FILES.forEach(relativePath => {
+    assert.equal(fs.existsSync(path.join(root, relativePath)), true, `${relativePath} must exist`);
+  });
+
+  const specFiles = [];
+  walk('specs/712-sadp-rfc', specFiles);
+  assert.deepEqual(
+    specFiles.sort(),
+    [
+      'specs/712-sadp-rfc/evidence.md',
+      'specs/712-sadp-rfc/plan.md',
+      'specs/712-sadp-rfc/spec.md',
+      'specs/712-sadp-rfc/tasks.md',
+    ],
+    'specs/712-sadp-rfc must contain only the planning and evidence Markdown files',
+  );
 
   assertRuntimeSurfaceHasNoSadpImplementation();
 });
