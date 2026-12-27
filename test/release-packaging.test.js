@@ -80,8 +80,9 @@ test('publishing guide documents npm and PyPI Trusted Publisher setup for releas
 
 test('pinned Python build backend is declared for reproducible release builds', () => {
   const pyproject = read('pyproject.toml');
-  assert.match(pyproject, /setuptools==84\.2\.1/);
+  assert.match(pyproject, /setuptools==82\.0\.1/);
   assert.match(pyproject, /wheel==0\.48\.0/);
+  assert.match(read('setup.py'), /python_requires=">=3.9"/);
 });
 
 test('release workflow builds Python distributions in validate and publishes PyPI only after finalize', () => {

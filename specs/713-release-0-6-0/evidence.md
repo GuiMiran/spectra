@@ -30,6 +30,7 @@ Recorded on Node v22.24.0 and Python 3.12.3 in the agent workspace:
 - `node --test test/release-packaging.test.js`: 7 tests, 7 pass, 0 fail.
 - `npm run verify`: repository verification passed; 416 tests, 415 pass, 1 skipped (out-of-tree independent MCP SDK client), 0 fail.
 - Two consecutive `python3 -m build` runs with `SOURCE_DATE_EPOCH` and archive normalization produced identical wheel and sdist SHA-256 digests.
+- `setuptools==82.0.1` is pinned because it still declares `Requires-Python: >=3.9`; `setuptools==84.2.1` requires Python `>=3.10` and would break source installs on the documented 3.9 floor. Python 3.9 itself is not installed in this workspace.
 - Review fix for partial PyPI publish: synthetic JSON cases skipped only when both wheel and sdist hashes matched, resumed when the sdist was missing, and failed closed on a hash mismatch.
 - `npm pack` smoke: tarball `guimiran-spectra-0.6.0.tgz` contained `docs/ecosystem/apm-public-registry.v1.json`, `docs/agents/index.html` and `scripts/apm-registry.js`. Installed CLI printed `spectra v0.6.0`; `--help` and `init` succeeded.
 - `python3 -m build` in a temporary `--target` install of `build` (system `python3-venv` / ensurepip unavailable): produced `spectra_sdd-0.6.0-py3-none-any.whl` (233 members) and `spectra_sdd-0.6.0.tar.gz` (285 members). Both contained `docs/ecosystem/apm-public-registry.v1.json`, `docs/agents/index.html` and `scripts/apm-registry.js`.
