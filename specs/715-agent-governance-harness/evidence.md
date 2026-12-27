@@ -12,8 +12,8 @@ Spec Kit CLI was unavailable in this workspace. The planning packet was written 
 | --- | --- | --- | --- | --- | --- | --- |
 | AC01 | AGENT-GOV-001 | T002 | `AGENTS.md` | test/agent-instructions-audit.test.js::agent instructions audit passes on the live repository | spectra-validate.yml | CI |
 | AC02 | AGENT-GOV-001 | T003 | `CONTRIBUTING.md`, `.github/CODEOWNERS`, `.claude/agents/spectra-builder.md`, `.claude/commands/harness.md`, `.claude/commands/harnes.md`, `agents/spectra.chatAgent`, `SPECTRA-PROMPT.md` | test/agent-instructions-audit.test.js::agent instructions audit passes on the live repository<br>test/agent-governance.test.js::CLAUDE.md imports AGENTS.md as the single entry point | spectra-validate.yml | CI |
-| AC03 | AGENT-GOV-001 | T004 | `harness/agent-instructions-audit.js`, `scripts/verify-repository.js`, `package.json` | test/agent-instructions-audit.test.js::agent instructions audit fails closed on missing routes and stale consumer paths<br>test/repository-harness.test.js::repository SPECTRA matrix and verification harness are internally consistent | spectra-validate.yml | CI |
-| AC04 | README-001 | T005 | `harness/readme-audit.js` | test/readme-audit.test.js::readme audit reports unmigrated contract drift without failing default mode<br>test/readme-audit.test.js::readme audit fails unmigrated contract drift in strict mode<br>test/readme-audit.test.js::readme audit default mode passes on the live repository | spectra-validate.yml | CI |
+| AC03 | AGENT-GOV-001 | T004 | `harness/agent-instructions-audit.js`, `scripts/verify-repository.js`, `package.json`, `test/fixtures/harness-audits/agent-pass/AGENTS.md`, `test/fixtures/harness-audits/agent-pass/CLAUDE.md`, `test/fixtures/harness-audits/agent-fail/AGENTS.md`, `test/fixtures/harness-audits/agent-fail/CLAUDE.md` | test/agent-instructions-audit.test.js::agent instructions audit fails closed on missing routes and stale consumer paths<br>test/repository-harness.test.js::repository SPECTRA matrix and verification harness are internally consistent | spectra-validate.yml | CI |
+| AC04 | README-001 | T005 | `harness/readme-audit.js`, `test/fixtures/harness-audits/readme-pass/AGENTS.md`, `test/fixtures/harness-audits/readme-fail/AGENTS.md`, `test/fixtures/harness-audits/readme-advisory/AGENTS.md` | test/readme-audit.test.js::readme audit reports unmigrated contract drift without failing default mode<br>test/readme-audit.test.js::readme audit fails unmigrated contract drift in strict mode<br>test/readme-audit.test.js::readme audit default mode passes on the live repository | spectra-validate.yml | CI |
 | AC05 | HARN-001 | T006 | `harness/run-audits.js`, `harness/README.md`, `harness/spectra-matrix.json` | test/agent-instructions-audit.test.js::agent instructions audit passes a complete fixture<br>test/readme-audit.test.js::readme audit passes a migrated fixture<br>test/readme-audit.test.js::readme audit fails closed on broken relative links | spectra-validate.yml | CI |
 | AC06 | INV-SDD-001 | T007 | `CHANGELOG.md` | test/sdd-change.test.js::a valid change is accepted | spectra-validate.yml | CI |
 
@@ -35,6 +35,13 @@ The `CI` rows are judged by `INV-SDD-001 trusted` from the `spectra-validate.yml
 - `harness/run-audits.js`: unified audit runner.
 - `scripts/verify-repository.js`: hard-gate the agent-instructions audit; README structural checks fail closed; README contract drift stays advisory until migration.
 - `package.json`: syntax-check the new harness scripts.
+- `test/fixtures/harness-audits/agent-pass/AGENTS.md`: pass fixture for the agent-instructions audit.
+- `test/fixtures/harness-audits/agent-pass/CLAUDE.md`: pass fixture for the `@AGENTS.md` import check.
+- `test/fixtures/harness-audits/agent-fail/AGENTS.md`: fail fixture for missing navigation routes.
+- `test/fixtures/harness-audits/agent-fail/CLAUDE.md`: fail fixture for a missing `@AGENTS.md` import.
+- `test/fixtures/harness-audits/readme-pass/AGENTS.md`: README link target in the migrated fixture.
+- `test/fixtures/harness-audits/readme-fail/AGENTS.md`: README link target in the broken-link fixture.
+- `test/fixtures/harness-audits/readme-advisory/AGENTS.md`: README link target in the advisory-drift fixture.
 
 ## Local verification (diagnostic, not CI)
 
