@@ -14,7 +14,7 @@
 ## Phase 3: User Story 2 — Discover shipped agent surfaces (P1)
 
 - [x] T004 [US2] Add navigation, Mermaid architecture, trust boundaries, 60-second quickstart, CLI table, Agent and Ecosystem surfaces, INV-SDD-001, and the expanded tree to `README.md` (AC07–AC15)
-- [x] T005 [US2] Mirror the same shipped surfaces and factual limits in `README.es.md` without claiming SADP is merged (AC02, AC07–AC15)
+- [x] T005 [US2] Mirror the same shipped surfaces and factual limits in `README.es.md` without claiming SADP adoption or implementation (AC02, AC07–AC15)
 
 ## Phase 4: User Story 3 — Keep the audits from drifting (P2)
 
@@ -33,3 +33,12 @@ T001 → T002/T003 → T004/T005 → T006 → T007 → T008.
 
 - AC01 T002; AC02 T003/T005; AC03 T002/T003; AC04 T002; AC05 T002; AC06 T002; AC07 T004/T005; AC08 T004/T005; AC09 T004/T005; AC10 T004/T005; AC11 T004/T005; AC12 T004/T005; AC13 T004/T005; AC14 T004/T005; AC15 T004/T005; AC16 T006; AC17 T007.
 - Each user story has an independent test: US1 README fact checks, US2 surface checks, US3 `test/readme-contracts.test.js` plus the harness routine.
+
+## Phase 6: Reconcile against #84 and current main
+
+- [x] T009 Verify direct registry facts and merged draft RFC status; clarify AC03, AC07, AC12, AC17 before merge.
+- [ ] T010 Extend `test/readme-contracts.test.js` using canonical Markdown projection and link validation; run RED against main README and matrix (AC01–AC17).
+- [ ] T011 Resolve both READMEs and extend the unique README-001 entry without losing #84 protections (AC01–AC17); run GREEN.
+- [ ] T012 Record reconciliation evidence and run strict audits, full regression, validator and latest-base INV-SDD-001; request independent review (AC16, AC17).
+
+Order: T009 → T010 → T011 → T012. Review gates remain independent; no automatic merge.

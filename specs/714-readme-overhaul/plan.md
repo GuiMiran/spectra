@@ -24,7 +24,7 @@ Rewrite `README.md` and align `README.es.md` with the shipped CLI, MCP, APM, Age
 
 **Performance Goals**: contract tests stay local and finish in under one second.
 
-**Constraints**: no CLI or `.spectra/` format changes; no SADP merge claim; no unpublished MCP package; no harness weakening.
+**Constraints**: no CLI or `.spectra/` format changes; no claim of SADP adoption or implementation; no unpublished MCP package; no harness weakening.
 
 **Scale/Scope**: two README files, one contract test, one additive harness entry.
 
@@ -44,7 +44,7 @@ Project constitution is `AGENTS.md` plus INV-SDD-001.
 ## Design
 
 1. Put trust boundaries, architecture Mermaid, navigation, and the 60-second quickstart at the top of both READMEs.
-2. Correct installation: npm `@guimiran/spectra`, PyPI `0.4.0` until `0.6.0`, source `pip install .`, Git clone with an explicit path, `--src` only on `>=0.5.1` or a source checkout.
+2. Correct installation: npm `@guimiran/spectra`, dated PyPI `0.4.0` observation and conditional `0.6.0` installation, source `pip install .`, Git clone with an explicit path, `--src` only on `>=0.5.1` or a source checkout.
 3. Replace the false MCP sections with `spectra mcp --root <dir>` from a source checkout, seven tools, read-only, no assurance PASS.
 4. Add Agent and Ecosystem surfaces, INV-SDD-001 governance, the twelve-command CLI table, and the expanded repository tree.
 5. Keep the 13-layer ASCII diagram. Remove `docs/assets/flow.svg` from the English README and stop embedding `docs/assets/barrio-modular.svg` there. Keep one framework comparison and link the longer references.
@@ -84,3 +84,12 @@ harness/spectra-matrix.json
 ## Complexity Tracking
 
 No constitution violations. The harness edit is additive and listed for review.
+
+## Reconciliation plan — 2026-12-27
+
+- Preserve the original planning and implementation commits; record this planning-only clarification before integrating the new main as a second parent. Do not force-push or open a replacement PR.
+- Refresh release observations from npm/PyPI and #79 draft status. Use explicit reviewed checkout instructions and verify published versions before installing; separate repository CI governance from consumer evidence and public catalog presentation (AC03, AC04, AC07, AC12).
+- Resolve both README conflicts with #82's wider documentation and #84's explicit read-only MCP boundary, retaining 0.6.0 release preparation and all unaffected main files.
+- Resolve `harness/spectra-matrix.json` from main, extending only the existing README-001 requirement/evidence and leaving AGENT-GOV-001 and every prior artifact, evidence and routine intact (AC16, AC17).
+- Reuse `harness/readme-markdown.js` from #84 for link verification and visible Markdown contract tests. Replace the old regex path resolver in `test/readme-contracts.test.js`, not the production audit. Include negative controls for ignored comments, incidental CLI matches and matrix duplicates/protection loss.
+- Execute the reconciled contract tests against baseline documentation for RED, then against proposed docs and matrix for GREEN. Run strict unified audit, full verification with the pinned independent MCP SDK, validator and base-side change check; update evidence and request a fresh independent code-owner review. Local evidence is diagnostic, CI judges the exact head.
