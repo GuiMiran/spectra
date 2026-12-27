@@ -8,7 +8,7 @@ be accepted. This change publishes that rule as a proposal for discussion.
 
 - **AC01**: The RFC MUST be published under `docs/rfcs/` and be reachable from the documentation index without broken links.
 - **AC02**: The RFC MUST present SADP as a profile over existing standards, credit prior work, and state what it does not prove.
-- **AC03**: The change MUST be documentation only, apart from `test/sadp-rfc.test.js`, which records CI results for AC02 and AC03: no CLI, schema, runtime, network, permission or agent-instruction change.
+- **AC03**: The change MUST stay within `docs/rfcs/0001-sadp.md`, `docs/README.md`, `specs/712-sadp-rfc/` and `test/sadp-rfc.test.js`: no CLI, schema, runtime, network, permission or agent-instruction change.
 
 ## Boundaries
 

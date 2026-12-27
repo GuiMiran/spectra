@@ -1,12 +1,20 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
 const root = path.join(__dirname, '..');
 const rfcPath = path.join(root, 'docs', 'rfcs', '0001-sadp.md');
+const ALLOWED = [
+  /^docs\/README\.md$/,
+  /^docs\/rfcs\/0001-sadp\.md$/,
+  /^test\/sadp-rfc\.test\.js$/,
+  /^specs\/712-sadp-rfc\//,
+];
+const RUNTIME_ROOTS = ['bin', 'lib', 'schemas', 'layers', 'templates', 'python', 'scripts', 'agents', 'skills'];
 
 function rfc() {
   return fs.readFileSync(rfcPath, 'utf8');
@@ -19,6 +27,74 @@ function section(source, heading) {
   const rest = source.slice(start).replace(/^.*\n/, '');
   const end = rest.search(/^## /m);
   return end === -1 ? rest : rest.slice(0, end);
+}
+
+function git(args) {
+  return spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+}
+
+function namesFromDiff(base) {
+  const diff = git(['diff', '--name-only', '--no-renames', base, 'HEAD']);
+  if (diff.status !== 0) return null;
+  return diff.stdout.split('\n').map(line => line.trim()).filter(Boolean);
+}
+
+function changedPaths() {
+  const bases = [
+    process.env.GITHUB_BASE_SHA,
+    process.env.GITHUB_BASE_REF && `origin/${process.env.GITHUB_BASE_REF}`,
+    'origin/main',
+    'main',
+  ].filter(Boolean);
+
+  for (const base of bases) {
+    const mergeBase = git(['merge-base', base, 'HEAD']);
+    if (mergeBase.status !== 0) continue;
+    const names = namesFromDiff(mergeBase.stdout.trim());
+    if (names) return names;
+  }
+
+  const parents = git(['rev-list', '--parents', '-n', '1', 'HEAD']);
+  if (parents.status === 0) {
+    const parts = parents.stdout.trim().split(/\s+/);
+    if (parts.length === 3) {
+      const names = namesFromDiff(parts[1]);
+      if (names) return names;
+    }
+  }
+
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    git(['fetch', '--no-tags', '--depth=100', 'origin', 'main']);
+    const mergeBase = git(['merge-base', 'origin/main', 'HEAD']);
+    if (mergeBase.status === 0) {
+      const names = namesFromDiff(mergeBase.stdout.trim());
+      if (names) return names;
+    }
+  }
+
+  return null;
+}
+
+function walk(relativeDir, found) {
+  const absolute = path.join(root, relativeDir);
+  if (!fs.existsSync(absolute)) return;
+  for (const entry of fs.readdirSync(absolute, { withFileTypes: true })) {
+    const relative = path.join(relativeDir, entry.name);
+    if (entry.isDirectory()) walk(relative, found);
+    else found.push(relative.replaceAll('\\', '/'));
+  }
+}
+
+function assertRuntimeSurfaceHasNoSadpImplementation() {
+  const packageJson = fs.readFileSync(path.join(root, 'package.json'), 'utf8');
+  const cli = fs.readFileSync(path.join(root, 'bin', 'spectra.js'), 'utf8');
+  assert.doesNotMatch(packageJson, /sadp/i, 'package.json must not add a SADP command or script');
+  assert.doesNotMatch(cli, /sadp/i, 'bin/spectra.js must not add a SADP command');
+
+  const files = [];
+  RUNTIME_ROOTS.forEach(dir => walk(dir, files));
+  const hits = files.filter(file => /(^|\/)sadp([./-]|$)/i.test(file));
+  assert.deepEqual(hits, [], 'runtime surfaces must not add SADP implementation files');
 }
 
 test('SADP RFC presents itself as a profile, credits prior work and states its limits', () => {
@@ -35,9 +111,30 @@ test('SADP RFC presents itself as a profile, credits prior work and states its l
   assert.match(section(source, 'Threats and limits'), /^SADP does not detect, translate or certify neuralese\.$/m);
 });
 
-test('SADP RFC states it adds no command, schema, layer or permission', () => {
+test('SADP RFC requires replay rejection and binds evidence to the submitted result', () => {
+  const rules = section(rfc(), 'Rules');
+  assert.match(rules, /SADP-R05[\s\S]*MUST reject a replayed envelope, a duplicate envelope/);
+  assert.match(rules, /message whose `id` was already processed or is not fresh/);
+  assert.match(rules, /SADP-R08[\s\S]*content digest, commit or result identifier/);
+  assert.match(rules, /Evidence produced for one result MUST NOT be reused to accept a different result/);
+  assert.match(rules, /SADP-R09[\s\S]*exact submitted message or result, the named specification revision and the named criterion/);
+});
+
+test('SADP change stays within documentation, specs/712-sadp-rfc and test/sadp-rfc.test.js', () => {
   assert.match(
     section(rfc(), 'Relation to SPECTRA'),
     /^This RFC adds no command, schema, layer or permission\./m,
   );
+
+  const changed = changedPaths();
+  if (changed) {
+    const unexpected = changed.filter(file => !ALLOWED.some(pattern => pattern.test(file)));
+    assert.deepEqual(
+      unexpected,
+      [],
+      `AC03 allows only docs/README.md, docs/rfcs/0001-sadp.md, specs/712-sadp-rfc/ and test/sadp-rfc.test.js; unexpected: ${unexpected.join(', ')}`,
+    );
+  }
+
+  assertRuntimeSurfaceHasNoSadpImplementation();
 });
