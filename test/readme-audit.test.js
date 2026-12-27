@@ -142,9 +142,9 @@ test('review G04 parsed links support reference links and reject missing targets
 
 test('README Markdown parser matches the pinned upstream distribution', () => {
   const crypto = require('node:crypto');
-  const bytes = fs.readFileSync(path.join(__dirname, '../harness/vendor/markdown-it-14.1.1.cjs'));
+  const bytes = fs.readFileSync(path.join(__dirname, '../harness/vendor/markdown-it-14.4.1.cjs'));
   assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),
-    'c833317a56b17b17cc1910f3b7004447573487cd1fed4c1bcef90afbcbf5c234');
+    '72d2494eeb669a395217cf41871b85aa644223fb2d54671f7bdce796eac7f289');
 });
 
 test('review G04 structured English stale claims and reference checks match Spanish', () => {

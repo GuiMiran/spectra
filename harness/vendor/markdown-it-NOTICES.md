@@ -1,14 +1,14 @@
-# Vendored Markdown-it — 14.1.1
+# Vendored Markdown-it — 14.4.1
 
-Unmodified `dist/markdown-it.min.js` from the official npm package `markdown-it@14.1.1`, copied as `markdown-it-14.1.1.cjs` so CommonJS Node 18+ can load its UMD build.
+Unmodified `dist/markdown-it.min.js` from the official npm package `markdown-it@14.4.1`, copied as `markdown-it-14.4.1.cjs` so CommonJS Node 18+ can load its UMD build.
 
 - Upstream: https://github.com/markdown-it/markdown-it
-- Package: https://www.npmjs.com/package/markdown-it/v/14.1.1
-- npm tarball integrity: `sha512-BuU2qnTti9YKgK5N+IeMubp14ZUKUUw7yeJbkjtosvHiP0AZ5c8IAgEMk79D0eC8F23r4Ac/q8cAIFdm2FtyoA==`
-- Bundle SHA-256: `c833317a56b17b17cc1910f3b7004447573487cd1fed4c1bcef90afbcbf5c234`
-- Reproduce: `npm pack markdown-it@14.1.1 --ignore-scripts`, verify the registry integrity, extract the named distribution, and verify the bundle checksum. No npm install is needed to run the repository Harness. The package is used only for tokenization, not HTML rendering.
+- Package: https://www.npmjs.com/package/markdown-it/v/14.4.1
+- npm tarball integrity: `sha512-KFqjOFGluW/tQMBPHE5zlbnroHGUZ0Rfy/tClt+V6o9/j/vxGfFs3pSaNb7RlLeinYRtSeFYBqjSN43G7fsclQ==`
+- Bundle SHA-256: `72d2494eeb669a395217cf41871b85aa644223fb2d54671f7bdce796eac7f289`
+- Reproduce: `npm pack markdown-it@14.4.1 --ignore-scripts`, verify the registry integrity, extract the named distribution, and verify the bundle checksum. No npm install is needed to run the repository Harness. The package is used only for tokenization, not HTML rendering.
 
-The upstream bundle contains third-party modules; the following upstream license notices are retained without modification. The MIT/BSD components are not relicensed under SPECTRA's license. These notices identify the corresponding dependency families of the published distribution.
+The upstream distribution source map identifies its bundled third-party source files. Each bundled source file was matched byte-for-byte (UTF-8 text) against the published package version shown below. The corresponding upstream license notices are retained without modification. The MIT/BSD components are not relicensed under SPECTRA's license.
 
 ## Markdown-it
 
@@ -53,7 +53,7 @@ THIS IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRE
 EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## linkify-it-5.0.0
+## linkify-it-5.0.4
 
 ```text
 Copyright (c) 2015 Vitaly Puzrin.

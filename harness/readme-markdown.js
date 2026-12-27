@@ -1,6 +1,6 @@
 'use strict';
 
-const MarkdownIt = require('./vendor/markdown-it-14.1.1.cjs');
+const MarkdownIt = require('./vendor/markdown-it-14.4.1.cjs');
 
 // Parse repository Markdown as data only. No rendering, plugins or network.
 const parser = MarkdownIt({ html: true, linkify: false, typographer: false });

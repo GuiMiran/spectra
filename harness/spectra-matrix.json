@@ -346,7 +346,7 @@
         "README.es.md",
         "harness/readme-audit.js",
         "harness/readme-markdown.js",
-        "harness/vendor/markdown-it-14.1.1.cjs",
+        "harness/vendor/markdown-it-14.4.1.cjs",
         "harness/vendor/markdown-it-NOTICES.md",
         "harness/run-audits.js",
         "scripts/verify-repository.js"
