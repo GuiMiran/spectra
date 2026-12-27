@@ -1,19 +1,21 @@
 // Public presentation boundary, deliberately narrower than APM's local overlay API.
 const token = /^[a-z0-9][a-z0-9-]{0,127}$/;
-const repository = /^[A-Za-z0-9][A-Za-z0-9-]{0,79}\/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/;
+const repository = /^[A-Za-z0-9][A-Za-z0-9-]{0,79}\/[A-Za-z0-9_.-]{1,100}$/;
 const sha = /^[a-f0-9]{40}$/;
 const fields = ['id','repository','revision','path','blob','capabilities','state','evaluation','runtime'];
 const valid = (re,v) => typeof v === 'string' && re.test(v);
 const keys = (v,expected) => v && typeof v === 'object' && !Array.isArray(v)
   && Object.keys(v).length === expected.length && expected.every(k=>Object.hasOwn(v,k));
 function fail(){throw new Error('Invalid public registry');}
+function safeRepository(v){return valid(repository,v)&&!['.','..'].includes(v.split('/')[1]);}
 function safePath(v){return typeof v==='string' && v.length<=512 && v.split('/').every(s=>/^[A-Za-z0-9_.-]{1,128}$/.test(s)&&s!=='.'&&s!=='..');}
 function checkProfile(p){
-  if(!keys(p,fields)||!valid(token,p.id)||!valid(repository,p.repository)||!valid(sha,p.revision)
+  if(!keys(p,fields)||!valid(token,p.id)||!safeRepository(p.repository)||!valid(sha,p.revision)
     ||!valid(sha,p.blob)||!safePath(p.path)||!Array.isArray(p.capabilities)
-    ||!p.capabilities.length||p.capabilities.length>32||!p.capabilities.every(c=>valid(token,c))
-    ||new Set(p.capabilities).size!==p.capabilities.length||p.state!=='DECLARED'
+    ||!p.capabilities.length||p.capabilities.length>32||p.state!=='DECLARED'
     ||p.evaluation!=='NOT_EVALUATED'||p.runtime!=='NOT_VERIFIED')fail();
+  const capabilities=Array.from(p.capabilities);
+  if(!capabilities.every(c=>valid(token,c))||new Set(capabilities).size!==capabilities.length)fail();
 }
 export function parsePublic(v){
   if(!keys(v,['schemaVersion','visibility','profiles'])||v.schemaVersion!==1||v.visibility!=='PUBLIC'
@@ -24,7 +26,7 @@ export function parsePublic(v){
     const key=p.repository.toLowerCase()+':'+p.path;
     if(ids.has(p.id)||sources.has(key))fail();
     ids.add(p.id);sources.add(key);
-    return {...p,capabilities:[...p.capabilities].sort()};
+    return {...p,capabilities:Array.from(p.capabilities).sort()};
   }).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
 }
 export function inventory(profiles){

@@ -26,3 +26,6 @@ All five acceptance criteria have deterministic tests or explicit review evidenc
 
 ## Clarifications
 Read-only catalog, not a social network, compatibility assessment or live control plane. Public data only, no private inventory input. English UI follows the ecosystem documentation convention. No model or genealogy claims.
+
+## Review clarification — 2026-12-27
+PR #78 asked for executable evidence of the catalog UI. Acceptance still requires AC01–AC05. Tests must load `docs/agents/app.mjs` against a minimal in-process DOM and a stubbed same-origin public fetch, then exercise rendering, filtering, empty results, reset, comparison and rejected snapshots. Presentation validation stays aligned with the merged APM registry: repository names may start with punctuation except `.` and `..`, and capability arrays must be dense. No new authority, dependency, overlay input or execution.
