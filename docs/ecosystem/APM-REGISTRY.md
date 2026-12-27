@@ -25,6 +25,8 @@ node scripts/apm-registry.js --overlay /owner/private/registry.json
 
 The optional local overlay must use the same schema with visibility
 `PRIVATE`; it is never discovered automatically or uploaded by this module.
+The overlay path must be a regular file: symbolic links are not followed,
+including a link substituted immediately before open.
 Do not commit private snapshots or use this overlay command in public CI:
 the response may include private provenance. Only public metadata ships in
 the package. Invalid input fails with a generic error; no remote reads or

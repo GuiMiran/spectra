@@ -15,3 +15,18 @@
 
 ## Dependencies
 T001 precedes T002/T003; T004 precedes T005. T006 and T007 follow both stories. MVP is US1; US2 is independently testable using a validated snapshot. Documentation and independent test construction may proceed in parallel; do not parallelize mutations on the same files.
+
+## Review follow-up (after PR #76 review)
+- [x] T008 Add red tests for valid repository names and sparse capability arrays (AC02).
+- [x] T009 Correct repository validation and dense capability validation (AC02).
+- [x] T010 Protect standalone/combined size boundaries with unique fixtures, and CLI private-overlay rejection with synthetic files (AC02, AC03).
+- [x] T011 Rerun narrow/full checks and base SDD validator; record new evidence, retain original observation and await independent review (AC05).
+
+## Review follow-up (after PR #76 remaining finding)
+- [x] T012 Add a red regression in test/apm-registry.test.js for a regular overlay path replaced by a symbolic link immediately before open (AC03).
+- [x] T013 Open the overlay in scripts/apm-registry.js without following a symbolic link, and fail closed when no-follow open is unavailable (AC03).
+- [x] T014 Rerun narrow/full checks and base SDD validator; record new evidence and await independent review (AC05).
+
+## Review follow-up (after PR #76 Windows overlay-test finding)
+- [x] T015 Make overlay success-path tests in test/apm-registry.test.js follow no-follow availability, and assert fail-closed rejection when unsupported (AC03).
+- [x] T016 Rerun narrow/full checks and base SDD validator; record new evidence and await independent review (AC05).
