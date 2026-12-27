@@ -10,6 +10,7 @@
 
 `npm run verify` on Linux with Node 22: 386 tests, 385 passed, 0 failed, 1 skipped. Diagnostic only; CI decides.
 After adding `test/sadp-rfc.test.js`, `npm run verify` on Linux with Node 24: 388 tests, 387 passed, 0 failed, 1 skipped. Diagnostic only; CI decides.
+After merging `origin/main` at `f76a5b5`, `npm run verify` on Linux with Node 22: 401 tests, 400 passed, 0 failed, 1 skipped. Diagnostic only; CI decides.
 
 ## Limitations
 
