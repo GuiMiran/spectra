@@ -13,8 +13,10 @@ GitHub Spec Kit CLI 1.5.1. Isolated staging clone at `/tmp/spectra-speckit-713` 
 | AC03 | INV-SDD-001 | T003 | `setup.py` `MANIFEST.in` | test/release-packaging.test.js::Python packaging includes docs and the APM registry script | spectra-validate.yml | CI |
 | AC04 | INV-SDD-001 | T004 | `.github/workflows/release.yml` | test/release-packaging.test.js::release workflow builds Python distributions in validate and publishes PyPI only after finalize<br>test/release-packaging.test.js::release workflow skips PyPI publish only when wheel and sdist hashes both match | spectra-validate.yml | CI |
 | AC05 | INV-SDD-001 | T005 | `docs/guides/publishing.md` | test/release-packaging.test.js::publishing guide documents npm and PyPI Trusted Publisher setup for release.yml | spectra-validate.yml | CI |
-| AC06 | INV-SDD-001 | T006 | `test/release-packaging.test.js` | test/release-packaging.test.js::package.json version is 0.6.0 and setup.py reads that version<br>test/release-packaging.test.js::CHANGELOG 0.6.0 notes extract with the release workflow heading rule<br>test/release-packaging.test.js::Python packaging includes docs and the APM registry script<br>test/release-packaging.test.js::publishing guide documents npm and PyPI Trusted Publisher setup for release.yml<br>test/release-packaging.test.js::release workflow builds Python distributions in validate and publishes PyPI only after finalize<br>test/release-packaging.test.js::release workflow skips PyPI publish only when wheel and sdist hashes both match | spectra-validate.yml | CI |
+| AC06 | INV-SDD-001 | T006 | `test/release-packaging.test.js` | test/release-packaging.test.js::package.json version is 0.6.0 and setup.py reads that version<br>test/release-packaging.test.js::CHANGELOG 0.6.0 notes extract with the release workflow heading rule<br>test/release-packaging.test.js::Python packaging includes docs and the APM registry script<br>test/release-packaging.test.js::publishing guide documents npm and PyPI Trusted Publisher setup for release.yml<br>test/release-packaging.test.js::pinned Python build backend is declared for reproducible release builds<br>test/release-packaging.test.js::release workflow builds Python distributions in validate and publishes PyPI only after finalize<br>test/release-packaging.test.js::release workflow skips PyPI publish only when wheel and sdist hashes both match | spectra-validate.yml | CI |
 | AC07 | INV-SDD-001 | T008 | `.github/workflows/release.yml` `docs/guides/publishing.md` | test/release-packaging.test.js::release workflow skips PyPI publish only when wheel and sdist hashes both match | spectra-validate.yml | CI |
+| AC08 | INV-SDD-001 | T009 | `pyproject.toml` `.github/workflows/release.yml` | test/release-packaging.test.js::pinned Python build backend is declared for reproducible release builds<br>test/release-packaging.test.js::release workflow builds Python distributions in validate and publishes PyPI only after finalize | spectra-validate.yml | CI |
+| AC09 | INV-SDD-001 | T010 | `.github/workflows/release.yml` `docs/guides/publishing.md` | test/release-packaging.test.js::publishing guide documents npm and PyPI Trusted Publisher setup for release.yml<br>test/release-packaging.test.js::release workflow builds Python distributions in validate and publishes PyPI only after finalize | spectra-validate.yml | CI |
 | NFR01 | INV-SDD-001 | T004 | `.github/workflows/release.yml` | test/release-packaging.test.js::release workflow builds Python distributions in validate and publishes PyPI only after finalize | spectra-validate.yml | CI |
 | NFR02 | INV-SDD-001 | T004 | `.github/workflows/release.yml` | test/release-packaging.test.js::release workflow builds Python distributions in validate and publishes PyPI only after finalize | spectra-validate.yml | CI |
 
@@ -25,8 +27,9 @@ The `CI` rows are judged by `INV-SDD-001 trusted` from the `spectra-validate.yml
 Recorded on Node v22.24.0 and Python 3.12.3 in the agent workspace:
 
 - `python3 .github/scripts/spectra_validator.py`: PASSED 2, WARNINGS 0, ERRORS 0.
-- `node --test test/release-packaging.test.js`: 6 tests, 6 pass, 0 fail.
-- `npm run verify`: repository verification passed; 415 tests, 414 pass, 1 skipped (out-of-tree independent MCP SDK client), 0 fail.
+- `node --test test/release-packaging.test.js`: 7 tests, 7 pass, 0 fail.
+- `npm run verify`: repository verification passed; 416 tests, 415 pass, 1 skipped (out-of-tree independent MCP SDK client), 0 fail.
+- Two consecutive `python3 -m build` runs with `SOURCE_DATE_EPOCH` and archive normalization produced identical wheel and sdist SHA-256 digests.
 - Review fix for partial PyPI publish: synthetic JSON cases skipped only when both wheel and sdist hashes matched, resumed when the sdist was missing, and failed closed on a hash mismatch.
 - `npm pack` smoke: tarball `guimiran-spectra-0.6.0.tgz` contained `docs/ecosystem/apm-public-registry.v1.json`, `docs/agents/index.html` and `scripts/apm-registry.js`. Installed CLI printed `spectra v0.6.0`; `--help` and `init` succeeded.
 - `python3 -m build` in a temporary `--target` install of `build` (system `python3-venv` / ensurepip unavailable): produced `spectra_sdd-0.6.0-py3-none-any.whl` (233 members) and `spectra_sdd-0.6.0.tar.gz` (285 members). Both contained `docs/ecosystem/apm-public-registry.v1.json`, `docs/agents/index.html` and `scripts/apm-registry.js`.
@@ -34,7 +37,7 @@ Recorded on Node v22.24.0 and Python 3.12.3 in the agent workspace:
 
 ## Governance changes
 
-- `.github/workflows/release.yml`: validate now builds and smoke-checks Python distributions; `publish-pypi` runs only in finalize after npm integrity, with `id-token: write` confined to that job. A PyPI `200` skips only when both distributions match the validated SHA-256 digests. Code-owner review is required.
+- `.github/workflows/release.yml`: validate now builds, normalizes and smoke-checks Python distributions; `publish-pypi` runs only in finalize after npm integrity, uses GitHub environment `pypi`, and confines `id-token: write` to that job. A PyPI `200` skips only when both distributions match the validated SHA-256 digests. Code-owner review is required.
 
 ## Limits
 

@@ -116,7 +116,47 @@ jobs:
         id: python
         run: |
           python -m pip install --disable-pip-version-check --no-input build
+          export SOURCE_DATE_EPOCH=$(git log -1 --pretty=%ct)
           python -m build --outdir "$RUNNER_TEMP/release/python"
+          python - <<'PY'
+          import gzip, io, os, tarfile, time, zipfile
+          from pathlib import Path
+          epoch = int(os.environ["SOURCE_DATE_EPOCH"])
+          root = Path(os.environ["RUNNER_TEMP"]) / "release" / "python"
+          wheels = list(root.glob("*.whl"))
+          sdists = list(root.glob("*.tar.gz"))
+          if len(wheels) != 1 or len(sdists) != 1:
+              raise SystemExit("expected one wheel and one sdist")
+          stamp = time.gmtime(epoch)[:6]
+          wheel = wheels[0]
+          tmp_wheel = wheel.with_name(wheel.name + ".tmp")
+          with zipfile.ZipFile(wheel) as zin, zipfile.ZipFile(tmp_wheel, "w") as zout:
+              for info in zin.infolist():
+                  data = zin.read(info.filename)
+                  out = zipfile.ZipInfo(filename=info.filename, date_time=stamp)
+                  out.compress_type = zipfile.ZIP_DEFLATED
+                  out.external_attr = info.external_attr
+                  out.create_system = 3
+                  zout.writestr(out, data)
+          tmp_wheel.replace(wheel)
+          sdist = sdists[0]
+          raw = io.BytesIO()
+          with tarfile.open(sdist, "r:gz") as tin, tarfile.open(fileobj=raw, mode="w", format=tarfile.PAX_FORMAT) as tout:
+              for member in tin.getmembers():
+                  member.mtime = epoch
+                  member.uid = 0
+                  member.gid = 0
+                  member.uname = ""
+                  member.gname = ""
+                  member.pax_headers = {}
+                  fileobj = tin.extractfile(member) if member.isfile() else None
+                  tout.addfile(member, fileobj)
+          tmp_sdist = sdist.with_name(sdist.name + ".tmp")
+          with open(tmp_sdist, "wb") as handle:
+              with gzip.GzipFile(filename="", mode="wb", fileobj=handle, mtime=epoch, compresslevel=9) as gz:
+                  gz.write(raw.getvalue())
+          tmp_sdist.replace(sdist)
+          PY
           python - <<'PY'
           import glob, hashlib, os, tarfile, zipfile
           root = os.environ["RUNNER_TEMP"] + "/release/python"
@@ -269,6 +309,7 @@ jobs:
     needs: [validate, finalize]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment: pypi
     permissions:
       contents: read
       id-token: write

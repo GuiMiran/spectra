@@ -45,9 +45,9 @@ Project constitution is `AGENTS.md` plus INV-SDD-001.
 2. **Changelog**: keep `## Unreleased` empty; move current Unreleased bullets into `## [0.6.0]` and add release notes for packaging and PyPI OIDC.
 3. **Python bundle**: add `docs` to `DIRECTORIES` and `scripts/apm-registry.js` to `FILES` in `setup.py`. Add `graft docs` and `include scripts/apm-registry.js` to `MANIFEST.in`. Keep existing `scripts/welcome.js`.
 4. **Release workflow**:
-   - In `validate`, after the npm pack smoke test, install `build`, run `python -m build`, assert the wheel contains the three APM/catalog assets, record SHA-256 hashes, and upload the Python distributions with the existing `spectra-release` artifact.
+   - In `validate`, after the npm pack smoke test, install `build`, set `SOURCE_DATE_EPOCH` from the commit timestamp, run `python -m build`, normalize wheel and sdist archives, assert the wheel contains the three APM/catalog assets, record SHA-256 hashes, and upload the Python distributions with the existing `spectra-release` artifact. Pin `setuptools` and `wheel` in `pyproject.toml`.
    - Keep npm `stage` unchanged and still gated on 2FA approval outside CI.
-   - Add job `publish-pypi` that runs only for `workflow_dispatch` finalize on `main`, needs `validate` and `finalize`, uses `permissions: { contents: read, id-token: write }`, re-checks npm integrity, verifies Python hashes, skips only when PyPI already has both the wheel and sdist with matching SHA-256 digests, resumes upload of a missing distribution, and fails closed on a hash mismatch.
+   - Add job `publish-pypi` that runs only for `workflow_dispatch` finalize on `main`, needs `validate` and `finalize`, uses GitHub environment `pypi` and `permissions: { contents: read, id-token: write }`, re-checks npm integrity, verifies Python hashes, skips only when PyPI already has both the wheel and sdist with matching SHA-256 digests, resumes upload of a missing distribution, and fails closed on a hash mismatch.
    - Expand pull-request path filters to `setup.py`, `MANIFEST.in` and `pyproject.toml` so packaging edits still run validate.
 5. **Docs**: rewrite `docs/guides/publishing.md` for both registries. Update install pins in `README.md`, `README.es.md` and `docs/guides/distribution-0.5.0.md` to `0.6.0`.
 6. **Tests**: `test/release-packaging.test.js` reads the repository files; it does not publish.
@@ -64,6 +64,7 @@ package.json
 CHANGELOG.md
 setup.py
 MANIFEST.in
+pyproject.toml
 .github/workflows/release.yml
 docs/guides/publishing.md
 docs/guides/distribution-0.5.0.md

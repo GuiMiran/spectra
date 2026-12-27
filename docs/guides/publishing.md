@@ -23,6 +23,10 @@ See [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/).
 
 ## One-time PyPI setup
 
+Create a GitHub Actions environment named `pypi` in `GuiMiran/spectra`.
+Restrict its deployment branches to `main`. A required reviewer is
+recommended because PyPI publication is immediate.
+
 PyPI already lists `spectra-sdd`. In the project publishing settings at
 [https://pypi.org/manage/project/spectra-sdd/settings/publishing/](https://pypi.org/manage/project/spectra-sdd/settings/publishing/),
 add a GitHub Actions trusted publisher with:
@@ -30,10 +34,12 @@ add a GitHub Actions trusted publisher with:
 - Owner: `GuiMiran`
 - Repository name: `spectra`
 - Workflow name: `release.yml`
-- Environment name: leave empty
+- Environment name: `pypi`
 
 The `publish-pypi` job requests `id-token: write` and uses
 `pypa/gh-action-pypi-publish`. It does not use a PyPI API token.
+PyPI matches the environment claim, so a workflow run that does not use
+the `pypi` environment cannot publish.
 See [PyPI Trusted Publishers](https://docs.pypi.org/trusted-publishers/).
 
 If the project settings page is unavailable, confirm ownership of
@@ -87,7 +93,8 @@ publish PyPI; run **finalize** after npm is public.
   **finalize**. The job uploads the missing distribution and leaves the
   matching file in place.
 - PyPI already has both distributions with matching SHA-256 digests: the
-  job skips publication.
+  job skips publication. Validate normalizes wheel and sdist timestamps
+  from the tagged commit so a later finalize rebuild can be compared.
 - PyPI has the version but a filename or hash differs from the tagged
   validate artifacts: stop and investigate. Do not upload a second build
   by hand.

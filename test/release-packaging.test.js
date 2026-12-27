@@ -74,6 +74,14 @@ test('publishing guide documents npm and PyPI Trusted Publisher setup for releas
   assert.match(guide, /stage-only/);
   assert.match(guide, /id-token: write/);
   assert.match(guide, /Environment name: leave empty/);
+  assert.match(guide, /Environment name: `pypi`/);
+  assert.match(guide, /Restrict its deployment branches to `main`/);
+});
+
+test('pinned Python build backend is declared for reproducible release builds', () => {
+  const pyproject = read('pyproject.toml');
+  assert.match(pyproject, /setuptools==84\.2\.1/);
+  assert.match(pyproject, /wheel==0\.48\.0/);
 });
 
 test('release workflow builds Python distributions in validate and publishes PyPI only after finalize', () => {
@@ -82,6 +90,8 @@ test('release workflow builds Python distributions in validate and publishes PyP
   const finalize = workflow.slice(workflow.indexOf('  finalize:'), workflow.indexOf('  publish-pypi:'));
   const pypi = workflow.slice(workflow.indexOf('  publish-pypi:'));
   assert.match(validate, /python -m build --outdir/);
+  assert.match(validate, /SOURCE_DATE_EPOCH=\$\(git log -1 --pretty=%ct\)/);
+  assert.match(validate, /member\.pax_headers = \{\}/);
   assert.match(validate, /docs\/ecosystem\/apm-public-registry\.v1\.json/);
   assert.match(validate, /docs\/agents\/index\.html/);
   assert.match(validate, /scripts\/apm-registry\.js/);
@@ -90,6 +100,7 @@ test('release workflow builds Python distributions in validate and publishes PyP
   assert.match(finalize, /Confirm npm integrity before creating the GitHub Release/);
   assert.match(pypi, /needs: \[validate, finalize\]/);
   assert.match(pypi, /inputs\.mode == 'finalize'/);
+  assert.match(pypi, /environment: pypi/);
   assert.match(pypi, /id-token: write/);
   assert.match(pypi, /pypa\/gh-action-pypi-publish@release\/v1/);
   assert.match(pypi, /skip-existing: true/);
