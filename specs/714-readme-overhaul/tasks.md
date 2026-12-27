@@ -37,8 +37,8 @@ T001 → T002/T003 → T004/T005 → T006 → T007 → T008.
 ## Phase 6: Reconcile against #84 and current main
 
 - [x] T009 Verify direct registry facts and merged draft RFC status; clarify AC03, AC07, AC12, AC17 before merge.
-- [ ] T010 Extend `test/readme-contracts.test.js` using canonical Markdown projection and link validation; run RED against main README and matrix (AC01–AC17).
-- [ ] T011 Resolve both READMEs and extend the unique README-001 entry without losing #84 protections (AC01–AC17); run GREEN.
-- [ ] T012 Record reconciliation evidence and run strict audits, full regression, validator and latest-base INV-SDD-001; request independent review (AC16, AC17).
+- [x] T010 Extend `test/readme-contracts.test.js` using canonical Markdown projection and link validation; run RED against main README and matrix (AC01–AC17).
+- [x] T011 Resolve both READMEs and extend the unique README-001 entry without losing #84 protections (AC01–AC17); run GREEN.
+- [x] T012 Record reconciliation evidence and run strict audits, full regression, validator and latest-base INV-SDD-001; prepare independent review (external approval remains pending) (AC16, AC17).
 
 Order: T009 → T010 → T011 → T012. Review gates remain independent; no automatic merge.

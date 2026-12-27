@@ -138,7 +138,8 @@ State machines:
 ### BLOCK 6 — WHAT I NEED YOU TO GENERATE
 
 Generate the complete specification as **13 separate files**, each fully populated.
-Output them in order, one at a time, starting with `00-index.md`.
+Output them in order, one at a time, starting with `.spectra/00-vision.md`.
+Use the CLI `.spectra/` names. Do not emit `specs/00-index.md`.
 
 Each file must begin with:
 ```
@@ -148,8 +149,8 @@ Each file must begin with:
 
 ---
 
-#### FILE: /specs/00-index.md
-Dispatch table: for each possible agent task, which files to load.
+#### FILE: .spectra/00-vision.md
+Vision, context and a dispatch table: for each possible agent task, which files to load.
 Include at minimum:
 - Build system from scratch
 - Add a new module
@@ -157,7 +158,7 @@ Include at minimum:
 - Verify the app is complete
 - Implement a specific workflow
 
-#### FILE: /specs/01-glossary.md
+#### FILE: .spectra/01-glossary.md
 Canonical domain dictionary. For each term:
 - Name
 - Unambiguous definition
@@ -166,7 +167,7 @@ Canonical domain dictionary. For each term:
 
 Minimum 15 terms from the sector.
 
-#### FILE: /specs/02-stories.md
+#### FILE: .spectra/02-stories.md
 User stories: `AS A [role] I WANT [action] SO THAT [benefit]`
 For each story:
 - Unique ID (US-001, US-002...)
@@ -175,7 +176,7 @@ For each story:
 
 Cover all roles and modules. Include error flows. Minimum 15 stories.
 
-#### FILE: /specs/03-business-rules.md
+#### FILE: .spectra/03-business-rules.md
 All rules in format:
 **BR-XXX**: [description]
 - Normative source: [law/regulation/industry practice]
@@ -185,7 +186,7 @@ All rules in format:
 Group by domain: Fiscal · Invoicing · Operational · Legal.
 Include ALL applicable regulations for the sector and country.
 
-#### FILE: /specs/04-invariants.md
+#### FILE: .spectra/04-invariants.md
 Conditions that MUST ALWAYS be true. If violated, the system is corrupt.
 
 **INV-XXX**: [condition in natural language]
@@ -195,7 +196,7 @@ Conditions that MUST ALWAYS be true. If violated, the system is corrupt.
 
 Minimum 10 invariants. These are the agent's hard limits.
 
-#### FILE: /specs/05-contracts.md
+#### FILE: .spectra/05-contracts.md
 For each critical operation:
 ```
 OPERATION: [name]
@@ -206,7 +207,7 @@ REVERTS: [what is undone on error]
 ```
 Cover the 5–8 most important operations.
 
-#### FILE: /specs/06-policies.md
+#### FILE: .spectra/06-policies.md
 Decision rules and tables.
 
 **POL-XXX**: IF [condition] THEN [action] ELSE [alternative]
@@ -217,7 +218,7 @@ Include complete tables for:
 - Alternative flows based on entity state
 - Pricing and discounts if applicable
 
-#### FILE: /specs/07-events.md
+#### FILE: .spectra/07-events.md
 Significant domain facts and their chain reactions.
 
 **EVT-XXX**: [EventName]
@@ -228,7 +229,7 @@ Significant domain facts and their chain reactions.
 
 Minimum 8 events.
 
-#### FILE: /specs/08-agents.md
+#### FILE: .spectra/08-agents.md
 Autonomous functional actors (NOT technical components).
 
 **AG-XXX**: [AgentName]
@@ -238,7 +239,7 @@ Autonomous functional actors (NOT technical components).
 - Events it produces: [EVT-XXX]
 - Invariants it must respect: [INV-XXX]
 
-#### FILE: /specs/09-skills.md
+#### FILE: .spectra/09-skills.md
 Atomic invocable capabilities — the lego pieces.
 
 **SK-XXX**: [skill_name]
@@ -251,7 +252,7 @@ Atomic invocable capabilities — the lego pieces.
 
 Minimum 8 skills.
 
-#### FILE: /specs/10-workflows.md
+#### FILE: .spectra/10-workflows.md
 Complete end-to-end business flows.
 
 **WF-XXX**: [WorkflowName]
@@ -263,7 +264,7 @@ Complete end-to-end business flows.
 
 Cover all flows defined in Block 4.
 
-#### FILE: /specs/11-acceptance-criteria.md
+#### FILE: .spectra/11-acceptance-criteria.md
 Functional tests in natural language.
 
 **AC-XXX**: [test name]
@@ -277,7 +278,7 @@ Functional tests in natural language.
 Cover: happy path, expected errors, edge cases, regulatory combinations.
 Minimum 15 criteria.
 
-#### FILE: /specs/12-trace.md — SPECTRA-TRACE
+#### FILE: .spectra/12-trace.md — SPECTRA-TRACE
 Bidirectional traceability matrix.
 
 **Forward table (Spec → Code)** — functional gap detection:
@@ -290,8 +291,9 @@ Empty initially. The builder agent fills this during construction.
 
 **Update protocol**: The agent updates this file at the end of every iteration.
 
-#### FILE: /specs/SPEC-INDEX.md
-Master navigable index:
+#### Optional companion: SPEC-INDEX.md
+If a master index is useful, keep it beside the 13 CLI layers and do not replace
+`.spectra/00-vision.md`:
 - Full cross-reference map (which BR affects which US, which SK uses which AG...)
 - Naming conventions
 - Format conventions
@@ -319,7 +321,7 @@ Content completeness:
 - [ ] All decision tables from Block 5 are in 06-policies.md
 
 Agent readability:
-- [ ] 00-index.md lets any agent navigate to the right file for any task
+- [ ] 00-vision.md lets any agent navigate to the right file for any task
 - [ ] No technical jargon — pure business language throughout
 - [ ] Every invariant states what happens if violated
 - [ ] Every operation contract has an ERROR and REVERTS clause

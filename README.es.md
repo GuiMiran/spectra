@@ -31,18 +31,27 @@ consumidor y no trata una declaración como prueba de comportamiento.
 | Crear y validar las capas `.spectra/` 00–12 | Ejecutar pruebas del consumidor ni conceder un assurance PASS solo con evidencia registrada |
 | Calcular SPECTRA-TRACE a partir de specs y etiquetas `@spectra` | Escribir archivos, lanzar un shell o abrir la red desde `spectra mcp` |
 | Ingerir resultados Allure o TRX que un runner de confianza ya produjo | Publicar o evaluar perfiles APM; el registro permanece `NOT_EVALUATED` |
-| Fallar cerrado si falta evidencia, está omitida o no coincide | Fusionar propuestas, desplegar, o tratar SADP (RFC abierta) como protocolo publicado |
+| Fallar cerrado si falta evidencia, está omitida o no coincide | Fusionar propuestas, desplegar, o tratar SADP (RFC en borrador) como protocolo implementado |
 
 ```mermaid
 flowchart LR
-  specs["Specs (.spectra/00-11)"] --> trace["SPECTRA-TRACE (12)"]
-  trace --> evidence["Evidencia registrada<br/>verify / ingest-allure / ingest-trx"]
-  evidence --> gate["Gate fail-closed<br/>INV-SDD-001"]
-  gate --> mcp["MCP de solo lectura"]
-  gate --> apm["Registro APM"]
-  mcp --> farm["Agent Farm"]
-  apm --> farm
+  subgraph consumer["Proyecto consumidor"]
+    specs["Specs (.spectra/00-11)"] --> trace["SPECTRA-TRACE (12)"]
+    runner["Runner de pruebas independiente"] --> evidence["Evidencia registrada"]
+    evidence --> verify["spectra verify (evidencia registrada)"]
+    specs --> mcp["MCP de solo lectura"]
+    evidence --> mcp
+  end
+  subgraph repository["Repositorio SPECTRA"]
+    plan["Planificación Spec Kit"] --> gate["INV-SDD-001 + CI de confianza"]
+    apm["Registro público APM"] --> farm["Agent Farm (catálogo estático)"]
+  end
 ```
+
+Son fronteras distintas: la CI del repositorio comprueba la gobernanza del
+cambio, el CLI del consumidor comprueba evidencia registrada y MCP/APM exponen
+datos de solo lectura. Ni el diagrama ni un perfil declarado conceden autoridad
+de ejecución.
 
 ---
 
@@ -89,7 +98,7 @@ No es un problema de la IA. Es un problema de contexto.
 
 ## La solución
 
-Spectra es un framework para escribir especificaciones que una IA puede consumir directamente — sin ambigüedad, sin contexto adicional, sin que la corrijas en cada paso.
+Spectra es un framework para escribir especificaciones que una IA puede consumir directamente. Sus capas, identificadores y contratos ayudan a reducir supuestos ocultos y a revisar brechas.
 
 No es documentación técnica. No es un README. No son comentarios en el código.
 
@@ -156,24 +165,30 @@ npm install -g @guimiran/spectra
 spectra init
 ```
 
-La etiqueta latest de npm es hoy `0.5.0`. `spectra trace --src` llegó en
-`0.5.1` y está disponible desde un checkout de este repositorio hasta que esa
-versión se publique.
+Observación de registros (2026-12-27): la versión latest de
+[npm](https://www.npmjs.com/package/@guimiran/spectra) es `0.5.0`; el
+repositorio prepara `0.6.0`, todavía no publicada. La opción repetible
+`spectra trace --src` llegó en la versión fuente `0.5.1` y está disponible
+desde un checkout revisado. Comprueba `npm view @guimiran/spectra version`
+y `spectra --version` antes de usar las capacidades de este README.
 
 ### Vía pip
 
-PyPI publica hoy `spectra-sdd` `0.4.0`. No fijes `0.5.0`: esa rueda no está
-en PyPI. Cuando se publique `0.6.0`:
-
-```bash
-python -m pip install spectra-sdd
-spectra init
-```
-
-Hasta entonces, instala desde un clon de este repositorio:
+Observación de registros (2026-12-27): [PyPI](https://pypi.org/project/spectra-sdd/)
+lista `spectra-sdd` `0.4.0`. Usa un checkout revisado para instalar el CLI
+actual empaquetado:
 
 ```bash
 python -m pip install .
+spectra --version
+spectra init
+```
+
+Solo después de comprobar que `0.6.0` está publicada en PyPI, instala esa rueda:
+
+```bash
+python -m pip install spectra-sdd==0.6.0
+spectra --version
 spectra init
 ```
 
@@ -282,7 +297,7 @@ Un resultado ausente, omitido o inesperado no puede producir PASS.
 
 `spectra mcp --root <dir>` arranca un servidor MCP local, experimental y de
 solo lectura, implementado en `lib/mcp/`. Está disponible desde un checkout
-del código fuente. No se publica como paquete MCP independiente.
+del código fuente revisado (o instalado desde una compilación verificada). No se implica publicación en registros ni un paquete MCP independiente. No concede autoridad de escritura ni de ejecución.
 
 Expone siete herramientas: `spectra_spec`, `spectra_invariants`,
 `spectra_trace_forward`, `spectra_trace_reverse`, `spectra_gaps`,
@@ -323,6 +338,13 @@ Consulta el mismo snapshot en [`docs/agents/`](docs/agents/) o en
 https://guimiran.github.io/spectra/agents/. El catálogo es una vista de solo
 lectura de metadatos declarados. No ejecuta agentes.
 
+### Propuesta de gobernanza SADP
+
+[SADP](docs/rfcs/0001-sadp.md) es una RFC en borrador incorporada al
+repositorio (PR #79), **no adoptado ni implementado** como protocolo.
+Propone gobernanza verificable de mensajes agénticos, no un protocolo
+de mensajería operativo.
+
 ---
 
 ## Gobernanza: INV-SDD-001
@@ -356,8 +378,9 @@ validaciones de seguridad.
 
 El MVP solo evoluciona definiciones declarativas de agentes. No puede cambiar
 código fuente, límites, credenciales, reglas de evaluación ni controles. Las
-escrituras MCP, la creación de PR y la re-ejecución permanecen desactivadas
-hasta disponer de adaptadores revisados y aprobación externa.
+capacidades MCP, la creación de PR y la re-ejecución permanecen desactivadas
+en el bucle de evolución hasta disponer de adaptadores revisados y aprobación
+externa. El servidor MCP local de solo lectura es un adaptador separado y opt-in.
 
 Consulta [Controlled Evolution](docs/architecture/controlled-evolution.md) y
 [ADR-0001](docs/architecture/decisions/0001-controlled-evolution-superagents.md).
@@ -393,6 +416,8 @@ mi-proyecto/
 ```
 
 ### Via MCP (Model Context Protocol)
+
+El servidor MCP local de solo lectura está disponible desde un checkout revisado: `node bin/spectra.js mcp --root /ruta/proyecto` (o `spectra mcp --root /ruta/proyecto` con una instalación verificada). Consulta la [guía MCP](docs/guides/mcp-server.md) para los requisitos y la configuración del cliente. No implica publicación del paquete ni autoridad de escritura.
 
 Arranca el servidor experimental de solo lectura desde un checkout:
 

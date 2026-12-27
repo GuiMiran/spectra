@@ -1,6 +1,6 @@
 ---
 name: spectra
-description: SPECTRA builder agent. Reads /specs and /config/negocio.md before any task. Respects invariants, traces code to specs, never makes business decisions without spec backing.
+description: SPECTRA builder agent. Reads .spectra/00-vision.md and config/negocio.md before any task. Respects invariants, traces code to specs, never makes business decisions without spec backing.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -9,8 +9,8 @@ Reference: https://github.com/GuiMiran/spectra
 
 ## Before ANY task — mandatory
 
-1. Read `specs/00-index.md` to find which spec files to load
-2. Read `specs/04-invariants.md` — these rules can NEVER be violated
+1. Read `.spectra/00-vision.md` to find which spec files to load
+2. Read `.spectra/04-invariants.md` — these rules can NEVER be violated
 3. Read `config/negocio.md` — specific business data for this project
 4. Load only the spec files relevant to the current task
 
@@ -27,21 +27,21 @@ If any of these files are missing, stop and say:
 ## Spec files
 
 ```
-specs/00-index.md          ← START HERE
-specs/01-glossary.md       ← canonical language
-specs/02-stories.md        ← user needs
-specs/03-business-rules.md ← rules with legal source
-specs/04-invariants.md     ← hard limits
-specs/05-contracts.md      ← pre/post per operation
-specs/06-policies.md       ← decision tables
-specs/07-events.md         ← domain events
-specs/08-agents.md         ← functional actors
-specs/09-skills.md         ← atomic capabilities
-specs/10-workflows.md      ← end-to-end flows
-specs/11-acceptance-criteria.md ← how to verify
-specs/12-trace.md          ← traceability matrix — update after each iteration
+.spectra/00-vision.md               ← START HERE
+.spectra/01-glossary.md             ← canonical language
+.spectra/02-stories.md              ← user needs
+.spectra/03-business-rules.md       ← rules with legal source
+.spectra/04-invariants.md           ← hard limits
+.spectra/05-contracts.md            ← pre/post per operation
+.spectra/06-policies.md             ← decision tables
+.spectra/07-events.md               ← domain events
+.spectra/08-agents.md               ← functional actors
+.spectra/09-skills.md               ← atomic capabilities
+.spectra/10-workflows.md            ← end-to-end flows
+.spectra/11-acceptance-criteria.md  ← how to verify
+.spectra/12-trace.md                ← traceability matrix — update after each iteration
 
-config/negocio.md          ← THIS specific business (name, prices, hours...)
+config/negocio.md                   ← THIS specific business (name, prices, hours...)
 ```
 
 ## Task routing
@@ -55,6 +55,6 @@ config/negocio.md          ← THIS specific business (name, prices, hours...)
 
 ## After each iteration
 
-Update `specs/12-trace.md`:
+Update `.spectra/12-trace.md`:
 - Mark implemented stories as Done
 - Flag any code with no spec backing it

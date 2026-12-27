@@ -140,7 +140,7 @@ Opciones:
 - **VS Code Extension**: `vscode-spectra`
 - **GitHub Action**: Validar specs en CI/CD
 - **Copilot Extension**: Cargar specs automáticamente
-- **MCP Server**: Protocolo estándar para LLMs
+- **MCP registry listing**: optional future packaging of the existing local read-only server described above; do not configure an unpublished package
 
 ## Difusión en Comunidad
 

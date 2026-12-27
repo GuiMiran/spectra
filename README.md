@@ -38,18 +38,26 @@ does not treat a declaration as behavioural proof.
 | Scaffold and validate `.spectra/` layers 00–12 | Execute consumer tests or grant an assurance `PASS` from recorded evidence alone |
 | Compute SPECTRA-TRACE from specs and `@spectra` tags | Write files, run a shell, or open the network from `spectra mcp` |
 | Ingest Allure or TRX results that a trusted runner already produced | Publish or evaluate APM profiles; registry rows stay `NOT_EVALUATED` |
-| Fail closed on missing, skipped, or mismatched recorded evidence | Merge proposals, deploy, or treat SADP (open RFC) as a shipped protocol |
+| Fail closed on missing, skipped, or mismatched recorded evidence | Merge proposals, deploy, or treat SADP (draft RFC) as an implemented protocol |
 
 ```mermaid
 flowchart LR
-  specs["Specs (.spectra/00-11)"] --> trace["SPECTRA-TRACE (12)"]
-  trace --> evidence["Recorded evidence<br/>verify / ingest-allure / ingest-trx"]
-  evidence --> gate["Fail-closed gate<br/>INV-SDD-001"]
-  gate --> mcp["Read-only MCP"]
-  gate --> apm["APM Registry"]
-  mcp --> farm["Agent Farm"]
-  apm --> farm
+  subgraph consumer["Consumer project"]
+    specs["Specs (.spectra/00-11)"] --> trace["SPECTRA-TRACE (12)"]
+    runner["Independent test runner"] --> evidence["Recorded evidence"]
+    evidence --> verify["spectra verify (recorded evidence)"]
+    specs --> mcp["Read-only MCP"]
+    evidence --> mcp
+  end
+  subgraph repository["SPECTRA repository"]
+    plan["Spec Kit planning"] --> gate["INV-SDD-001 + trusted CI"]
+    apm["APM public registry"] --> farm["Agent Farm (static catalog)"]
+  end
 ```
+
+These are separate boundaries: repository CI checks change governance, the
+consumer CLI checks recorded evidence, and MCP/APM expose read-only data.
+Neither the diagram nor a declared profile grants execution authority.
 
 ---
 
@@ -104,24 +112,29 @@ npm install -g @guimiran/spectra
 spectra init
 ```
 
-The public npm latest tag is currently `0.5.0`. Repeatable `spectra trace --src`
-landed in `0.5.1` and is available from a source checkout of this repository
-until that version is published.
+Registry snapshot (2026-12-27): [npm](https://www.npmjs.com/package/@guimiran/spectra)
+latest is `0.5.0`; the repository prepares `0.6.0`, which is not yet a
+public release. Repeatable `spectra trace --src` landed in source version
+`0.5.1` and is available from a reviewed source checkout. Check
+`npm view @guimiran/spectra version` and `spectra --version` before using
+features in this README.
 
 ### Via pip
 
-PyPI currently publishes `spectra-sdd` `0.4.0`. Do not pin `0.5.0`: that wheel
-is not on PyPI. After `0.6.0` is published, install the unpinned package:
-
-```bash
-python -m pip install spectra-sdd
-spectra init
-```
-
-Until then, install from a checkout of this repository:
+Registry snapshot (2026-12-27): [PyPI](https://pypi.org/project/spectra-sdd/)
+lists `spectra-sdd` `0.4.0`. Use a reviewed checkout for the bundled current CLI:
 
 ```bash
 python -m pip install .
+spectra --version
+spectra init
+```
+
+Only after verifying that `0.6.0` is published on PyPI, install that wheel:
+
+```bash
+python -m pip install spectra-sdd==0.6.0
+spectra --version
 spectra init
 ```
 
@@ -223,7 +236,7 @@ Every layer has an exact format. Every element has a unique ID. Everything is cr
 - **Spec → evidence** (forward): reports whether a requirement has both a declared artifact link and an acceptance-criterion link
 - **Code → Spec** (reverse): reports `@spectra` tags that do not resolve to a specification ID
 
-By default `spectra trace` scans `src`, `lib`, `app`, `components`, `pages`, `api` and `services`. For monorepos pass `--src packages/core/src --src packages/web/src`, or commit `.spectra/trace.config.json` with `{ "schemaVersion": 1, "sourceRoots": ["packages"], "exclude": ["node_modules", "dist"] }` ([ADR-0024](docs/architecture/decisions/0024-trace-source-roots.md)). `--src` requires Spectra `>=0.5.1` or a source checkout; it is not in the published npm `0.5.0` CLI.
+By default `spectra trace` scans `src`, `lib`, `app`, `components`, `pages`, `api` and `services`. For monorepos pass `--src packages/core/src --src packages/web/src`, or commit `.spectra/trace.config.json` with `{ "schemaVersion": 1, "sourceRoots": ["packages"], "exclude": ["node_modules", "dist"] }` ([ADR-0024](docs/architecture/decisions/0024-trace-source-roots.md)). `--src` requires Spectra `>=0.5.1` or a source checkout; it is not in the npm `0.5.0` CLI.
 
 These are static traceability checks. An `@spectra` tag is a declaration, not proof that behaviour is correct; independent tests are still required.
 
@@ -285,7 +298,7 @@ unexpected results cannot produce PASS. Unmapped tests remain visible gaps.
 
 `spectra mcp --root <dir>` starts an experimental, local, read-only stdio MCP
 server implemented in `lib/mcp/`. It is available from a source checkout of
-this repository. It is not published as a standalone MCP package.
+this repository (or when installed from a verified build). No registry publication or separate MCP package is implied. It grants no write or execution authority.
 
 The server exposes seven tools: `spectra_spec`, `spectra_invariants`,
 `spectra_trace_forward`, `spectra_trace_reverse`, `spectra_gaps`,
@@ -310,6 +323,12 @@ not a running agent and grants no execution authority.
 Browse the same public snapshot in [`docs/agents/`](docs/agents/) or at
 https://guimiran.github.io/spectra/agents/. The catalog is a read-only view of
 declared metadata. It does not execute agents.
+
+### SADP governance proposal
+
+[SADP](docs/rfcs/0001-sadp.md) is a draft RFC included in this repository
+(PR #79), **not adopted or implemented**. It proposes verifiable governance
+for agent messages, not a shipped messaging protocol.
 
 ---
 
@@ -342,9 +361,10 @@ is promoted only when it improves the configured metrics and passes all safety
 gates.
 
 The MVP evolves declarative agent definitions only. It cannot change source
-code, limits, credentials, evaluation rules, or controls. MCP writes, PR
-creation, and re-execution stay disabled until separately reviewed adapters
-and approval boundaries are provided.
+code, limits, credentials, evaluation rules, or controls. MCP, PR creation,
+and re-execution remain disabled in the evolution loop until separately
+reviewed adapters and approval boundaries are provided. The local read-only
+MCP server is a separate, opt-in adapter.
 
 See [Controlled Evolution](docs/architecture/controlled-evolution.md) and
 [ADR-0001](docs/architecture/decisions/0001-controlled-evolution-superagents.md).
@@ -391,6 +411,8 @@ my-project/
 ```
 
 ### Via MCP (Model Context Protocol)
+
+The local read-only MCP server is available from a reviewed source checkout: run `node bin/spectra.js mcp --root /path/to/project` (or `spectra mcp --root /path/to/project` when installed from a verified build). It does not grant write or execution authority. See [MCP guide](docs/guides/mcp-server.md) for prerequisites and client configuration. No package publication is implied.
 
 Start the experimental read-only server from a source checkout:
 

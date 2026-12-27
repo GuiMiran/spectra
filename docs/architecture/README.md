@@ -1,6 +1,7 @@
 # Architecture
 
 Architecture documents define durable implementation boundaries and decisions.
+See [ADR-0029](decisions/0029-readme-markdown-audit.md) for the repository-only, pinned Markdown lexer used by the README audit.
 See [ADR-0028](decisions/0028-apm-registry.md) for the read-only APM profile registry.
 See [ADR-0027](decisions/0027-read-only-mcp-server.md) for the opt-in, read-only local MCP server and its trust boundary.
 See [ADR-0026](decisions/0026-sdd-enforcement.md) for base-side enforcement of INV-SDD-001.
