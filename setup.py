@@ -8,8 +8,8 @@ from setuptools.command.build_py import build_py
 
 ROOT = Path(__file__).resolve().parent
 VERSION = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
-DIRECTORIES = ("bin", "lib", "templates", "schemas", "layers")
-FILES = ("package.json", "SPECTRA-PROMPT.md", "LICENSE", "scripts/welcome.js")
+DIRECTORIES = ("bin", "lib", "templates", "schemas", "layers", "docs")
+FILES = ("package.json", "SPECTRA-PROMPT.md", "LICENSE", "scripts/welcome.js", "scripts/apm-registry.js")
 
 
 class BundleCLI(build_py):

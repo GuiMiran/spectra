@@ -1,8 +1,8 @@
 # Verification record — 715 agent governance and harness audits
 
-INV-SDD-001. Base: `main` at `5cea8d777a5f50ef7f83c8773a45f571da317554`.
+INV-SDD-001. Original base: `main` at `5cea8d777a5f50ef7f83c8773a45f571da317554`. Reconciled onto `main` at `5f4337f168d7235549b6c22972b266810a48a664` after the 0.6.0 release-preparation merge, preserving the planning-only first commit.
 
-**Reviewer status: pending code-owner review.** This record does not claim independent review.
+**Reviewer status: pending fresh code-owner review of the reconciled head.** This record does not claim independent review.
 
 Spec Kit CLI was unavailable in this workspace. The planning packet was written to the Spec Kit file shape and committed first.
 
@@ -45,13 +45,15 @@ The `CI` rows are judged by `INV-SDD-001 trusted` from the `spectra-validate.yml
 
 ## Local verification (diagnostic, not CI)
 
-- `npm run verify`: repository verification passed, 417 tests, 416 pass, 1 skipped, 0 fail.
+Results below are recorded after the merge of `origin/main` `5f4337f`. Historical checks on `a9833bc` do not apply to the reconciled head.
+
+- `npm run verify`: repository verification passed, 424 tests, 423 pass, 1 skipped, 0 fail.
 - `python3 .github/scripts/spectra_validator.py`: PASSED 2, ERRORS 0.
-- `node harness/run-audits.js`: agent instructions passed; README audit passed with advisory drift because change 714 has not migrated the README text.
-- `python3 -I .github/sdd/check_change.py origin/main HEAD`: run after this evidence commit.
+- `node harness/run-audits.js`: agent instructions passed; README audit passed with advisory drift because the README MCP wording is still unmigrated.
+- `python3 -I .github/sdd/check_change.py origin/main HEAD`: run after the merge commit.
 
 ## Limits
 
-- README.md and README.es.md are unchanged. Their MCP wording remains a documented gap for the separate README change.
+- README.md and README.es.md still describe MCP as a future or unpublished package after the 0.6.0 version bump. That contract drift remains advisory until the separate README change aligns the documentation.
 - Reconstruction of SPECTRA from specifications remains `NOT_TESTED`.
 - APM profile evaluation remains `NOT_EVALUATED`.
