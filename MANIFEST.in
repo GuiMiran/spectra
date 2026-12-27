@@ -1,7 +1,9 @@
 include package.json SPECTRA-PROMPT.md LICENSE
 include scripts/welcome.js
+include scripts/apm-registry.js
 graft bin
 graft lib
 graft templates
 graft schemas
 graft layers
+graft docs

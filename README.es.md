@@ -102,11 +102,11 @@ spectra init
 
 ### Vía pip
 
-La rueda `0.5.0` está preparada con el nombre `spectra-sdd`.
+La rueda `0.6.0` está preparada con el nombre `spectra-sdd`.
 Una vez publicada en PyPI:
 
 ```bash
-python -m pip install spectra-sdd==0.5.0
+python -m pip install spectra-sdd==0.6.0
 spectra init
 ```
 
