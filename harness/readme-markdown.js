@@ -1,5 +1,6 @@
 'use strict';
 
+const fs = require('node:fs');
 const path = require('node:path');
 const MarkdownIt = require('./vendor/markdown-it-14.4.1.cjs');
 
@@ -131,4 +132,39 @@ function localMarkdownLinks(root, relativePath, projection) {
       : path.resolve(path.dirname(file), target)));
 }
 
-module.exports = { projectMarkdown, localMarkdownLinks };
+function localLinkProblem(root, target) {
+  // Reject escapes after URI decoding and lexical normalization, before
+  // probing any path. An absolute relative() result can occur across drives.
+  if (target === '..' || target.startsWith('..' + path.sep) ||
+      path.isAbsolute(target) || target.includes('\0')) return 'unsafe local path';
+
+  // Walk only normalized descendants, using lstat rather than following
+  // symlinks. The supplied repository root is the trusted boundary.
+  let current = path.resolve(root);
+  const components = target.split(path.sep).filter(Boolean);
+  try {
+    if (components.length === 0) return fs.statSync(current).isDirectory() ? null : 'missing local path';
+    for (let i = 0; i < components.length; i++) {
+      current = path.join(current, components[i]);
+      const stat = fs.lstatSync(current);
+      if (stat.isSymbolicLink()) return 'unsafe local path';
+      if (i < components.length - 1 && !stat.isDirectory()) return 'missing local path';
+      if (i === components.length - 1 && !stat.isFile() && !stat.isDirectory()) return 'unsafe local path';
+    }
+    return null;
+  } catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return 'missing local path';
+    return 'unreadable local path';
+  }
+}
+
+function localMarkdownLinkFailures(root, relativePath, projection) {
+  const failures = [];
+  for (const target of localMarkdownLinks(root, relativePath, projection)) {
+    const problem = localLinkProblem(root, target);
+    if (problem) failures.push(`${relativePath} links to ${problem}: ${target || '.'}.`);
+  }
+  return failures;
+}
+
+module.exports = { projectMarkdown, localMarkdownLinks, localMarkdownLinkFailures };

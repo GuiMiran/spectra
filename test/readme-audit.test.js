@@ -190,3 +190,65 @@ test('review G04 shared local link classification preserves real missing-target 
     ['docs/guides/mcp-server.md', 'docs/missing.md', 'docs/architecture/diagram one.png', 'docs/guides/mcp-server.md']);
   assert.ok(spanishReview(validMcp + '\n\n[bad](docs/missing.md)').failures.some(f => f.includes('docs/missing.md')));
 });
+
+test('review G04 README rejects existing external targets after path normalization', () => {
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'spectra-readme-confine-'));
+  const root = path.join(parent, 'repo');
+  try {
+    fs.cpSync(fixture('readme-pass'), root, { recursive: true });
+    fs.writeFileSync(path.join(parent, 'outside.md'), 'outside');
+    fs.mkdirSync(path.join(parent, 'repo-sibling'));
+    fs.writeFileSync(path.join(parent, 'repo-sibling', 'outside.md'), 'outside');
+    const readme = path.join(root, 'README.es.md');
+    const base = fs.readFileSync(readme, 'utf8');
+    for (const target of ['/../outside.md', '../outside.md', '/%2e%2e/outside.md',
+      '%2e%2e%2foutside.md', '/docs/../../outside.md', '../repo-sibling/outside.md']) {
+      fs.writeFileSync(readme, base + '\n\n[Outside](' + target + ')\n');
+      const report = auditReadme(root);
+      assert.equal(report.ok, false, target);
+      assert.ok(report.failures.some(f => f.includes('unsafe local path')), JSON.stringify(report));
+    }
+    fs.writeFileSync(readme, base + '\n\n[Root](/) [Normalized](/docs/../README.md)\n');
+    assert.equal(auditReadme(root).ok, true);
+  } finally { fs.rmSync(parent, { recursive: true, force: true }); }
+});
+
+test('review G04 README rejects file and directory symlink routes without following them', () => {
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'spectra-readme-symlink-'));
+  const root = path.join(parent, 'repo');
+  try {
+    fs.cpSync(fixture('readme-pass'), root, { recursive: true });
+    fs.writeFileSync(path.join(parent, 'outside.md'), 'outside');
+    fs.mkdirSync(path.join(parent, 'outside-dir'));
+    fs.writeFileSync(path.join(parent, 'outside-dir', 'outside.md'), 'outside');
+    fs.symlinkSync(path.join(parent, 'outside.md'), path.join(root, 'escape.md'), 'file');
+    fs.symlinkSync(path.join(parent, 'outside-dir'), path.join(root, 'escape-dir'), 'junction');
+    fs.symlinkSync(path.join(root, 'README.md'), path.join(root, 'internal-link.md'), 'file');
+    const readme = path.join(root, 'README.es.md');
+    const base = fs.readFileSync(readme, 'utf8');
+    for (const target of ['escape.md', '/escape-dir/outside.md', 'internal-link.md']) {
+      fs.writeFileSync(readme, base + '\n\n[Link](' + target + ')\n');
+      const report = auditReadme(root);
+      assert.equal(report.ok, false, target);
+      assert.ok(report.failures.some(f => f.includes('unsafe local path')), JSON.stringify(report));
+    }
+  } finally { fs.rmSync(parent, { recursive: true, force: true }); }
+});
+
+test('review G04 shared index validator rejects escapes and preserves contained navigation', () => {
+  const { projectMarkdown, localMarkdownLinkFailures } = require('../harness/readme-markdown');
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'spectra-index-confine-'));
+  const root = path.join(parent, 'repo');
+  try {
+    fs.cpSync(fixture('readme-pass'), root, { recursive: true });
+    fs.mkdirSync(path.join(root, 'docs', 'architecture'), { recursive: true });
+    fs.writeFileSync(path.join(parent, 'outside.md'), 'outside');
+    fs.symlinkSync(parent, path.join(root, 'docs', 'escape'), 'junction');
+    const sourcePath = 'docs/architecture/README.md';
+    const markdown = '[guide](../guides/mcp-server.md) [root](/README.md) [root dir](/) [outside](../../../outside.md) [encoded](/%2E%2E%2Foutside.md) [symlink](../escape/outside.md) [missing](../missing.md) [external](ssh://example.org/repo)';
+    const failures = localMarkdownLinkFailures(root, sourcePath, projectMarkdown(markdown));
+    assert.equal(failures.length, 4, JSON.stringify(failures));
+    assert.equal(failures.filter(f => f.includes('unsafe local path')).length, 3);
+    assert.ok(failures.some(f => f.includes('missing local path: docs/missing.md')));
+  } finally { fs.rmSync(parent, { recursive: true, force: true }); }
+});

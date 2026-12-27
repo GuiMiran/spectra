@@ -2,7 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { projectMarkdown, localMarkdownLinks } = require('./readme-markdown');
+const { projectMarkdown, localMarkdownLinkFailures } = require('./readme-markdown');
 
 const DEFAULT_ROOT = path.join(__dirname, '..');
 const README_FILES = ['README.md', 'README.es.md'];
@@ -71,9 +71,7 @@ function auditReadme(root = DEFAULT_ROOT, options = {}) {
 
   const projections = { 'README.md': projectMarkdown(english), 'README.es.md': projectMarkdown(spanish) };
   for (const relativePath of README_FILES) {
-    for (const target of localMarkdownLinks(root, relativePath, projections[relativePath])) {
-      if (!exists(root, target)) failures.push(`${relativePath} links to missing local path: ${target}.`);
-    }
+    failures.push(...localMarkdownLinkFailures(root, relativePath, projections[relativePath]));
   }
 
   const drift = collectDrift(projections['README.md'], projections['README.es.md']);

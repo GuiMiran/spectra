@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { auditAgentInstructions } = require('../harness/agent-instructions-audit');
 const { auditReadme } = require('../harness/readme-audit');
-const { projectMarkdown, localMarkdownLinks } = require('../harness/readme-markdown');
+const { projectMarkdown, localMarkdownLinkFailures } = require('../harness/readme-markdown');
 
 const ROOT = path.join(__dirname, '..');
 const ROOT_MARKDOWN = new Set([
@@ -70,9 +70,7 @@ function verifyRepository() {
 
   for (const index of INDEXES) {
     const source = fs.readFileSync(path.join(ROOT, index), 'utf8');
-    for (const target of localMarkdownLinks(ROOT, index, projectMarkdown(source))) {
-      if (!exists(target)) failures.push(`${index} links to missing local path: ${target}.`);
-    }
+    failures.push(...localMarkdownLinkFailures(ROOT, index, projectMarkdown(source)));
   }
 
   const agentAudit = auditAgentInstructions(ROOT);

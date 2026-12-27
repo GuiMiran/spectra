@@ -28,3 +28,4 @@ Dependencies: T001→T002→T003/T005/T007 (different test regions; execute sequ
 - [x] T018 Execute narrow/full checks, exact base SDD verification and record evidence; fresh CI/review required (FR-006).
 - [x] T019 Verify the security-selected 14.4.1 bundle and exact component pins, replace earlier pin, record source evidence and run fresh full verification (FR-006).
 - [x] T020 Reproduce non-HTTP and network-path link false positives; centralize local-link extraction in harness/readme-markdown.js and use it in both auditors, preserving relative missing-target failures (FR-005/006).
+- [x] T021 Reproduce existing outside-file links and symbolic-link escapes; implement shared lexical and filesystem confinement for harness/readme-markdown.js, harness/readme-audit.js and scripts/verify-repository.js. Keep valid relative/root paths and reject real missing targets (FR-005/006).

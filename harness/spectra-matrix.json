@@ -339,7 +339,7 @@
     },
     {
       "id": "README-001",
-      "requirement": "README files keep resolvable local Markdown links, required structure and aligned read-only MCP documentation; lexer-based visible text/code and parsed link evidence distinguish actual comments from literal markup. Contract drift fails the default and repository gate.",
+      "requirement": "README files keep resolvable, repository-confined local Markdown links without symbolic-link traversal, required structure and aligned read-only MCP documentation; lexer-based visible text/code and parsed link evidence distinguish actual comments from literal markup. Contract drift fails the default and repository gate.",
       "owner": "harness/",
       "artifacts": [
         "README.md",
