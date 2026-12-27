@@ -66,6 +66,7 @@ harness/agent-instructions-audit.js
 harness/readme-audit.js
 harness/run-audits.js
 scripts/verify-repository.js
+package.json
 test/agent-instructions-audit.test.js
 test/readme-audit.test.js
 test/fixtures/harness-audits/

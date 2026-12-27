@@ -15,7 +15,7 @@
 
 - [x] T004 Add `harness/agent-instructions-audit.js` and fail-closed coverage in `test/agent-instructions-audit.test.js` with fixtures in `test/fixtures/harness-audits/` (AC03, AC05)
 - [x] T005 Add `harness/readme-audit.js` and pass/fail plus advisory-mode coverage in `test/readme-audit.test.js` with fixtures in `test/fixtures/harness-audits/` (AC04, AC05)
-- [x] T006 Add `harness/run-audits.js`, wire both audits through `scripts/verify-repository.js`, and document them in `harness/README.md`, `harness/spectra-matrix.json` and `.claude/commands/harness.md` (AC03, AC04, AC05)
+- [x] T006 Add `harness/run-audits.js`, wire both audits through `scripts/verify-repository.js`, syntax-check them from `package.json`, and document them in `harness/README.md`, `harness/spectra-matrix.json` and `.claude/commands/harness.md` (AC03, AC04, AC05)
 
 ## Phase 4: Evidence
 
