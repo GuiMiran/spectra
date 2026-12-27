@@ -58,10 +58,10 @@ spectra init
 
 ### Via pip
 
-Install the bundled CLI from PyPI once the `0.5.0` wheel is published:
+Install the bundled CLI from PyPI once the `0.6.0` wheel is published:
 
 ```bash
-python -m pip install spectra-sdd==0.5.0
+python -m pip install spectra-sdd==0.6.0
 spectra init
 ```
 
