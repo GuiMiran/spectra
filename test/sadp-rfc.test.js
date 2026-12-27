@@ -90,9 +90,11 @@ test('SADP RFC records the verifier verdict and defines REJECTED separately from
   assert.match(source, /The result message does not carry the verdict/);
   assert.match(source, /the record MUST state that `sadpevidence` is absent and the verdict MUST be `PENDING`/);
   assert.match(source, /The governing specification MUST name the verifier/);
-  assert.match(source, /The verifier record MUST be authenticated by that/);
-  assert.match(source, /A consumer MUST reject a/);
-  assert.match(source, /R05 protects the sender's envelope and payload; it does not authenticate the verifier record/);
+  assert.match(source, /integrity check over the verdict, the bound fields, and any statement/);
+  assert.match(source, /that has no integrity check, or whose integrity check fails/);
+  assert.match(source, /reject a replayed, stale, or superseded verifier record/);
+  assert.match(source, /Only the latest authenticated record for/);
+  assert.match(source, /R05 protects the sender's envelope and payload; it does not/);
 });
 
 test('SADP change stays within documentation, specs/712-sadp-rfc and test/sadp-rfc.test.js', () => {

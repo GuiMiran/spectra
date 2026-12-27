@@ -25,8 +25,10 @@ After addressing the remaining review threads, `npm run verify` on Linux with No
 - AC03 is checked by `test/sadp-rfc.test.js` without Git history or network access. The test checks
   that the change-712 files exist, that `specs/712-sadp-rfc/` contains only its planning and evidence
   Markdown, and that `package.json`, `bin/spectra.js` and the runtime directories add no SADP
-  implementation. The trusted gate still checks the exact pull request diff with full history. The RFC
-  sentence that the change adds no command, schema, layer or permission remains a documentation claim.
+  implementation. The independent changed-file check is the trusted gate: `check_change.py` reads the
+  exact pull request diff with full history, and `ci_evidence.py` accepts AC03 only after that gate and
+  the traced test succeed. The RFC sentence that the change adds no command, schema, layer or
+  permission remains a documentation claim.
 - Spec Kit process gap, disclosed and not rewritten: `docs/sdd-change-policy.md` requires Spec Kit
   specify, plan, tasks and consistency analysis, and says existing work without that process should
   recover through a fresh change. This change already has planning-first history (`cfefde2` contains only
