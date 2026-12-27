@@ -314,6 +314,23 @@
         "node --test test/agent-farm-web.test.js",
         "npm run verify"
       ]
+    },
+    {
+      "id": "README-001",
+      "requirement": "The English and Spanish README audits stay aligned with shipped CLI, MCP, APM, Agent Farm and INV-SDD-001 facts, and local links resolve.",
+      "owner": "harness/",
+      "artifacts": [
+        "README.md",
+        "README.es.md",
+        "harness/spectra-matrix.json"
+      ],
+      "evidence": [
+        "test/readme-contracts.test.js"
+      ],
+      "verify": [
+        "node --test test/readme-contracts.test.js",
+        "npm run verify"
+      ]
     }
   ]
 }
