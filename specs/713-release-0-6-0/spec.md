@@ -84,7 +84,8 @@ The owner configures npm and PyPI Trusted Publishers from the publishing guide w
 - **AC01**: `package.json` version MUST become `0.6.0`, and `setup.py` MUST continue to read that version so npm `@guimiran/spectra` and PyPI `spectra-sdd` share `0.6.0`.
 - **AC02**: `CHANGELOG.md` MUST move current Unreleased notes into an exact `## [0.6.0]` section that `release.yml` can extract, and MUST leave an empty `## Unreleased` heading above it.
 - **AC03**: `setup.py` and `MANIFEST.in` MUST bundle `docs/` and `scripts/apm-registry.js` so wheel and sdist contain `docs/ecosystem/apm-public-registry.v1.json`, `docs/agents/index.html` and `scripts/apm-registry.js`.
-- **AC04**: `.github/workflows/release.yml` MUST build and smoke-check the Python wheel and sdist during validate, and MUST publish those artifacts to PyPI only in a finalize-gated job that uses OIDC Trusted Publishing, verifies artifact hashes, and skips when the version is already on PyPI.
+- **AC04**: `.github/workflows/release.yml` MUST build and smoke-check the Python wheel and sdist during validate, and MUST publish those artifacts to PyPI only in a finalize-gated job that uses OIDC Trusted Publishing, verifies artifact hashes, and skips only when PyPI already has both distributions with matching SHA-256 digests.
+- **AC07**: A finalize rerun MUST resume PyPI publication when the version exists but the wheel or sdist is missing, and MUST fail closed when an existing PyPI file hash does not match the validated artifact.
 - **AC05**: `docs/guides/publishing.md` MUST document the one-time Trusted Publisher settings for npm `@guimiran/spectra` and PyPI `spectra-sdd`, both bound to workflow `release.yml`.
 - **AC06**: A focused Node test MUST verify version consistency, changelog extraction matching `release.yml`, packaging inclusion of `docs` and `scripts/apm-registry.js`, and the PyPI job structure in `release.yml`.
 

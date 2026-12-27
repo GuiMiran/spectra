@@ -96,3 +96,14 @@ test('release workflow builds Python distributions in validate and publishes PyP
   assert.match(pypi, /spectra-sdd\/\$VERSION\/json/);
   assert.doesNotMatch(workflow, /PYPI_TOKEN|TWINE_PASSWORD|password:/);
 });
+
+test('release workflow skips PyPI publish only when wheel and sdist hashes both match', () => {
+  const workflow = read('.github/workflows/release.yml');
+  const pypi = workflow.slice(workflow.indexOf('  publish-pypi:'));
+  assert.match(pypi, /digests/);
+  assert.match(pypi, /sha256/);
+  assert.match(pypi, /PyPI release is incomplete/);
+  assert.match(pypi, /skip=false\\n" if missing else "skip=true/);
+  assert.match(pypi, /unexpected or mismatched files/);
+  assert.doesNotMatch(pypi, /200\)\n\s+echo "skip=true"/);
+});

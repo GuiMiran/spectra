@@ -82,6 +82,12 @@ publish PyPI; run **finalize** after npm is public.
   mismatches, investigate the artifact rather than overriding the check.
 - npm and the GitHub Release are public but PyPI is missing the version:
   rerun **finalize**. `publish-pypi` publishes only after the npm integrity
-  check, and skips if that version is already on PyPI.
-- PyPI has the version but the hashes differ from the tagged validate
-  artifacts: stop and investigate. Do not upload a second build by hand.
+  check.
+- PyPI has the version but only the wheel or only the sdist: rerun
+  **finalize**. The job uploads the missing distribution and leaves the
+  matching file in place.
+- PyPI already has both distributions with matching SHA-256 digests: the
+  job skips publication.
+- PyPI has the version but a filename or hash differs from the tagged
+  validate artifacts: stop and investigate. Do not upload a second build
+  by hand.

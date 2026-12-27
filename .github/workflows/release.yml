@@ -296,8 +296,31 @@ jobs:
           status=$(curl -sS --retry 2 --max-time 20 -o pypi.json -w '%{http_code}' "https://pypi.org/pypi/spectra-sdd/$VERSION/json")
           case "$status" in
             200)
-              echo "skip=true" >> "$GITHUB_OUTPUT"
-              echo "spectra-sdd $VERSION is already on PyPI. Skipping publish." >> "$GITHUB_STEP_SUMMARY"
+              python3 - "$wheel" "$sdist" "$WHEEL_SHA256" "$SDIST_SHA256" <<'PY'
+          import json, os, sys
+          wheel, sdist, wheel_sha, sdist_sha = sys.argv[1:]
+          expected = {
+              os.path.basename(wheel): wheel_sha,
+              os.path.basename(sdist): sdist_sha,
+          }
+          urls = json.load(open("pypi.json", encoding="utf-8")).get("urls") or []
+          found = {item.get("filename"): (item.get("digests") or {}).get("sha256") for item in urls}
+          unexpected = [name for name, digest in found.items() if expected.get(name) != digest]
+          if unexpected:
+              raise SystemExit("PyPI already has unexpected or mismatched files: " + ", ".join(unexpected))
+          missing = [name for name in expected if name not in found]
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write("skip=false\n" if missing else "skip=true\n")
+          if missing:
+              print("PyPI release is incomplete; missing " + ", ".join(missing))
+          else:
+              print("PyPI already has both distributions with matching SHA-256 digests")
+          PY
+              if [[ "$(sed -n 's/^skip=//p' "$GITHUB_OUTPUT" | tail -n 1)" == true ]]; then
+                echo "spectra-sdd $VERSION is already complete on PyPI. Skipping publish." >> "$GITHUB_STEP_SUMMARY"
+              else
+                echo "spectra-sdd $VERSION is incomplete on PyPI. Uploading the missing distribution." >> "$GITHUB_STEP_SUMMARY"
+              fi
               ;;
             404)
               echo "skip=false" >> "$GITHUB_OUTPUT"

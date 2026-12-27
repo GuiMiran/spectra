@@ -14,6 +14,7 @@
 ## Phase 3: Release workflow
 
 - [x] T004 Extend `.github/workflows/release.yml` so validate builds and smoke-checks the Python wheel and sdist, and add finalize-gated `publish-pypi` with OIDC, hash checks and skip-if-published (AC04, NFR01, NFR02)
+- [x] T008 On PyPI `200`, skip only when both wheel and sdist exist with matching SHA-256 digests; resume a partial upload and fail closed on mismatch (AC07)
 
 ## Phase 4: Documentation and tests
 
@@ -34,6 +35,7 @@ T001 → T002. T003 and T004 can proceed after planning. T006 depends on T001–
 - AC02 maps to T002 and T006.
 - AC03 maps to T003 and T006.
 - AC04 maps to T004 and T006.
+- AC07 maps to T008.
 - AC05 maps to T005.
 - AC06 maps to T006.
 - NFR01 and NFR02 map to T004 and T007.

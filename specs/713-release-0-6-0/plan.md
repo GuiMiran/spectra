@@ -47,7 +47,7 @@ Project constitution is `AGENTS.md` plus INV-SDD-001.
 4. **Release workflow**:
    - In `validate`, after the npm pack smoke test, install `build`, run `python -m build`, assert the wheel contains the three APM/catalog assets, record SHA-256 hashes, and upload the Python distributions with the existing `spectra-release` artifact.
    - Keep npm `stage` unchanged and still gated on 2FA approval outside CI.
-   - Add job `publish-pypi` that runs only for `workflow_dispatch` finalize on `main`, needs `validate` and `finalize`, uses `permissions: { contents: read, id-token: write }`, re-checks npm integrity, verifies Python hashes, skips when PyPI already has the version, otherwise publishes with Trusted Publishing.
+   - Add job `publish-pypi` that runs only for `workflow_dispatch` finalize on `main`, needs `validate` and `finalize`, uses `permissions: { contents: read, id-token: write }`, re-checks npm integrity, verifies Python hashes, skips only when PyPI already has both the wheel and sdist with matching SHA-256 digests, resumes upload of a missing distribution, and fails closed on a hash mismatch.
    - Expand pull-request path filters to `setup.py`, `MANIFEST.in` and `pyproject.toml` so packaging edits still run validate.
 5. **Docs**: rewrite `docs/guides/publishing.md` for both registries. Update install pins in `README.md`, `README.es.md` and `docs/guides/distribution-0.5.0.md` to `0.6.0`.
 6. **Tests**: `test/release-packaging.test.js` reads the repository files; it does not publish.
