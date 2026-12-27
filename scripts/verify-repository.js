@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { auditAgentInstructions } = require('../harness/agent-instructions-audit');
 const { auditReadme } = require('../harness/readme-audit');
+const { projectMarkdown, localMarkdownLinks } = require('../harness/readme-markdown');
 
 const ROOT = path.join(__dirname, '..');
 const ROOT_MARKDOWN = new Set([
@@ -16,9 +17,8 @@ const ROOT_MARKDOWN = new Set([
   'README.md',
   'SPECTRA-PROMPT.md',
 ]);
+// README.md and README.es.md are checked by auditReadme below.
 const INDEXES = [
-  'README.md',
-  'README.es.md',
   'docs/README.md',
   'docs/architecture/README.md',
   'docs/ecosystem/README.md',
@@ -31,15 +31,6 @@ function exists(relativePath) {
 
 function readJson(relativePath) {
   return JSON.parse(fs.readFileSync(path.join(ROOT, relativePath), 'utf8'));
-}
-
-function markdownLinks(relativePath) {
-  const file = path.join(ROOT, relativePath);
-  const source = fs.readFileSync(file, 'utf8');
-  return [...source.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)]
-    .map(match => match[1].split('#')[0])
-    .filter(target => target && !/^(https?:|mailto:)/.test(target))
-    .map(target => path.relative(ROOT, path.resolve(path.dirname(file), target)));
 }
 
 function verifyRepository() {
@@ -78,7 +69,8 @@ function verifyRepository() {
   }
 
   for (const index of INDEXES) {
-    for (const target of markdownLinks(index)) {
+    const source = fs.readFileSync(path.join(ROOT, index), 'utf8');
+    for (const target of localMarkdownLinks(ROOT, index, projectMarkdown(source))) {
       if (!exists(target)) failures.push(`${index} links to missing local path: ${target}.`);
     }
   }

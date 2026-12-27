@@ -168,3 +168,25 @@ test('review G04 table row retains the MCP subject and stale status across cells
   const independentRows = '| Servicio | Estado |\n| --- | --- |\n| MCP | Disponible |\n| Informes | integración futura |';
   assert.equal(spanishReview(validMcp + '\n\n' + independentRows).ok, true);
 });
+
+test('review G04 absolute URI and network-path links are not repository-relative files', () => {
+  const links = [
+    '<ftp://example.org/archive>',
+    '<gopher://example.org/catalog>',
+    '[External FTP](FTP://example.org/archive)',
+    '[Phone](tel:+12345678)',
+    '[Remote](//example.org/file)',
+    '[Reference][uri]\n\n[uri]: urn:isbn:1234567890',
+    '[Anchor](#spectra)',
+  ];
+  for (const link of links) assert.equal(spanishReview(validMcp + '\n\n' + link).ok, true, link);
+});
+
+test('review G04 shared local link classification preserves real missing-target checks', () => {
+  const { projectMarkdown, localMarkdownLinks } = require('../harness/readme-markdown');
+  const root = path.join(__dirname, '..');
+  const markdown = '[guide](../guides/mcp-server.md?view=raw#client)\n\n[bad][ref]\n\n[ref]: ../missing.md\n\n![image](diagram%20one.png)\n\n[root](/docs/guides/mcp-server.md)\n\n[external](ssh://example.org/repo)\n\n<!-- [hidden](bad.md) -->\n\n`[sample](not-a-file.md)`';
+  assert.deepEqual(localMarkdownLinks(root, 'docs/architecture/README.md', projectMarkdown(markdown)),
+    ['docs/guides/mcp-server.md', 'docs/missing.md', 'docs/architecture/diagram one.png', 'docs/guides/mcp-server.md']);
+  assert.ok(spanishReview(validMcp + '\n\n[bad](docs/missing.md)').failures.some(f => f.includes('docs/missing.md')));
+});

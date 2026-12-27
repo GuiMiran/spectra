@@ -2,7 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { projectMarkdown } = require('./readme-markdown');
+const { projectMarkdown, localMarkdownLinks } = require('./readme-markdown');
 
 const DEFAULT_ROOT = path.join(__dirname, '..');
 const README_FILES = ['README.md', 'README.es.md'];
@@ -13,19 +13,6 @@ function exists(root, relativePath) {
 
 function read(root, relativePath) {
   return fs.readFileSync(path.join(root, relativePath), 'utf8');
-}
-
-function markdownLinks(root, relativePath, projection) {
-  const file = path.join(root, relativePath);
-  return projection.destinations
-    .map(target => target.split('#')[0])
-    .filter(target => target && !/^(https?:|mailto:)/i.test(target))
-    .map(target => {
-      // The parser normalizes link URLs. Decode file paths for local checks;
-      // malformed percent encodings remain literal and fail if absent.
-      try { return decodeURIComponent(target); } catch { return target; }
-    })
-    .map(target => path.relative(root, path.resolve(path.dirname(file), target)));
 }
 
 function hasMcpReference(projection) {
@@ -84,7 +71,7 @@ function auditReadme(root = DEFAULT_ROOT, options = {}) {
 
   const projections = { 'README.md': projectMarkdown(english), 'README.es.md': projectMarkdown(spanish) };
   for (const relativePath of README_FILES) {
-    for (const target of markdownLinks(root, relativePath, projections[relativePath])) {
+    for (const target of localMarkdownLinks(root, relativePath, projections[relativePath])) {
       if (!exists(root, target)) failures.push(`${relativePath} links to missing local path: ${target}.`);
     }
   }

@@ -27,3 +27,4 @@ Dependencies: T001→T002→T003/T005/T007 (different test regions; execute sequ
 - [x] T017 Vendor and verify pinned Markdown-it parser with license notices in harness/vendor/markdown-it-14.4.1.cjs and harness/vendor/markdown-it-NOTICES.md; implement projected Markdown tokens in harness/readme-markdown.js; migrate harness/readme-audit.js; document and trace via harness/README.md and harness/spectra-matrix.json (FR-005/006).
 - [x] T018 Execute narrow/full checks, exact base SDD verification and record evidence; fresh CI/review required (FR-006).
 - [x] T019 Verify the security-selected 14.4.1 bundle and exact component pins, replace earlier pin, record source evidence and run fresh full verification (FR-006).
+- [x] T020 Reproduce non-HTTP and network-path link false positives; centralize local-link extraction in harness/readme-markdown.js and use it in both auditors, preserving relative missing-target failures (FR-005/006).

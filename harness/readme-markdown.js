@@ -1,5 +1,6 @@
 'use strict';
 
+const path = require('node:path');
 const MarkdownIt = require('./vendor/markdown-it-14.4.1.cjs');
 
 // Parse repository Markdown as data only. No rendering, plugins or network.
@@ -110,4 +111,24 @@ function projectMarkdown(source) {
   return { blocks, destinations };
 }
 
-module.exports = { projectMarkdown };
+function localMarkdownLinks(root, relativePath, projection) {
+  const file = path.join(root, relativePath);
+  return projection.destinations
+    // All absolute URI schemes and network-path references are non-local.
+    // The audit never fetches them; only repository files are checked.
+    .filter(target => target && !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(target))
+    // Query strings and fragments are URI metadata, not filesystem paths.
+    .map(target => target.split(/[?#]/, 1)[0])
+    .filter(Boolean)
+    .map(target => {
+      // The parser normalizes URLs, including percent-encoded filenames.
+      try { return decodeURIComponent(target); } catch { return target; }
+    })
+    // GitHub repository-root links begin with a single slash. Resolve them
+    // against the repository, not the runner's filesystem root.
+    .map(target => path.relative(root, target.startsWith('/')
+      ? path.resolve(root, '.' + target)
+      : path.resolve(path.dirname(file), target)));
+}
+
+module.exports = { projectMarkdown, localMarkdownLinks };

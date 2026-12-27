@@ -26,6 +26,8 @@ Independent reviewer pending. CI rows refer to exact-head CI evidence, not local
 
 | FR-006 | README-001 | T019 | `harness/vendor/markdown-it-14.4.1.cjs`, `harness/vendor/markdown-it-NOTICES.md`, `harness/readme-markdown.js` | test/readme-audit.test.js::README Markdown parser matches the pinned upstream distribution<br>test/readme-audit.test.js::review G04 real comments are not evidence and not visible claims | spectra-validate.yml | CI |
 
+| FR-005 | README-001 | T020 | `harness/readme-markdown.js`, `harness/readme-audit.js`, `scripts/verify-repository.js`, `docs/architecture/decisions/0029-readme-markdown-audit.md` | test/readme-audit.test.js::review G04 absolute URI and network-path links are not repository-relative files<br>test/readme-audit.test.js::review G04 shared local link classification preserves real missing-target checks | spectra-validate.yml | CI |
+
 ## Governance changes
 - `.claude/agents/spectra-builder.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
 - `.claude/commands/harnes.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
@@ -70,3 +72,7 @@ Independent reviewer pending. CI rows refer to exact-head CI evidence, not local
 
 ## Parser supply-chain follow-up — PR #84
 - At head `9f4f4081d25c758bbe3c8d9639e0a13fa75fc2df`, an additional npm advisory audit found known availability vulnerabilities in Markdown-it 14.1.1. No merge occurred; PR returned to draft. Selected 14.4.1 on the patched 14.x line and removed old bundle from final tree. Verified registry archive SHA-512 and exact copied bundle SHA-256 `72d2494eeb669a395217cf41871b85aa644223fb2d54671f7bdce796eac7f289`. Matched all 18 bundled source-map entries byte-for-byte against mdurl 2.0.0, uc.micro 2.1.0, entities 4.5.0, linkify-it 5.0.4 and punycode.js 2.3.1; retained their license notices. npm audit on a separate temporary lock explicitly pinning these component releases plus Markdown-it 14.4.1 reported 0 known vulnerabilities on 2026-12-27. This is advisory coverage at the time, not a proof of absence of security issues. Narrow verification 25/25, full local 458/458 passed with the locked independent MCP SDK, zero failures and zero skipped; both audits passed, validator 2 passed/0 warnings/0 errors. Fresh CI and review on new exact head remain required; no protected branch or runtime authority change.
+
+
+## Markdown link follow-up — PR #84
+- After pin hardening, Bugbot flagged non-HTTP URI autolinks classified as local files in the prior parser commit. RED: 27 narrow tests, 25 passed, 2 failed as expected; GREEN: 27/27 narrow tests. Both the README audit and general indexed-document verifier use one parsed local-link classifier: absolute schemes and protocol-relative URLs are not fetched or checked as files; anchors and query metadata are not file paths; single-slash GitHub links resolve within the repository root. Actual broken local links still fail. The locked-parser/SDK full local suite: 460 tests, 460 passed, 0 failed, 0 skipped; repository verifier passed. New exact-head CI and independent review remain required.
