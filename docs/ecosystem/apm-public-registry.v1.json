@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "visibility": "PUBLIC",
+  "profiles": [
+    {
+      "id": "guido-agentic-pipeline-balance-agent",
+      "repository": "GuiMiran/guido-agentic-pipeline",
+      "revision": "a7f9bb8b9965864f2eeb54c1ae6641a53a85af76",
+      "path": ".github/agents/balance_agent.md",
+      "blob": "47c8c007e887a438970e20298d6daa48fcca1fcc",
+      "capabilities": [
+        "game-balance"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "guido-agentic-pipeline-gameplay-agent",
+      "repository": "GuiMiran/guido-agentic-pipeline",
+      "revision": "a7f9bb8b9965864f2eeb54c1ae6641a53a85af76",
+      "path": ".github/agents/gameplay-agent.md",
+      "blob": "bb7c5dd1f5819c9837350fec09a7c69d4cf8b8f0",
+      "capabilities": [
+        "gameplay-analysis"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "guido-agentic-pipeline-meta-agent",
+      "repository": "GuiMiran/guido-agentic-pipeline",
+      "revision": "a7f9bb8b9965864f2eeb54c1ae6641a53a85af76",
+      "path": ".github/agents/meta-agent.md",
+      "blob": "3d12243a0bb21322d4e948f52b13f46e1b527fff",
+      "capabilities": [
+        "game-strategy"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "guido-agentic-pipeline-simulation-agent",
+      "repository": "GuiMiran/guido-agentic-pipeline",
+      "revision": "a7f9bb8b9965864f2eeb54c1ae6641a53a85af76",
+      "path": ".github/agents/simulation-agent.md",
+      "blob": "c53cc2d7eb2c5a4c5a3b26970e8e6441b0b8fb91",
+      "capabilities": [
+        "simulation"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "guido-agentic-pipeline-spec-agent",
+      "repository": "GuiMiran/guido-agentic-pipeline",
+      "revision": "a7f9bb8b9965864f2eeb54c1ae6641a53a85af76",
+      "path": ".github/agents/spec-agent.md",
+      "blob": "c9a68c93fdc5ae52eb02394b19fb2866057fb889",
+      "capabilities": [
+        "game-specification"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "guido-autonomous-runtime-builder",
+      "repository": "GuiMiran/guido-autonomous-runtime",
+      "revision": "8483ba944eb6141508912b3be6f9f36e75cceb9d",
+      "path": ".github/agents/builder.agent.md",
+      "blob": "9a971c503ac031cd67a7d824f1f906fb24ac2188",
+      "capabilities": [
+        "development",
+        "traceability"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "guido-autonomous-runtime-code-generator",
+      "repository": "GuiMiran/guido-autonomous-runtime",
+      "revision": "8483ba944eb6141508912b3be6f9f36e75cceb9d",
+      "path": ".github/agents/code-generator.agent.md",
+      "blob": "57aa986a5da0f093a4bce22e102f2d6c2ddba9d3",
+      "capabilities": [
+        "development"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "guido-autonomous-runtime-deployment",
+      "repository": "GuiMiran/guido-autonomous-runtime",
+      "revision": "8483ba944eb6141508912b3be6f9f36e75cceb9d",
+      "path": ".github/agents/deployment.agent.md",
+      "blob": "8a20117bf90301e6f99c9b60e02acb3a0cab0c52",
+      "capabilities": [
+        "deployment"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "guido-autonomous-runtime-guido-pipeline",
+      "repository": "GuiMiran/guido-autonomous-runtime",
+      "revision": "8483ba944eb6141508912b3be6f9f36e75cceb9d",
+      "path": ".github/agents/guido-pipeline.agent.md",
+      "blob": "03fb6c184456a292f2bd63d924c0a03447461367",
+      "capabilities": [
+        "orchestration"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "guido-autonomous-runtime-guido-planner",
+      "repository": "GuiMiran/guido-autonomous-runtime",
+      "revision": "8483ba944eb6141508912b3be6f9f36e75cceb9d",
+      "path": ".github/agents/guido-planner.agent.md",
+      "blob": "a74ad99e70cd13a9979cb0f40f7ebec05c24232c",
+      "capabilities": [
+        "architecture",
+        "planning",
+        "testing"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "guido-autonomous-runtime-orchestrator",
+      "repository": "GuiMiran/guido-autonomous-runtime",
+      "revision": "8483ba944eb6141508912b3be6f9f36e75cceb9d",
+      "path": ".github/agents/orchestrator.agent.md",
+      "blob": "424ef2b88e48a1448d4c4d23d9528ddd62410e13",
+      "capabilities": [
+        "orchestration"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "guido-autonomous-runtime-qa-governor",
+      "repository": "GuiMiran/guido-autonomous-runtime",
+      "revision": "8483ba944eb6141508912b3be6f9f36e75cceb9d",
+      "path": ".github/agents/qa-governor.agent.md",
+      "blob": "60fefec96ae45d3de7251f633c6e674089ffe360",
+      "capabilities": [
+        "evaluation",
+        "quality-governance"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "guido-autonomous-runtime-self-healing",
+      "repository": "GuiMiran/guido-autonomous-runtime",
+      "revision": "8483ba944eb6141508912b3be6f9f36e75cceb9d",
+      "path": ".github/agents/self-healing.agent.md",
+      "blob": "f5de53765cc9ba4a2b94d0a3f05fa892676c463f",
+      "capabilities": [
+        "failure-analysis",
+        "repair"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "guido-autonomous-runtime-spec-analyst",
+      "repository": "GuiMiran/guido-autonomous-runtime",
+      "revision": "8483ba944eb6141508912b3be6f9f36e75cceb9d",
+      "path": ".github/agents/spec-analyst.agent.md",
+      "blob": "bd7dd5b2c6148da2d2e64c5a2b7960679d59d9bb",
+      "capabilities": [
+        "planning",
+        "specification"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "guido-autonomous-runtime-spectra-curator",
+      "repository": "GuiMiran/guido-autonomous-runtime",
+      "revision": "8483ba944eb6141508912b3be6f9f36e75cceb9d",
+      "path": ".github/agents/spectra-curator.agent.md",
+      "blob": "aee679bd999668695808d84322bde818a465a528",
+      "capabilities": [
+        "specification",
+        "traceability"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "guido-autonomous-runtime-test-engineer",
+      "repository": "GuiMiran/guido-autonomous-runtime",
+      "revision": "8483ba944eb6141508912b3be6f9f36e75cceb9d",
+      "path": ".github/agents/test-engineer.agent.md",
+      "blob": "be191d71b5c22646c9fc65dc2b3cc02a21b50a22",
+      "capabilities": [
+        "testing"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "guido-sdd-migration-effort-scale-agent",
+      "repository": "GuiMiran/guido-sdd-migration-effort-scale",
+      "revision": "d44f6c64b41e02aa656158b6e9dcbca815221bbb",
+      "path": "agents/sdd-auditor/agent.yaml",
+      "blob": "8b5246d24408404d5e2fd987e581eda843c842b9",
+      "capabilities": [
+        "assessment",
+        "audit"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "spectra-spectra",
+      "repository": "GuiMiran/spectra",
+      "revision": "cd3b55db2b48df75720f2e675b9a0859a3fb7e45",
+      "path": "agents/spectra.chatAgent",
+      "blob": "5a4f011f0b87a5739872efb75440f03bc92b40a5",
+      "capabilities": [
+        "development",
+        "specification",
+        "traceability"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "spectra-spectra-adopter",
+      "repository": "GuiMiran/spectra",
+      "revision": "cd3b55db2b48df75720f2e675b9a0859a3fb7e45",
+      "path": ".claude/agents/spectra-adopter.md",
+      "blob": "44d4a12ae8f00356190af2cb21f74f1f1ce2462f",
+      "capabilities": [
+        "adoption",
+        "specification",
+        "traceability"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "spectra-spectra-auditor",
+      "repository": "GuiMiran/spectra",
+      "revision": "cd3b55db2b48df75720f2e675b9a0859a3fb7e45",
+      "path": ".claude/agents/spectra-auditor.md",
+      "blob": "b92a0f4ec8712f5b515c8faa799f19ba818c411b",
+      "capabilities": [
+        "audit",
+        "evaluation",
+        "traceability"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    },
+    {
+      "id": "spectra-spectra-builder",
+      "repository": "GuiMiran/spectra",
+      "revision": "cd3b55db2b48df75720f2e675b9a0859a3fb7e45",
+      "path": ".claude/agents/spectra-builder.md",
+      "blob": "2ba40de740007475c00d5ce7d625aef4f0d93a22",
+      "capabilities": [
+        "development",
+        "testing",
+        "traceability"
+      ],
+      "state": "DECLARED",
+      "evaluation": "NOT_EVALUATED",
+      "runtime": "NOT_VERIFIED"
+    }
+  ]
+}
