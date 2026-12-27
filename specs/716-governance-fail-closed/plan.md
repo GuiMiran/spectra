@@ -35,3 +35,6 @@ INV-SDD-001 first commit spec/plan/tasks only; subsequent tests before fix, trac
 - `harness/spectra-matrix.json`
 - `package.json`
 - `scripts/verify-repository.js`
+
+### Review follow-up at 8bc4fc41
+Bugbot G02 showed fake closing fences with trailing info text could expose fenced routes. Require a matching delimiter, sufficient length and whitespace-only suffix for closing. Bugbot G04 showed Spanish documentation could omit its own MCP route. Require a current MCP reference independently in both languages and reject concrete legacy/future-only wording. Preserve the existing strict/advisory distinction and structural scope; no new authority or broader parser.

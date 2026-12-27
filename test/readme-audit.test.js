@@ -44,3 +44,33 @@ test('G04 default audit rejects regression to obsolete MCP documentation', () =>
   const report = auditReadme(fixture('readme-advisory'));
   assert.equal(report.ok, false, JSON.stringify(report));
 });
+
+const fs = require('node:fs');
+const os = require('node:os');
+function spanishReview(text,options) {
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'spectra-readme-review-'));
+  try {
+    fs.cpSync(fixture('readme-pass'),root,{recursive:true});
+    fs.writeFileSync(path.join(root,'README.es.md'),'# SPECTRA\n\n'+text+'\n');
+    return auditReadme(root,options);
+  } finally { fs.rmSync(root,{recursive:true,force:true}); }
+}
+test('review G04 Spanish README must independently mention current MCP',()=>{
+  for (const text of ['Documentación general.', 'El servidor MCP es una integración futura.', '<!-- spectra mcp -->']) {
+    const report=spanishReview(text);
+    assert.equal(report.ok,false,JSON.stringify(report));
+    assert.equal(report.migrated,false);
+    assert.ok(report.failures.some(f=>f.includes('README.es.md')));
+  }
+});
+test('review G04 Spanish future-only wording fails despite current link',()=>{
+  const report=spanishReview('El servidor MCP es una integración futura. [Guía](docs/guides/mcp-server.md)');
+  assert.equal(report.ok,false,JSON.stringify(report));
+});
+test('review G04 Spanish current guide is accepted and diagnostic mode reports drift',()=>{
+  assert.equal(spanishReview('Servidor MCP local de solo lectura: [Guía](docs/guides/mcp-server.md)').ok,true);
+  const diagnostic=spanishReview('Documentación general.',{strict:false});
+  assert.equal(diagnostic.ok,true);
+  assert.equal(diagnostic.migrated,false);
+  assert.ok(diagnostic.advisories.some(f=>f.includes('README.es.md')));
+});

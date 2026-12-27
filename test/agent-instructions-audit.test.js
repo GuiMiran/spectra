@@ -72,3 +72,18 @@ test('G05 a missing, wrong-kind or symlinked route cannot pass',()=>{
 test('strengthened structural controls accept the known-good fixture',()=>{
   assert.equal(trial(()=>{}).ok,true);
 });
+
+test('review G02 fence with trailing info text cannot close a block',()=>{
+  for (const [outer, fake] of [['```','```md'],['~~~~','~~~~ extra'],['```','``` <!-- not a closer -->'],['````','```'],['~~~','```']]) {
+    const report=trial((root,read,write)=>write('AGENTS.md',read('AGENTS.md').replace(/^MCP route:.*$/m,'')+
+      '\n## Example only\n'+outer+'md\n'+fake+'\nMCP route: `lib/mcp/`.\n'+outer+'\n'));
+    assert.equal(report.ok,false,JSON.stringify(report));
+  }
+});
+test('review G02 valid closing fence preserves following operative route',()=>{
+  for (const outer of ['```','~~~~']) {
+    const report=trial((root,read,write)=>write('AGENTS.md',read('AGENTS.md').replace(/^MCP route:.*$/m,
+      outer+'md\nexample\n'+outer+'   \nMCP route: `lib/mcp/`.')));
+    assert.equal(report.ok,true,JSON.stringify(report));
+  }
+});

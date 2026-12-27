@@ -23,20 +23,26 @@ function markdownLinks(root, relativePath) {
     .map(target => path.relative(root, path.resolve(path.dirname(file), target)));
 }
 
-function isMigrated(english, spanish) {
-  const englishReady = !/MCP server is a future integration/i.test(english)
-    && (/spectra mcp/.test(english) || /mcp-server\.md/.test(english) || /guides\/mcp-server\.md/.test(english));
-  const spanishReady = !/@spectra-framework\/mcp-server/.test(spanish);
-  return englishReady && spanishReady;
+function hasMcpReference(text) {
+  const visible = text.replace(/<!--[\s\S]*?(?:-->|$)/g, '');
+  return /\bspectra(?:\.js)?[ \t]+mcp\b/i.test(visible) || /\bmcp-server\.md\b/i.test(visible);
 }
 
 function collectDrift(english, spanish) {
   const drift = [];
-  if (/MCP server is a future integration/i.test(english)) {
+  const englishFuture = /MCP server is a future integration/i;
+  const spanishFuture = /MCP[^.\r\n]{0,100}(?:integraci[oó]n futura|futura integraci[oó]n|pr[oó]ximamente|pendiente de implementaci[oó]n|todav[ií]a no (?:est[aá] disponible|existe))/i;
+  if (englishFuture.test(english)) {
     drift.push('README.md still describes the MCP server as a future integration.');
   }
-  if (!/spectra mcp/.test(english) && !/mcp-server\.md/.test(english) && !/guides\/mcp-server\.md/.test(english)) {
+  if (!hasMcpReference(english)) {
     drift.push('README.md does not mention the local read-only spectra mcp server.');
+  }
+  if (!hasMcpReference(spanish)) {
+    drift.push('README.es.md does not mention the local read-only spectra mcp server or its guide.');
+  }
+  if (englishFuture.test(spanish) || spanishFuture.test(spanish)) {
+    drift.push('README.es.md still describes MCP as a future integration.');
   }
   if (/@spectra-framework\/mcp-server/.test(spanish)) {
     drift.push('README.es.md still advertises the unpublished @spectra-framework/mcp-server package.');
@@ -71,10 +77,10 @@ function auditReadme(root = DEFAULT_ROOT, options = {}) {
     }
   }
 
-  const migrated = isMigrated(english, spanish);
   const drift = collectDrift(english, spanish);
+  const migrated = drift.length === 0;
   if (drift.length > 0) {
-    if (strict || migrated) failures.push(...drift);
+    if (strict) failures.push(...drift);
     else advisories.push(...drift);
   }
 

@@ -16,3 +16,8 @@
 - [x] T009 Update harness/README.md, matrix, changelog, protected governance list and evidence.md; narrow tests, npm run verify, SDD check, validator and require CI on exact head (FR-006).
 - [ ] T010 Independent code-owner review and effective owner rules verification; no merge by author (FR-006).
 Dependencies: T001→T002→T003/T005/T007 (different test regions; execute sequentially for clarity), then T004→T006→T008→T009→T010. MVP ownership and trust; remaining routes and documentation required for closure.
+
+## Review follow-up (FR-004, FR-005, FR-006)
+- [x] T011 [US2] Reproduce fake fenced closers in test/agent-instructions-audit.test.js, then repair harness/agent-instructions-audit.js and repeat valid fence cases.
+- [x] T012 [US3] Reproduce missing/stale Spanish MCP instructions in test/readme-audit.test.js, then repair harness/readme-audit.js with symmetric positive references and explicit stale wording checks.
+- [x] T013 Run narrow and full repository verification and base SDD check; update evidence.md. Await fresh independent review.

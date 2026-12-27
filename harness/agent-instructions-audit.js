@@ -22,14 +22,46 @@ function requireText(failures, source, needle, message) {
 }
 
 function operativeMarkdown(text) {
-  return text.replace(/<!--[\s\S]*?(?:-->|$)/g, '').split(/\r?\n/).reduce((state, line) => {
-    const fence = line.match(/^\s{0,3}(`{3,}|~{3,})/);
+  const lines = [];
+  let fence = null;
+  let comment = false;
+  for (const raw of text.split(/\r?\n/)) {
     if (fence) {
-      if (!state.fence) state.fence = fence[1];
-      else if (fence[1][0] === state.fence[0] && fence[1].length >= state.fence.length) state.fence = null;
-    } else if (!state.fence) state.lines.push(line);
-    return state;
-  }, { fence: null, lines: [] }).lines.join('\n');
+      // Only a matching marker with sufficient length and a whitespace-only
+      // suffix closes the block. Do not remove HTML comments inside code.
+      const close = raw.match(/^ {0,3}(`{3,}|~{3,})[ \t]*$/);
+      if (close && close[1][0] === fence[0] && close[1].length >= fence.length) fence = null;
+      continue;
+    }
+
+    // Strip HTML comments only outside fenced blocks, preserving comment state.
+    let visible = '';
+    let rest = raw;
+    while (rest.length) {
+      if (comment) {
+        const end = rest.indexOf('-->');
+        if (end === -1) break;
+        comment = false;
+        rest = rest.slice(end + 3);
+      } else {
+        const start = rest.indexOf('<!--');
+        if (start === -1) { visible += rest; break; }
+        visible += rest.slice(0, start);
+        comment = true;
+        rest = rest.slice(start + 4);
+      }
+    }
+
+    const open = visible.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    if (open && (open[1][0] === '~' || !open[2].includes('`'))) {
+      fence = open[1];
+      // HTML comment syntax in an opening fence's info string is literal.
+      comment = false;
+    } else {
+      lines.push(visible);
+    }
+  }
+  return lines.join('\n');
 }
 
 function codeownersEntries(text) {

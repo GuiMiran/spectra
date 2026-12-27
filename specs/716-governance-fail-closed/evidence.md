@@ -16,6 +16,9 @@ Independent reviewer pending. CI rows refer to exact-head CI evidence, not local
 | FR-005 | README-001 | T008 | `README.md`, `README.es.md`, `harness/readme-audit.js`, `harness/run-audits.js`, `scripts/verify-repository.js` | test/readme-audit.test.js::G04 default audit rejects regression to obsolete MCP documentation<br>test/readme-audit.test.js::readme audit default mode passes on the live repository | spectra-validate.yml | CI |
 | FR-006 | HARN-001 | T009 | `harness/spectra-matrix.json`, `CHANGELOG.md`, `harness/README.md` | test/repository-harness.test.js::repository SPECTRA matrix and verification harness are internally consistent | spectra-validate.yml | CI |
 
+| FR-004 | AGENT-GOV-001 | T011 | `harness/agent-instructions-audit.js` | test/agent-instructions-audit.test.js::review G02 fence with trailing info text cannot close a block<br>test/agent-instructions-audit.test.js::review G02 valid closing fence preserves following operative route | spectra-validate.yml | CI |
+| FR-005 | README-001 | T012 | `harness/readme-audit.js` | test/readme-audit.test.js::review G04 Spanish README must independently mention current MCP<br>test/readme-audit.test.js::review G04 Spanish future-only wording fails despite current link<br>test/readme-audit.test.js::review G04 Spanish current guide is accepted and diagnostic mode reports drift | spectra-validate.yml | CI |
+
 ## Governance changes
 - `.claude/agents/spectra-builder.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
 - `.claude/commands/harnes.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
@@ -43,3 +46,6 @@ Independent reviewer pending. CI rows refer to exact-head CI evidence, not local
 - A2 RED: 5 failing new tests on the original proposal; GREEN: 14/14 narrow tests including G01–G05.
 - Full local `npm run verify`: 437 tests, 436 passed, 1 skipped, 0 failed on Node 24.24.0. Validator: 2 passed, 0 warnings, 0 errors. Unified audit: both passed with migrated contract. These are local diagnostics recorded separately from CI. No active agent qualification, merge or release authorization. No remote owner permission or semantic prose claims inferred from structural lint. Observed active GitHub ruleset 29202741 requires codeowner/last push review, resolved threads and 4 status checks, no bypass actors; reviewer must check eligibility and actual head.
 - #82 remains separate; minimal bilingual MCP wording fixes are necessary to enable permanent strict default.
+
+## Review follow-up — PR #84
+- Reviewed head `8bc4fc41b4ca42a53901f4e9b190c99ec1060417`: Cursor Bugbot identified G02 fake fenced closers and G04 asymmetric Spanish MCP checks. RED: 19 narrow tests, 4 failed as expected, 15 passed. GREEN: 19/19 narrow tests. Full local `npm run verify`: 442 tests, 441 passed, 1 skipped, 0 failed. SPECTRA validator: 2 passed, 0 warnings, 0 errors (examples absent, example check skipped). Unified audits: both passed. Fresh exact-head CI and independent review remain required. No authority or branch protection expanded.
