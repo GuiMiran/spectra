@@ -9,9 +9,9 @@ Baseline: `main` at cd3b55d. Governing rule: INV-SDD-001.
 4. Add `test/sadp-rfc.test.js` so AC02 and AC03 have CI results instead of PENDING rows. The AC02 tests
    check that the RFC contains the statements that requirement names, including replay rejection keyed
    by `source` + `id`, evidence bound to the submitted result, the verifier record, and `REJECTED`
-   versus `PENDING`. The AC03 test fails closed unless it can name the merge-base and every changed
-   path is on the allow-list in `spec.md`. Whether the framing and sources are sound stays with human
-   review.
+   versus `PENDING`, with evidence failures taking precedence. The AC03 test checks the allow-list in
+   `spec.md` only when Git can name a merge-base diff that includes a change-712 path, and it does not
+   fetch. Whether the framing and sources are sound stays with human review.
 
 No ADR: an RFC in draft is a proposal, not a durable decision.
 No changelog entry: nothing a package consumer can call changes.

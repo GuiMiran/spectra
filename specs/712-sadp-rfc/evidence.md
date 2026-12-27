@@ -22,11 +22,13 @@ After addressing the remaining review threads, `npm run verify` on Linux with No
   `sadpcriterion` to be authorized by `sadpspec`, records the verdict in a verifier record, and defines
   `REJECTED` separately from `PENDING`. They do not judge whether the framing is sound or the sources
   are accurate, and they do not check external links. That review stays with the reviewer.
-- AC03 is checked by `test/sadp-rfc.test.js`. The test fails closed unless Git can name the merge-base
-  and every changed path is inside `docs/rfcs/0001-sadp.md`, `docs/README.md`, `specs/712-sadp-rfc/` and
-  `test/sadp-rfc.test.js`. A shallow clone is unshallowed before that check. The test also checks that
-  `package.json`, `bin/spectra.js` and the runtime directories add no SADP implementation. The RFC
-  sentence that the change adds no command, schema, layer or permission remains a documentation claim.
+- AC03 is checked by `test/sadp-rfc.test.js` without network access. When Git can name the merge-base
+  and the diff includes a change-712 path, the test fails if any changed path is outside
+  `docs/rfcs/0001-sadp.md`, `docs/README.md`, `specs/712-sadp-rfc/` and `test/sadp-rfc.test.js`. A later
+  unrelated change does not inherit that allow-list. The trusted gate still checks the exact pull
+  request diff with full history. The test also checks that `package.json`, `bin/spectra.js` and the
+  runtime directories add no SADP implementation. The RFC sentence that the change adds no command,
+  schema, layer or permission remains a documentation claim.
 - Spec Kit process gap, disclosed and not rewritten: `docs/sdd-change-policy.md` requires Spec Kit
   specify, plan, tasks and consistency analysis, and says existing work without that process should
   recover through a fresh change. This change already has planning-first history (`cfefde2` contains only
