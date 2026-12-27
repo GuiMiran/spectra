@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the public Agent Farm catalog for browsing pinned APM profile metadata and comparing declared capability tags without executing agents.
+
 - Harden APM validation after review: accept safe punctuation in repository names, reject sparse capability arrays, and exercise exact registry and local overlay boundaries.
 
 - Add read-only APM profile registry and exact capability discovery, with a pinned public snapshot and explicit local-only private overlays. Profile existence never grants execution authority or establishes evaluation.

@@ -294,6 +294,26 @@
         "node --test test/apm-registry.test.js",
         "npm run verify"
       ]
+    },
+    {
+      "id": "APM-WEB-001",
+      "requirement": "Agent Farm renders only the immutable public APM snapshot, exposes declared capability filters and descriptive comparison, preserves source provenance and grants no execution authority.",
+      "owner": "docs/agents/",
+      "artifacts": [
+        "docs/agents/index.html",
+        "docs/agents/style.css",
+        "docs/agents/app.mjs",
+        "docs/agents/registry-view.mjs",
+        "docs/index.html",
+        "docs/ecosystem/APM-REGISTRY.md"
+      ],
+      "evidence": [
+        "test/agent-farm-web.test.js"
+      ],
+      "verify": [
+        "node --test test/agent-farm-web.test.js",
+        "npm run verify"
+      ]
     }
   ]
 }
