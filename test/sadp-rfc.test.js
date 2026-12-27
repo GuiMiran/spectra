@@ -94,7 +94,9 @@ test('SADP RFC records the verifier verdict and defines REJECTED separately from
   assert.match(source, /that has no integrity check, or whose integrity check fails/);
   assert.match(source, /reject a replayed, stale, or superseded verifier record/);
   assert.match(source, /Only the latest authenticated record for/);
-  assert.match(source, /R05 protects the sender's envelope and payload; it does not/);
+  assert.match(source, /The result key is the message `source` and `id`, `sadpdigest`,/);
+  assert.match(source, /`sadpevidence` was absent before and present later/);
+  assert.match(source, /R05 protects the sender's envelope and payload/);
 });
 
 test('SADP change stays within documentation, specs/712-sadp-rfc and test/sadp-rfc.test.js', () => {
