@@ -13,13 +13,69 @@ that behaviour has been verified.
 [![License: CC BY-NC-ND 4.0](https://img.shields.io/badge/License-CC%20BY--NC--ND%204.0-lightgrey.svg)](LICENSE)
 [![Version](https://img.shields.io/npm/v/@guimiran/spectra)](https://www.npmjs.com/package/@guimiran/spectra)
 
-[🇪🇸 Versión en español](README.es.md)
+[🇪🇸 Versión en español](README.es.md) ·
+[Quickstart](docs/guides/quickstart.md) ·
+[Changelog](CHANGELOG.md) ·
+[AGENTS.md](AGENTS.md) ·
+[Contributing](CONTRIBUTING.md)
 
 [GUIDO SDD ecosystem governance hub](docs/ecosystem/README.md): component
 responsibilities, agent entry, traceability and versioned baseline inventory.
 
 [Authorship and provenance](docs/ecosystem/AUTHORSHIP.md): project attribution and the records
 used to distinguish individual contributions.
+
+---
+
+## Trust boundaries and non-goals
+
+Spectra structures domain specifications, computes declared trace, and checks
+**recorded** evidence. It does not execute a consumer project's tests, and it
+does not treat a declaration as behavioural proof.
+
+| Spectra does | Spectra does not |
+| --- | --- |
+| Scaffold and validate `.spectra/` layers 00–12 | Execute consumer tests or grant an assurance `PASS` from recorded evidence alone |
+| Compute SPECTRA-TRACE from specs and `@spectra` tags | Write files, run a shell, or open the network from `spectra mcp` |
+| Ingest Allure or TRX results that a trusted runner already produced | Publish or evaluate APM profiles; registry rows stay `NOT_EVALUATED` |
+| Fail closed on missing, skipped, or mismatched recorded evidence | Merge proposals, deploy, or treat SADP (draft RFC) as an implemented protocol |
+
+```mermaid
+flowchart LR
+  subgraph consumer["Consumer project"]
+    specs["Specs (.spectra/00-11)"] --> trace["SPECTRA-TRACE (12)"]
+    runner["Independent test runner"] --> evidence["Recorded evidence"]
+    evidence --> verify["spectra verify (recorded evidence)"]
+    specs --> mcp["Read-only MCP"]
+    evidence --> mcp
+  end
+  subgraph repository["SPECTRA repository"]
+    plan["Spec Kit planning"] --> gate["INV-SDD-001 + trusted CI"]
+    apm["APM public registry"] --> farm["Agent Farm (static catalog)"]
+  end
+```
+
+These are separate boundaries: repository CI checks change governance, the
+consumer CLI checks recorded evidence, and MCP/APM expose read-only data.
+Neither the diagram nor a declared profile grants execution authority.
+
+---
+
+## 60-second quickstart
+
+From a project that already has a trusted `spectra` CLI on `PATH`:
+
+```bash
+spectra init
+spectra validate
+spectra trace
+spectra verify
+```
+
+`init` scaffolds `.spectra/`. `validate` checks layer quality and cross-references.
+`trace` writes the declared matrix. `verify` checks recorded acceptance evidence
+and fails closed when that evidence is missing. The longer route, including
+adoption records, is in the [quickstart guide](docs/guides/quickstart.md).
 
 ---
 
@@ -56,17 +112,31 @@ npm install -g @guimiran/spectra
 spectra init
 ```
 
+Registry snapshot (2026-12-27): [npm](https://www.npmjs.com/package/@guimiran/spectra)
+latest is `0.5.0`; the repository prepares `0.6.0`, which is not yet a
+public release. Repeatable `spectra trace --src` landed in source version
+`0.5.1` and is available from a reviewed source checkout. Check
+`npm view @guimiran/spectra version` and `spectra --version` before using
+features in this README.
+
 ### Via pip
 
-Install the bundled CLI from PyPI once the `0.6.0` wheel is published:
+Registry snapshot (2026-12-27): [PyPI](https://pypi.org/project/spectra-sdd/)
+lists `spectra-sdd` `0.4.0`. Use a reviewed checkout for the bundled current CLI:
 
 ```bash
-python -m pip install spectra-sdd==0.6.0
+python -m pip install .
+spectra --version
 spectra init
 ```
 
-To try the same version directly from a checkout of this repository, run
-`python -m pip install .` from its root.
+Only after verifying that `0.6.0` is published on PyPI, install that wheel:
+
+```bash
+python -m pip install spectra-sdd==0.6.0
+spectra --version
+spectra init
+```
 
 Requires Python 3.9+ and Node.js 18+ on PATH. The wheel bundles the same
 CLI; it does not download npm packages at runtime. Choose one installation
@@ -75,17 +145,18 @@ See the [distribution guide](docs/guides/distribution-0.5.0.md).
 
 ### Via Git
 
+Clone Spectra to an explicit directory. The consumer project does not need to
+sit beside that clone:
+
 ```bash
-git clone https://github.com/GuiMiran/spectra.git
-cd your-project
-node ../spectra/bin/spectra.js init
+git clone https://github.com/GuiMiran/spectra.git /path/to/spectra
+cd /path/to/your-project
+node /path/to/spectra/bin/spectra.js init
 ```
 
 ---
 
 ## How it works
-
-![Spectra flow](docs/assets/flow.svg)
 
 ### Adopt in a new or existing project
 
@@ -97,6 +168,14 @@ The opt-in [consumer AGENTS.md template](templates/adoption/AGENTS.template.md)
 routes builders and auditors to specifications, code, tests and evidence.
 Adoption, scoped GUIDO diagnostics and organizational ratings are separate.
 These are documented procedures and templates, not an automatic migration command.
+
+### Fill the universal prompt, then generate the layers
+
+1. Open `SPECTRA-PROMPT.md` and fill the variables: project name, sector, regulations, users, modules, known rules, regulatory constraints.
+2. Send the filled prompt to an LLM. It generates structured specs — not code, but machine-readable business knowledge.
+3. Save the generated layers under `.spectra/` and keep them as the domain source of truth.
+4. Give those specs to the implementing agent as context. The agent can reference invariants and business rules, expose missing trace or acceptance links, and produce a candidate that independent tests can evaluate.
+5. When a business rule changes, update the spec first, identify its linked elements and verify the resulting code change independently.
 
 ---
 
@@ -112,11 +191,18 @@ These are documented procedures and templates, not an automatic migration comman
 | **Bidirectional traceability** | ❌ | ❌ | ❌ | ✅ SPECTRA-TRACE |
 | **Layer** | On top of code | On top of code | On top of code | **Before code** |
 
-**Spectra doesn't compete with OpenSpec or GitHub Spec Kit — they are different layers. Spectra goes first.**
+**Spectra complements OpenSpec and GitHub Spec Kit — they are different layers. Spectra goes first.**
 
 ```
 Spectra (domain)  →  OpenSpec / GitHub Spec Kit (construction)  →  Your code
 ```
+
+1. **First**: Use Spectra to define your domain (business rules, invariants, regulations)
+2. **Then**: Use OpenSpec or Spec Kit to implement features with that domain as context
+3. **Result**: Agents receive explicit domain constraints and their output can be evaluated against them
+
+See [OpenSpec comparison](docs/reference/openspec-comparison.md) and
+[framework comparison](docs/reference/framework-comparison.md).
 
 ---
 
@@ -150,47 +236,30 @@ Every layer has an exact format. Every element has a unique ID. Everything is cr
 - **Spec → evidence** (forward): reports whether a requirement has both a declared artifact link and an acceptance-criterion link
 - **Code → Spec** (reverse): reports `@spectra` tags that do not resolve to a specification ID
 
-By default `spectra trace` scans `src`, `lib`, `app`, `components`, `pages`, `api` and `services`. For monorepos pass `--src packages/core/src --src packages/web/src`, or commit `.spectra/trace.config.json` with `{ "schemaVersion": 1, "sourceRoots": ["packages"], "exclude": ["node_modules", "dist"] }` ([ADR-0024](docs/architecture/decisions/0024-trace-source-roots.md)).
+By default `spectra trace` scans `src`, `lib`, `app`, `components`, `pages`, `api` and `services`. For monorepos pass `--src packages/core/src --src packages/web/src`, or commit `.spectra/trace.config.json` with `{ "schemaVersion": 1, "sourceRoots": ["packages"], "exclude": ["node_modules", "dist"] }` ([ADR-0024](docs/architecture/decisions/0024-trace-source-roots.md)). `--src` requires Spectra `>=0.5.1` or a source checkout; it is not in the npm `0.5.0` CLI.
 
 These are static traceability checks. An `@spectra` tag is a declaration, not proof that behaviour is correct; independent tests are still required.
 
 ---
 
-## Using with OpenSpec or GitHub Spec Kit
+## CLI reference
 
-Spectra **complements** OpenSpec and GitHub Spec Kit — they work on different layers:
-
-```
-Spectra (domain)  →  OpenSpec / GitHub Spec Kit (construction)  →  Your code
-```
-
-1. **First**: Use Spectra to define your domain (business rules, invariants, regulations)
-2. **Then**: Use OpenSpec or Spec Kit to implement features with that domain as context
-3. **Result**: Agents receive explicit domain constraints and their output can be evaluated against them
-
-See detailed comparison in [OpenSpec comparison](docs/reference/openspec-comparison.md).
-
----
-
-### 1. Fill the universal prompt
-
-Open `SPECTRA-PROMPT.md` and fill the variables: project name, sector, regulations, users, modules, known rules, regulatory constraints.
-
-### 2. LLM generates the 13 layers
-
-Send the filled prompt to an LLM (Claude, GPT-4, Gemini). It generates structured specs — not code, but machine-readable business knowledge.
-
-### 3. Agent builds with specs as context
-
-With specs in context, the agent can:
-- Receive the same explicit domain constraints in each session
-- Reference invariants and business rules while generating code
-- Expose missing trace or acceptance links for review
-- Produce a candidate that can be evaluated with an independent oracle
-
-### 4. You evolve specs, AI evolves the system
-
-When a business rule changes, update the spec first, identify its linked elements and verify the resulting code change independently.
+| Command | Purpose |
+| --- | --- |
+| `spectra init` | Scaffold `.spectra/` with the 13 layers |
+| `spectra status` | Show which layers are filled versus pending |
+| `spectra trace` | Scan specs and code, then write `.spectra/12-trace.md` |
+| `spectra validate` | Validate spec quality and cross-references |
+| `spectra verify` | Check recorded acceptance evidence and fail closed |
+| `spectra mcp --root <dir>` | Start the experimental read-only MCP server on stdio |
+| `spectra ingest-allure` | Import Allure results into recorded evidence and gaps |
+| `spectra ingest-trx` | Import native TRX results against a trusted inventory |
+| `spectra agent plan` | Create a bounded read-only plan for human approval |
+| `spectra evolve` | Run controlled evolution of declarative agent definitions |
+| `spectra evolution-status` | Show active evolution versions and audit health |
+| `spectra prompt-status` | Show the audited active Mother prompt version |
+| `spectra --help` | Show command help |
+| `spectra --version` | Show the installed version |
 
 ---
 
@@ -216,16 +285,66 @@ requires human approval. See the
 [evidence and read-only planning guide](docs/guides/evidence-and-read-only-planning.md)
 and [ADR-0002](docs/architecture/decisions/0002-evidence-and-read-only-planning.md).
 
----
-
-## Controlled Agent Evolution (MVP)
-
 Native .NET TRX results can also be imported using `spectra ingest-trx` with a
 trusted expected inventory, explicit run ID and full commit. Allure is optional;
 see the [TRX ingestion guide](docs/guides/trx-ingestion.md). Missing, skipped and
 unexpected results cannot produce PASS. Unmapped tests remain visible gaps.
 
-Spectra can now turn measured trace, coverage-map, Allure and TRX gaps into a
+---
+
+## Agent and ecosystem surfaces
+
+### Read-only MCP server
+
+`spectra mcp --root <dir>` starts an experimental, local, read-only stdio MCP
+server implemented in `lib/mcp/`. It is available from a source checkout of
+this repository (or when installed from a verified build). No registry publication or separate MCP package is implied. It grants no write or execution authority.
+
+The server exposes seven tools: `spectra_spec`, `spectra_invariants`,
+`spectra_trace_forward`, `spectra_trace_reverse`, `spectra_gaps`,
+`spectra_evidence`, and `spectra_verify_recorded`. It never writes, never runs
+a shell, and never uses the network. Recorded-evidence tools never return an
+assurance `PASS`. See the [MCP server guide](docs/guides/mcp-server.md).
+
+### APM Agent Registry v1
+
+The [public APM registry](docs/ecosystem/apm-public-registry.v1.json) lists 21
+declared profiles. Every profile is `NOT_EVALUATED`. Discovery is read-only:
+
+```bash
+node scripts/apm-registry.js
+```
+
+See [APM Registry v1](docs/ecosystem/APM-REGISTRY.md). A declared profile is
+not a running agent and grants no execution authority.
+
+### Agent Farm public catalog
+
+Browse the same public snapshot in [`docs/agents/`](docs/agents/) or at
+https://guimiran.github.io/spectra/agents/. The catalog is a read-only view of
+declared metadata. It does not execute agents.
+
+### SADP governance proposal
+
+[SADP](docs/rfcs/0001-sadp.md) is a draft RFC included in this repository
+(PR #79), **not adopted or implemented**. It proposes verifiable governance
+for agent messages, not a shipped messaging protocol.
+
+---
+
+## Governance: INV-SDD-001
+
+Every improvement or correction in this repository follows
+[INV-SDD-001](docs/sdd-change-policy.md): planning Markdown first, then
+implementation, then CI-backed evidence. Pull-request enforcement is described
+in the [SDD enforcement guide](docs/guides/sdd-enforcement.md). Trace
+declarations are not behavioural evidence.
+
+---
+
+## Controlled Agent Evolution (MVP)
+
+Spectra can turn measured trace, coverage-map, Allure and TRX gaps into a
 versioned organization of specialist agents:
 
 ```bash
@@ -242,9 +361,10 @@ is promoted only when it improves the configured metrics and passes all safety
 gates.
 
 The MVP evolves declarative agent definitions only. It cannot change source
-code, limits, credentials, evaluation rules, or controls. MCP, PR creation, and
-re-execution are explicit extension stages but remain disabled until separately
-reviewed adapters and approval boundaries are provided.
+code, limits, credentials, evaluation rules, or controls. MCP, PR creation,
+and re-execution remain disabled in the evolution loop until separately
+reviewed adapters and approval boundaries are provided. The local read-only
+MCP server is a separate, opt-in adapter.
 
 See [Controlled Evolution](docs/architecture/controlled-evolution.md) and
 [ADR-0001](docs/architecture/decisions/0001-controlled-evolution-superagents.md).
@@ -294,27 +414,20 @@ my-project/
 
 The local read-only MCP server is available from a reviewed source checkout: run `node bin/spectra.js mcp --root /path/to/project` (or `spectra mcp --root /path/to/project` when installed from a verified build). It does not grant write or execution authority. See [MCP guide](docs/guides/mcp-server.md) for prerequisites and client configuration. No package publication is implied.
 
-See [complete visibility guide](docs/guides/agent-visibility.md).
+Start the experimental read-only server from a source checkout:
+
+```bash
+node /path/to/spectra/bin/spectra.js mcp --root /path/to/your-project
+```
+
+See [complete visibility guide](docs/guides/agent-visibility.md) and the
+[MCP server guide](docs/guides/mcp-server.md).
 
 ## Repository navigation for agents
 
 [`AGENTS.md`](AGENTS.md) is the entry point for agents and maintainers. It maps
 tasks to their owning code, contracts, tests, and verification commands so a
 fresh agent can work without guessing where knowledge belongs.
-
----
-
-### 2. Paste into any LLM
-
-Claude, GPT-4o, Gemini — any frontier model generates the 13 layers from the filled prompt.
-
-### 3. Save specs in your repo
-
-The specs live alongside your code. They are the source of truth — not documentation about the system, but the system itself.
-
-### 4. Agent builds with specs as context
-
-With specs in context, the agent builds, respects invariants, detects conflicts with business rules, and can fully reconstruct the system if something breaks.
 
 ---
 
@@ -332,8 +445,6 @@ The reconstruction hypothesis should be tested by giving the same frozen specifi
 
 How a large product is organised from a spec catalogue: a shared core, licensed horizontal modules and sector verticals, connected by events. Includes the core contract and a per-client profitability model.
 
-![Modular neighbourhood](docs/assets/barrio-modular.svg)
-
 See [modular platform](docs/ejemplos/plataforma-modular/README.md) (Spanish).
 
 ---
@@ -345,32 +456,26 @@ spectra/
 ├── README.md                     ← you are here
 ├── README.es.md                  ← Spanish version
 ├── AGENTS.md                     ← navigation and change contract for agents
+├── CONTRIBUTING.md               ← contribution invariants
+├── CHANGELOG.md                  ← release notes
 ├── MANIFESTO.md                  ← the 7 principles of SPECTRA
 ├── SPECTRA-PROMPT.md             ← universal prompt (fill and use)
 ├── docs/                         ← architecture, guides, reference, reports
+│   ├── agents/                   ← Agent Farm public catalog
+│   └── ecosystem/                ← GUIDO SDD hub and APM registry
 ├── harness/                      ← repository SPECTRA matrix and verifier
 ├── layers/
 │   └── 12-trace.md               ← SPECTRA-TRACE · bidirectional matrix
+├── schemas/                      ← versioned JSON contracts
+├── specs/                        ← Spec Kit change packets
 ├── examples/
 │   └── EJEMPLO-RELLENADO-SAAS-GESTION.md
-├── lib/                          ← runtime modules
+├── lib/mcp/                      ← read-only MCP server
+├── lib/trace/                    ← pure trace computation
+├── lib/ecosystem/                ← APM registry
+├── .github/sdd/                  ← INV-SDD-001 validators
 └── test/                         ← deterministic behavioural evidence
 ```
-
----
-
-## Framework comparison
-
-| Framework | Layer | Business domain | Regulations | Invariants | Gap detection | AI-native |
-|---|---|---|---|---|---|---|
-| **Spectra** | Domain | ✅ | ✅ | ✅ | ✅ Bidirectional | ✅ |
-| OpenSpec | Construction | ❌ | ❌ | ❌ | ❌ | Partial |
-| GitHub Spec Kit | Construction | ❌ | ❌ | ❌ | ❌ | Partial |
-| BDD/Cucumber | Behaviour | Partial | ❌ | ❌ | ❌ | ❌ |
-| RTM/DOORS | Traceability | ❌ | Reference | ❌ | Partial | ❌ |
-| ADR/MADR | Decisions | Partial | ❌ | ❌ | ❌ | ❌ |
-
-Full breakdown → [framework comparison](docs/reference/framework-comparison.md)
 
 The repository-level matrix and verification harness are in
 [`harness/`](harness/). Run `npm run verify` to validate its paths, root policy,
