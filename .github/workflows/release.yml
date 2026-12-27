@@ -7,12 +7,15 @@ on:
       - .github/workflows/release.yml
       - package.json
       - CHANGELOG.md
+      - setup.py
+      - MANIFEST.in
+      - pyproject.toml
   push:
     tags: ["v*.*.*"]
   workflow_dispatch:
     inputs:
       version:
-        description: Version without v (for example, 0.5.1)
+        description: Version without v (for example, 0.6.0)
         required: true
         type: string
       mode:
@@ -30,7 +33,7 @@ jobs:
   validate:
     if: github.event_name != 'push' || github.event.deleted == false
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
     outputs:
@@ -39,6 +42,8 @@ jobs:
       tag: ${{ steps.identity.outputs.tag }}
       integrity: ${{ steps.pack.outputs.integrity }}
       dist_tag: ${{ steps.identity.outputs.dist_tag }}
+      python_wheel_sha256: ${{ steps.python.outputs.wheel_sha256 }}
+      python_sdist_sha256: ${{ steps.python.outputs.sdist_sha256 }}
     steps:
       - name: Validate release input
         env:
@@ -107,6 +112,87 @@ jobs:
           "$cli" trace --src packages/example/src
           printf 'integrity=%s\n' "$integrity" >> "$GITHUB_OUTPUT"
           printf 'Validated commit: `%s`\n\nTarball integrity: `%s`\n' "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" "$integrity" >> "$GITHUB_STEP_SUMMARY"
+      - name: Build and smoke-check Python distributions
+        id: python
+        run: |
+          python -m pip install --disable-pip-version-check --no-input build
+          export SOURCE_DATE_EPOCH=$(git log -1 --pretty=%ct)
+          python -m build --outdir "$RUNNER_TEMP/release/python"
+          python - <<'PY'
+          import gzip, io, os, tarfile, time, zipfile
+          from pathlib import Path
+          epoch = int(os.environ["SOURCE_DATE_EPOCH"])
+          root = Path(os.environ["RUNNER_TEMP"]) / "release" / "python"
+          wheels = list(root.glob("*.whl"))
+          sdists = list(root.glob("*.tar.gz"))
+          if len(wheels) != 1 or len(sdists) != 1:
+              raise SystemExit("expected one wheel and one sdist")
+          stamp = time.gmtime(epoch)[:6]
+          wheel = wheels[0]
+          tmp_wheel = wheel.with_name(wheel.name + ".tmp")
+          with zipfile.ZipFile(wheel) as zin, zipfile.ZipFile(tmp_wheel, "w") as zout:
+              for info in zin.infolist():
+                  data = zin.read(info.filename)
+                  out = zipfile.ZipInfo(filename=info.filename, date_time=stamp)
+                  out.compress_type = zipfile.ZIP_DEFLATED
+                  out.external_attr = info.external_attr
+                  out.create_system = 3
+                  zout.writestr(out, data)
+          tmp_wheel.replace(wheel)
+          sdist = sdists[0]
+          raw = io.BytesIO()
+          with tarfile.open(sdist, "r:gz") as tin, tarfile.open(fileobj=raw, mode="w", format=tarfile.PAX_FORMAT) as tout:
+              for member in tin.getmembers():
+                  member.mtime = epoch
+                  member.uid = 0
+                  member.gid = 0
+                  member.uname = ""
+                  member.gname = ""
+                  member.pax_headers = {}
+                  fileobj = tin.extractfile(member) if member.isfile() else None
+                  tout.addfile(member, fileobj)
+          tmp_sdist = sdist.with_name(sdist.name + ".tmp")
+          with open(tmp_sdist, "wb") as handle:
+              with gzip.GzipFile(filename="", mode="wb", fileobj=handle, mtime=epoch, compresslevel=9) as gz:
+                  gz.write(raw.getvalue())
+          tmp_sdist.replace(sdist)
+          PY
+          python - <<'PY'
+          import glob, hashlib, os, tarfile, zipfile
+          root = os.environ["RUNNER_TEMP"] + "/release/python"
+          wheels = glob.glob(root + "/*.whl")
+          sdists = glob.glob(root + "/*.tar.gz")
+          if len(wheels) != 1 or len(sdists) != 1:
+              raise SystemExit("expected one wheel and one sdist")
+          needed = (
+              "docs/ecosystem/apm-public-registry.v1.json",
+              "docs/agents/index.html",
+              "scripts/apm-registry.js",
+          )
+          def members(path):
+              if path.endswith(".whl"):
+                  with zipfile.ZipFile(path) as archive:
+                      return archive.namelist()
+              with tarfile.open(path) as archive:
+                  return archive.getnames()
+          for dist in (wheels[0], sdists[0]):
+              names = members(dist)
+              missing = [item for item in needed if not any(name.endswith(item) for name in names)]
+              if missing:
+                  raise SystemExit(dist + " missing " + ", ".join(missing))
+          def digest(path):
+              hasher = hashlib.sha256()
+              with open(path, "rb") as handle:
+                  for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                      hasher.update(chunk)
+              return hasher.hexdigest()
+          wheel_sha = digest(wheels[0])
+          sdist_sha = digest(sdists[0])
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"wheel_sha256={wheel_sha}\nsdist_sha256={sdist_sha}\n")
+          print(f"wheel {os.path.basename(wheels[0])} sha256={wheel_sha}")
+          print(f"sdist {os.path.basename(sdists[0])} sha256={sdist_sha}")
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: spectra-release
@@ -217,3 +303,76 @@ jobs:
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Spectra $TAG" --notes-file notes.md "${flags[@]}"
           fi
           echo "Published @guimiran/spectra@$VERSION and confirmed the GitHub Release." >> "$GITHUB_STEP_SUMMARY"
+
+  publish-pypi:
+    if: github.ref == 'refs/heads/main' && inputs.mode == 'finalize'
+    needs: [validate, finalize]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: spectra-release
+      - name: Confirm npm integrity and Python artifact hashes
+        id: pypi
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+          INTEGRITY: ${{ needs.validate.outputs.integrity }}
+          WHEEL_SHA256: ${{ needs.validate.outputs.python_wheel_sha256 }}
+          SDIST_SHA256: ${{ needs.validate.outputs.python_sdist_sha256 }}
+        run: |
+          curl -fsS --retry 2 --max-time 20 "https://registry.npmjs.org/@guimiran%2Fspectra/$VERSION" > npm.json
+          [[ "$(jq -r '.dist.integrity' npm.json)" == "$INTEGRITY" ]]
+          wheel=$(echo python/*.whl)
+          sdist=$(echo python/*.tar.gz)
+          [[ -f "$wheel" && -f "$sdist" ]]
+          actual_wheel=$(sha256sum "$wheel" | awk '{print $1}')
+          actual_sdist=$(sha256sum "$sdist" | awk '{print $1}')
+          [[ "$actual_wheel" == "$WHEEL_SHA256" ]]
+          [[ "$actual_sdist" == "$SDIST_SHA256" ]]
+          status=$(curl -sS --retry 2 --max-time 20 -o pypi.json -w '%{http_code}' "https://pypi.org/pypi/spectra-sdd/$VERSION/json")
+          case "$status" in
+            200)
+              python3 - "$wheel" "$sdist" "$WHEEL_SHA256" "$SDIST_SHA256" <<'PY'
+          import json, os, sys
+          wheel, sdist, wheel_sha, sdist_sha = sys.argv[1:]
+          expected = {
+              os.path.basename(wheel): wheel_sha,
+              os.path.basename(sdist): sdist_sha,
+          }
+          urls = json.load(open("pypi.json", encoding="utf-8")).get("urls") or []
+          found = {item.get("filename"): (item.get("digests") or {}).get("sha256") for item in urls}
+          unexpected = [name for name, digest in found.items() if expected.get(name) != digest]
+          if unexpected:
+              raise SystemExit("PyPI already has unexpected or mismatched files: " + ", ".join(unexpected))
+          missing = [name for name in expected if name not in found]
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write("skip=false\n" if missing else "skip=true\n")
+          if missing:
+              print("PyPI release is incomplete; missing " + ", ".join(missing))
+          else:
+              print("PyPI already has both distributions with matching SHA-256 digests")
+          PY
+              if [[ "$(sed -n 's/^skip=//p' "$GITHUB_OUTPUT" | tail -n 1)" == true ]]; then
+                echo "spectra-sdd $VERSION is already complete on PyPI. Skipping publish." >> "$GITHUB_STEP_SUMMARY"
+              else
+                echo "spectra-sdd $VERSION is incomplete on PyPI. Uploading the missing distribution." >> "$GITHUB_STEP_SUMMARY"
+              fi
+              ;;
+            404)
+              echo "skip=false" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              exit 1
+              ;;
+          esac
+      - name: Publish verified distributions through PyPI OIDC
+        if: steps.pypi.outputs.skip != 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: python/
+          skip-existing: true

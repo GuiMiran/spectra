@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## [0.6.0]
+
+- Bundle `docs/` and `scripts/apm-registry.js` in the `spectra-sdd` wheel and sdist so APM discovery and the Agent Farm catalog ship with both npm and PyPI.
+- Publish `spectra-sdd` to PyPI from the Release workflow through OIDC Trusted Publishing, only after npm integrity is confirmed in finalize.
 - Add the public Agent Farm catalog for browsing pinned APM profile metadata and comparing declared capability tags without executing agents.
 
 - Harden APM validation after review: accept safe punctuation in repository names, reject sparse capability arrays, and exercise exact registry and local overlay boundaries.
