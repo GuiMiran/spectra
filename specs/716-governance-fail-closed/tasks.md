@@ -1,0 +1,18 @@
+# Tasks: Fail-closed governance
+## Phase 1: Setup
+- [ ] T001 Freeze main and prior #83 revision; commit spec.md, plan.md, tasks.md together before changes (FR-001).
+## Phase 2: Foundation
+- [ ] T002 Reapply pinned #83 non-spec proposal files preserving provenance; add A2 negative regression tests before strengthening code in test/agent-instructions-audit.test.js and test/readme-audit.test.js (FR-001, FR-006).
+## Phase 3: User story 1 (P1)
+- [ ] T003 [US1] Test ownerless, malformed, missing owner routes and canonical trust change in test/agent-instructions-audit.test.js; confirm red (FR-002/003).
+- [ ] T004 [US1] Enforce named owner entries and canonical trust policy in harness/agent-instructions-audit.js; update fixtures (FR-002/003).
+## Phase 4: User story 2 (P1)
+- [ ] T005 [US2] Test comment/fence-only route and missing/wrong/symlink target in test/agent-instructions-audit.test.js; confirm red (FR-004).
+- [ ] T006 [US2] Implement operative marker and contained route checks in harness/agent-instructions-audit.js; fixture targets (FR-004).
+## Phase 5: User story 3 (P1)
+- [ ] T007 [US3] Test default and strict stale README failures in test/readme-audit.test.js; confirm red (FR-005).
+- [ ] T008 [US3] Align README.md and README.es.md source MCP sections; enforce strict default in harness/readme-audit.js, harness/run-audits.js and scripts/verify-repository.js (FR-005).
+## Phase 6: Verification
+- [ ] T009 Update harness/README.md, matrix, changelog, protected governance list and evidence.md; narrow tests, npm run verify, SDD check, validator, CI (FR-006).
+- [ ] T010 Independent code-owner review and effective owner rules verification; no merge by author (FR-006).
+Dependencies: T001→T002→T003/T005/T007 (different test regions; execute sequentially for clarity), then T004→T006→T008→T009→T010. MVP ownership and trust; remaining routes and documentation required for closure.

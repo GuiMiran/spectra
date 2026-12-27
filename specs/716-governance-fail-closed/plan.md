@@ -1,0 +1,15 @@
+# Implementation Plan: Fail-closed governance
+**Branch**: `716-governance-fail-closed` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
+## Summary
+Carry forward #83's public audit/navigation work from pinned head after actual Spec Kit planning, excluding its prior change packet. Add bounded structured checks and ratify README contract at the same time. Do not modify the source PR or agent permissions.
+## Technical Context
+Node.js 18+; existing dependency-free fs/path/Node test API, local files only. Existing repository verification CLI, no new service/network. Linear scans on existing local policy and path checks; no broad discovery. Scope: PR #83 files + narrow README MCP text and regression tests.
+## Constitution Check
+INV-SDD-001 first commit spec/plan/tasks only; subsequent tests before fix, trace, exact SHA CI and independent code-owner review. No behavior changes to external CLI, permissions, release or evolution. No actual GitHub enforcement inferred; no arbitrary natural language safety claim. All gates satisfied at design; acceptance pending review.
+## Project Structure
+`harness/agent-instructions-audit.js`, `harness/readme-audit.js`, `harness/run-audits.js`, `scripts/verify-repository.js`, `test/*audit.test.js`, `test/fixtures/harness-audits/`, `AGENTS.md`, `.github/CODEOWNERS`, `README.md`, `README.es.md`, original #83 companion files, matrix and changelog.
+## Design
+- Parse non-comment CODEOWNERS rules, require named @handle or @org/team tokens, disallow ownerless rules across file, required exact patterns. Remote eligibility separately reviewed.
+- Strip HTML comments and fenced code for operative markers; require an exact canonical trust section matching protected AGENTS wording, checked route type and no symlink ancestor. Do not claim arbitrary prose interpretation.
+- Fix both README MCP sections with source-checkout syntax. Make strict default, enforce strict in repo verifier; explicit advisory call only for historical diagnostic.
+- Add red fixtures for G01–G05 on #83 source first, then implement; run narrow then full verify, validator and SDD gate. Prior #83 history referenced, not rewritten.
