@@ -242,16 +242,7 @@ mi-proyecto/
 
 ### Via MCP (Model Context Protocol)
 
-```json
-{
-  "mcpServers": {
-    "spectra": {
-      "command": "npx",
-      "args": ["@spectra-framework/mcp-server"]
-    }
-  }
-}
-```
+El servidor MCP local de solo lectura está disponible desde un checkout revisado: `node bin/spectra.js mcp --root /ruta/proyecto` (o `spectra mcp --root /ruta/proyecto` con una instalación verificada). Consulta la [guía MCP](docs/guides/mcp-server.md) para los requisitos y la configuración del cliente. No implica publicación del paquete ni autoridad de escritura.
 
 Ver [guía completa de visibilidad](docs/guides/agent-visibility.md).
 

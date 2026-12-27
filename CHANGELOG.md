@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Harden governance audits with named-owner, canonical trust-policy and contained route controls; require current bilingual MCP documentation by default.
+
+- Align consumer agent prompts and `SPECTRA-PROMPT.md` with the CLI `.spectra/` layout, including `00-vision.md` instead of `specs/00-index.md`.
+
 ## [0.6.0]
 
 - Bundle `docs/` and `scripts/apm-registry.js` in the `spectra-sdd` wheel and sdist so APM discovery and the Agent Farm catalog ship with both npm and PyPI.

@@ -292,7 +292,7 @@ my-project/
 
 ### Via MCP (Model Context Protocol)
 
-An MCP server is a future integration. No supported Spectra MCP package is published by this repository today; do not add an MCP configuration until an implementation and installation instructions are released.
+The local read-only MCP server is available from a reviewed source checkout: run `node bin/spectra.js mcp --root /path/to/project` (or `spectra mcp --root /path/to/project` when installed from a verified build). It does not grant write or execution authority. See [MCP guide](docs/guides/mcp-server.md) for prerequisites and client configuration. No package publication is implied.
 
 See [complete visibility guide](docs/guides/agent-visibility.md).
 

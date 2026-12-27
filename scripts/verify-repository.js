@@ -2,6 +2,9 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { auditAgentInstructions } = require('../harness/agent-instructions-audit');
+const { auditReadme } = require('../harness/readme-audit');
+const { projectMarkdown, localMarkdownLinkFailures } = require('../harness/readme-markdown');
 
 const ROOT = path.join(__dirname, '..');
 const ROOT_MARKDOWN = new Set([
@@ -14,9 +17,8 @@ const ROOT_MARKDOWN = new Set([
   'README.md',
   'SPECTRA-PROMPT.md',
 ]);
+// README.md and README.es.md are checked by auditReadme below.
 const INDEXES = [
-  'README.md',
-  'README.es.md',
   'docs/README.md',
   'docs/architecture/README.md',
   'docs/ecosystem/README.md',
@@ -29,15 +31,6 @@ function exists(relativePath) {
 
 function readJson(relativePath) {
   return JSON.parse(fs.readFileSync(path.join(ROOT, relativePath), 'utf8'));
-}
-
-function markdownLinks(relativePath) {
-  const file = path.join(ROOT, relativePath);
-  const source = fs.readFileSync(file, 'utf8');
-  return [...source.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)]
-    .map(match => match[1].split('#')[0])
-    .filter(target => target && !/^(https?:|mailto:)/.test(target))
-    .map(target => path.relative(ROOT, path.resolve(path.dirname(file), target)));
 }
 
 function verifyRepository() {
@@ -76,10 +69,16 @@ function verifyRepository() {
   }
 
   for (const index of INDEXES) {
-    for (const target of markdownLinks(index)) {
-      if (!exists(target)) failures.push(`${index} links to missing local path: ${target}.`);
-    }
+    const source = fs.readFileSync(path.join(ROOT, index), 'utf8');
+    failures.push(...localMarkdownLinkFailures(ROOT, index, projectMarkdown(source)));
   }
+
+  const agentAudit = auditAgentInstructions(ROOT);
+  failures.push(...agentAudit.failures);
+
+  const readmeAudit = auditReadme(ROOT, { strict: true });
+  failures.push(...readmeAudit.failures);
+  verifyRepository.advisories = readmeAudit.advisories;
 
   if (failures.length > 0) throw new Error(`Repository verification failed:\n- ${failures.join('\n- ')}`);
 }
@@ -87,6 +86,9 @@ function verifyRepository() {
 if (require.main === module) {
   try {
     verifyRepository();
+    for (const advisory of verifyRepository.advisories || []) {
+      process.stdout.write(`README audit advisory: ${advisory}\n`);
+    }
     process.stdout.write('Repository verification passed.\n');
   } catch (error) {
     process.stderr.write(`${error.message}\n`);
