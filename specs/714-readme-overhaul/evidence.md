@@ -29,7 +29,7 @@ Observed registry facts on 2026-12-27, before the README edits:
 | AC06 | SPEC-001 | T002 | `README.md` | test/readme-contracts.test.js::README audits have no broken relative links | spectra-validate.yml | CI |
 | AC07 | APM-001 | T004 | `README.md` `README.es.md` | test/readme-contracts.test.js::README audits document APM Registry and Agent Farm without claiming SADP merged | spectra-validate.yml | CI |
 | AC08 | SDD-001 | T004 | `README.md` `README.es.md` | test/readme-contracts.test.js::README audits document INV-SDD-001 and trust boundaries | spectra-validate.yml | CI |
-| AC09 | SPEC-001 | T004 | `README.md` `README.es.md` | test/readme-contracts.test.js::README audits document the real CLI commands | spectra-validate.yml | CI |
+| AC09 | SPEC-001 | T004 | `README.md` `README.es.md` | test/readme-contracts.test.js::README audits document the real CLI commands<br>test/readme-contracts.test.js::CLI command audit rejects incidental substrings | spectra-validate.yml | CI |
 | AC10 | HARN-001 | T004 | `README.md` | test/readme-contracts.test.js::English README keeps the 13-layer diagram and drops misleading assets<br>test/readme-contracts.test.js::README audits have no broken relative links | spectra-validate.yml | CI |
 | AC11 | HARN-001 | T004 | `README.md` | test/readme-contracts.test.js::English README keeps the 13-layer diagram and drops misleading assets | spectra-validate.yml | CI |
 | AC12 | SPEC-001 | T004 | `README.md` | test/readme-contracts.test.js::English README keeps the 13-layer diagram and drops misleading assets | spectra-validate.yml | CI |

@@ -62,15 +62,27 @@ test('README audits reject the bogus MCP package and unpublished pip pin', () =>
   }
 });
 
+function documentedCliPattern(command) {
+  const escaped = command.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(' ', '\\s+');
+  return new RegExp(`spectra\\s+${escaped}(?![\\w-])`);
+}
+
 test('README audits document the real CLI commands', () => {
   for (const readme of readmes) {
     const source = read(readme);
     for (const command of cliCommands) {
-      assert.match(source, new RegExp(command.replace(' ', '\\s+')), `${readme} is missing CLI command ${command}`);
+      assert.match(source, documentedCliPattern(command), `${readme} is missing CLI command spectra ${command}`);
     }
-    assert.match(source, /--help/);
-    assert.match(source, /--version/);
+    assert.match(source, /spectra\s+--help(?![\w-])/);
+    assert.match(source, /spectra\s+--version(?![\w-])/);
   }
+});
+
+test('CLI command audit rejects incidental substrings', () => {
+  const sample = 'spectra evolution-status\nspectra --help\nspectra --version\n';
+  assert.equal(documentedCliPattern('status').test(sample), false);
+  assert.equal(documentedCliPattern('evolve').test(sample), false);
+  assert.equal(documentedCliPattern('evolution-status').test(sample), true);
 });
 
 test('README audits describe MCP as experimental and read-only', () => {
