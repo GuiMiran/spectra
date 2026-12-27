@@ -314,6 +314,48 @@
         "node --test test/agent-farm-web.test.js",
         "npm run verify"
       ]
+    },
+    {
+      "id": "AGENT-GOV-001",
+      "requirement": "Agent navigation and companion governance files stay aligned with MCP, APM, Agent Farm and INV-SDD-001; structural audit requires named CODEOWNERS rules, canonical trust policy and operative, contained existing route targets. Remote eligibility and semantic authorization require independent review.",
+      "owner": "harness/",
+      "artifacts": [
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        ".github/CODEOWNERS",
+        "agents/spectra.chatAgent",
+        "harness/agent-instructions-audit.js",
+        "harness/run-audits.js",
+        "scripts/verify-repository.js"
+      ],
+      "evidence": [
+        "test/agent-instructions-audit.test.js",
+        "test/agent-governance.test.js"
+      ],
+      "verify": [
+        "node harness/run-audits.js",
+        "npm run verify"
+      ]
+    },
+    {
+      "id": "README-001",
+      "requirement": "README files keep resolvable local links, required structure and aligned read-only MCP documentation; contract drift fails the default and repository gate.",
+      "owner": "harness/",
+      "artifacts": [
+        "README.md",
+        "README.es.md",
+        "harness/readme-audit.js",
+        "harness/run-audits.js",
+        "scripts/verify-repository.js"
+      ],
+      "evidence": [
+        "test/readme-audit.test.js",
+        "test/repository-navigation.test.js"
+      ],
+      "verify": [
+        "node harness/run-audits.js",
+        "npm run verify"
+      ]
     }
   ]
 }

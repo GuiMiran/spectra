@@ -13,3 +13,25 @@ INV-SDD-001 first commit spec/plan/tasks only; subsequent tests before fix, trac
 - Strip HTML comments and fenced code for operative markers; require an exact canonical trust section matching protected AGENTS wording, checked route type and no symlink ancestor. Do not claim arbitrary prose interpretation.
 - Fix both README MCP sections with source-checkout syntax. Make strict default, enforce strict in repo verifier; explicit advisory call only for historical diagnostic.
 - Add red fixtures for G01–G05 on #83 source first, then implement; run narrow then full verify, validator and SDD gate. Prior #83 history referenced, not rewritten.
+
+### Exact adopted and strengthened file scope (from pinned #83 and FR-002–005)
+- `.claude/agents/spectra-builder.md`
+- `.claude/commands/harnes.md`
+- `.claude/commands/harness.md`
+- `.github/CODEOWNERS`
+- `AGENTS.md`
+- `CHANGELOG.md`
+- `CONTRIBUTING.md`
+- `README.es.md`
+- `README.md`
+- `SPECTRA-PROMPT.md`
+- `agents/spectra.chatAgent`
+- `docs/guides/agent-visibility.md`
+- `docs/prompts/universal.md`
+- `harness/README.md`
+- `harness/agent-instructions-audit.js`
+- `harness/readme-audit.js`
+- `harness/run-audits.js`
+- `harness/spectra-matrix.json`
+- `package.json`
+- `scripts/verify-repository.js`

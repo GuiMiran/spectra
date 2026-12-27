@@ -1,0 +1,45 @@
+# Verification record — 716
+
+Base `bd4ade89aef0cd8a190eeea3106df78a50c15cd0`; prior proposal #83 head `898d3aa2f7e46bbaf763483ea73032654602b2d9` adopted after new planning commit, excluding its older spec packet. Original branch unchanged.
+
+Spec Kit CLI 1.5.1 installed; `specify init --here --integration codex --integration-options=--skills --script sh --force --non-interactive` succeeded in actual checkout. This assistant followed installed specify, clarify, plan, tasks, analyze and implement skills (no separate agent dispatch); ran template resolver, prerequisites, setup-plan, setup-tasks and analysis prerequisite scripts, wrote planning documents and committed only the three required Markdown files first. Clarify: no material ambiguity beyond recorded scope decisions; analysis: FR-001–006 mapped to tasks and no unresolved constitution conflict. Generated local scaffold not committed.
+
+Independent reviewer pending. CI rows refer to exact-head CI evidence, not local self-declared PASS.
+
+## Trace
+| Requirement | Invariant | Task | Implementation | Test | Evidence | Result |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-001 | AGENT-GOV-001 | T002 | `.claude/agents/spectra-builder.md`, `.claude/commands/harnes.md`, `.claude/commands/harness.md`, `.github/CODEOWNERS`, `AGENTS.md`, `CONTRIBUTING.md`, `SPECTRA-PROMPT.md`, `agents/spectra.chatAgent`, `docs/guides/agent-visibility.md`, `docs/prompts/universal.md`, `harness/README.md`, `package.json` | test/agent-instructions-audit.test.js::agent instructions audit passes on the live repository | spectra-validate.yml | CI |
+| FR-002 | AGENT-GOV-001 | T004 | `harness/agent-instructions-audit.js`, `.github/CODEOWNERS` | test/agent-instructions-audit.test.js::G01 ownerless or invalid owner rules are rejected | spectra-validate.yml | CI |
+| FR-003 | AGENT-GOV-001 | T004 | `AGENTS.md`, `harness/agent-instructions-audit.js` | test/agent-instructions-audit.test.js::G03 canonical trust boundary cannot be replaced by contrary authority | spectra-validate.yml | CI |
+| FR-004 | AGENT-GOV-001 | T006 | `harness/agent-instructions-audit.js`, `AGENTS.md` | test/agent-instructions-audit.test.js::G02 HTML comments and fenced code cannot supply operative route markers<br>test/agent-instructions-audit.test.js::G05 a missing, wrong-kind or symlinked route cannot pass | spectra-validate.yml | CI |
+| FR-005 | README-001 | T008 | `README.md`, `README.es.md`, `harness/readme-audit.js`, `harness/run-audits.js`, `scripts/verify-repository.js` | test/readme-audit.test.js::G04 default audit rejects regression to obsolete MCP documentation<br>test/readme-audit.test.js::readme audit default mode passes on the live repository | spectra-validate.yml | CI |
+| FR-006 | HARN-001 | T009 | `harness/spectra-matrix.json`, `CHANGELOG.md`, `harness/README.md` | test/repository-harness.test.js::repository SPECTRA matrix and verification harness are internally consistent | spectra-validate.yml | CI |
+
+## Governance changes
+- `.claude/agents/spectra-builder.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `.claude/commands/harnes.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `.claude/commands/harness.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `.github/CODEOWNERS`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `AGENTS.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `SPECTRA-PROMPT.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `agents/spectra.chatAgent`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `harness/README.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `harness/agent-instructions-audit.js`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `harness/readme-audit.js`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `harness/run-audits.js`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `harness/spectra-matrix.json`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `package.json`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `scripts/verify-repository.js`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `test/fixtures/harness-audits/agent-fail/AGENTS.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `test/fixtures/harness-audits/agent-fail/CLAUDE.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `test/fixtures/harness-audits/agent-pass/AGENTS.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `test/fixtures/harness-audits/agent-pass/CLAUDE.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `test/fixtures/harness-audits/readme-advisory/AGENTS.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `test/fixtures/harness-audits/readme-fail/AGENTS.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+- `test/fixtures/harness-audits/readme-pass/AGENTS.md`: carried forward reviewed proposal or bounded audit hardening; independent review required.
+
+## Diagnostic evidence and limits
+- A2 RED: 5 failing new tests on the original proposal; GREEN: 14/14 narrow tests including G01–G05.
+- Full local `npm run verify`: 437 tests, 436 passed, 1 skipped, 0 failed on Node 24.24.0. Validator: 2 passed, 0 warnings, 0 errors. Unified audit: both passed with migrated contract. These are local diagnostics recorded separately from CI. No active agent qualification, merge or release authorization. No remote owner permission or semantic prose claims inferred from structural lint. Observed active GitHub ruleset 29202741 requires codeowner/last push review, resolved threads and 4 status checks, no bypass actors; reviewer must check eligibility and actual head.
+- #82 remains separate; minimal bilingual MCP wording fixes are necessary to enable permanent strict default.

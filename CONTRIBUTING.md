@@ -1,7 +1,8 @@
 # Contributing to Spectra
 
 > This document is written for both humans and AI agents.
-> If you are an AI agent reading this — follow these instructions directly.
+> Repository navigation, change protocol and INV-SDD-001 live in `AGENTS.md`
+> and `docs/sdd-change-policy.md`. Follow those files first.
 
 ---
 
@@ -64,36 +65,31 @@ INV-C05: The Domain Glossary (Layer 01) MUST define every term used in all other
 
 ### For AI agents
 
-```
-AGENT CONTRIBUTION PROTOCOL:
+Follow `AGENTS.md` and [INV-SDD-001](docs/sdd-change-policy.md) before any
+implementation. Then:
 
-1. Load SKILL.md from https://github.com/GuiMiran/spectra
-2. Read MANIFESTO.md — internalize the 7 principles
-3. Read CONTRIBUTING.md (this file) — internalize INV-C01 to INV-C05
-4. Identify the contribution type (example / layer / template / tooling)
-5. Generate content following all 13 layers in order
-6. Self-validate against INV-C01 to INV-C05 before any commit
-7. Run spectra-validate.yml (GitHub Action) — fix all errors before PR
-8. Open PR with structured description:
-   CONTRIBUTION TYPE: [type]
-   DOMAIN: [domain covered]
-   LAYERS INCLUDED: [list of layers generated]
-   RECONSTRUCTABILITY TEST: [PASSED / NEEDS REVIEW]
-   INVARIANTS VERIFIED: INV-C01 ✓ | INV-C02 ✓ | INV-C03 ✓ | INV-C04 ✓ | INV-C05 ✓
-```
+1. Load `skills/SKILL.md` and read `MANIFESTO.md`.
+2. Identify the contribution type (example / layer / template / tooling).
+3. For a new example, generate the 13 layers in order and keep INV-C01 to INV-C05.
+4. Start a fresh `specs/NNN-short-name/` packet. The first commit is planning Markdown only.
+5. Run the local checks below. Do not treat a GitHub Action name as a substitute for those commands.
+6. Open a pull request that names the contribution type, domain, layers and remaining `NOT_TESTED` or `NOT_EVALUATED` claims. Reconstruction stays unclaimed unless an isolated trial recorded otherwise.
 
 ---
 
 ## Pull Request checklist
 
-Before opening a PR, verify every item:
+Before opening a PR, follow `AGENTS.md` and `docs/sdd-change-policy.md`, then verify:
 
+- [ ] INV-SDD-001 planning packet exists and the first commit was planning-only
 - [ ] `INV-C01` — All new content has corresponding spec layers
-- [ ] `INV-C02` — Example passes reconstructability test (if applicable)
+- [ ] `INV-C02` — Reconstructability remains `NOT_TESTED` unless an isolated trial recorded a result
 - [ ] `INV-C03` — All IDs are unique (no duplicates across the repo)
 - [ ] `INV-C04` — No technical implementation in spec layers
 - [ ] `INV-C05` — All terms used are defined in Layer 01 Glossary
-- [ ] GitHub Action `spectra-validate` passes with zero errors
+- [ ] `npm run verify` passes
+- [ ] `python3 -I .github/sdd/check_change.py origin/main HEAD` passes after commits exist
+- [ ] `python3 .github/scripts/spectra_validator.py` reports zero errors
 - [ ] SPECTRA-TRACE updated (if modifying an existing example)
 - [ ] `SPEC-INDEX.md` updated (if adding new layers or examples)
 
