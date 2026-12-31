@@ -15,10 +15,12 @@ their [integrity and provenance preserved](https://nvlpubs.nist.gov/nistpubs/spe
 3. **No evidence means not protected.** Missing, failed and skipped results never count as a pass.
 4. **Compare what an agent may do with what it did.** Layer 08 declares the boundary. Something other
    than the agent records its actions.
-5. **Keep proof of the audit trail outside the system it audits.** A hash chain alone does not reveal
-   that its last entries were deleted, or that the whole chain was rebuilt.
-6. **Every incident becomes a regression check** with its own acceptance criterion.
-7. **State what is not covered.** A gap you publish is safer than a guarantee you assume.
+5. **Enforce limits in code, not in the prompt.** A model can be deceived, so rate limits, permissions and
+   blocks must hold anyway. Irreversible actions wait for a person.
+6. **Keep proof of the audit trail outside the system it audits.** A hash chain alone does not reveal
+   that its last entries were deleted, or that the whole chain was rebuilt. The agent may read its logs, never edit them.
+7. **Every incident becomes a regression check** with its own acceptance criterion.
+8. **State what is not covered.** A gap you publish is safer than a guarantee you assume.
 
 ## OWASP agentic risks
 
